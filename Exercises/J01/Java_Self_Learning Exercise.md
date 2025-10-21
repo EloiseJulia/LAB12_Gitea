@@ -8,7 +8,7 @@
 
 The goal of this exercise is to develop **autonomy** and **self-learning skills**. You will:
 
-1. Review the course materials (Parts 1-8)
+1. Review the course materials (Appendix 01 to 08) (take your time)
 2. Create your own exercise subjects
 3. Solve your own exercises
 4. Document your learning process
