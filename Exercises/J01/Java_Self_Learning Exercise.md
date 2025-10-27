@@ -2,7 +2,7 @@
 
 ## Create Your Own Programming Challenges
 
----
+## [gitee invitation](https://gitee.com/professor_baptiste/java-2025/invite_link?invite=6955991ca0cc86b6b524b9da4d402fd9b976b5e1c3c065eae511b1509403e86e6a6fce55a4ae9f5d427a56d8f320fd28)
 
 ## Objective
 
