@@ -9,15 +9,11 @@ public class Main {
         int numSubjects;
         while (true) {
             System.out.print("How many subjects? ");
-            try {
-                numSubjects = Integer.parseInt(scanner.nextLine());
-                if (numSubjects > 0) {
-                    break;
-                } else {
-                    System.out.println("Please enter a positive number.");
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input! Please enter a number.");
+            numSubjects = scanner.nextInt();
+            if (numSubjects > 0) {
+                break;
+            } else {
+                System.out.println("Please enter a positive number.");
             }
         }
         System.out.println();
@@ -25,16 +21,12 @@ public class Main {
         for (int i = 0; i < numSubjects; i++) {
             while (true) {
                 System.out.printf("Enter grade for subject %d: ", i + 1);
-                try {
-                    int grade = Integer.parseInt(scanner.nextLine());
-                    if (grade >= 0 && grade <= 100) {
-                        grades[i] = grade;
-                        break;
-                    } else {
-                        System.out.println("Invalid grade! Must be between 0 and 100.");
-                    }
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid input! Please enter a number.");
+                int grade = scanner.nextInt();
+                if (grade >= 0 && grade <= 100) {
+                    grades[i] = grade;
+                    break;
+                } else {
+                    System.out.println("Invalid grade! Must be between 0 and 100.");
                 }
             }
         }

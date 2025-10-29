@@ -15,23 +15,18 @@ public class Main {
             System.out.print("Enter your choice: ");
 
             int choice;
-            try {
-                choice = Integer.parseInt(scanner.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input! Please enter a number.\n");
-                continue;
-            }
+            choice = scanner.nextInt();
 
             switch (choice) {
                 case 1:
                     System.out.print("\nEnter temperature in Celsius: ");
-                    double celsius = getValidTemperature(scanner);
+                    double celsius = scanner.nextDouble();
                     double fahrenheit = celsius * 9 / 5 + 32;
                     System.out.printf("%.2f°C = %.2f°F\n\n", celsius, fahrenheit);
                     break;
                 case 2:
                     System.out.print("\nEnter temperature in Fahrenheit: ");
-                    double fahr = getValidTemperature(scanner);
+                    double fahr = scanner.nextDouble();
                     double cel = (fahr - 32) * 5 / 9;
                     System.out.printf("%.2f°F = %.2f°C\n\n", fahr, cel);
                     break;
@@ -44,15 +39,5 @@ public class Main {
             }
         }
         scanner.close();
-    }
-
-    private static double getValidTemperature(Scanner scanner) {
-        while (true) {
-            try {
-                return Double.parseDouble(scanner.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.print("Invalid temperature! Please enter a number: ");
-            }
-        }
     }
 }

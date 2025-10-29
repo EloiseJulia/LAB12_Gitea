@@ -16,26 +16,14 @@ public class Main {
             System.out.println("5. Exit");
             System.out.print("Enter your choice: ");
 
-            int choice;
-            try {
-                choice = Integer.parseInt(scanner.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input! Please enter a number.\n");
-                continue;
-            }
+            int choice, numRows;
+            choice = scanner.nextInt();
 
-            if (choice == 5) {
-                System.out.println("\nGoodbye!");
-                running = false;
-                continue;
+            if (1 <= choice && choice <= 4) {
+                numRows = getValidRows(scanner);
+            } else {
+                numRows = 0;
             }
-
-            if (choice < 1 || choice > 4) {
-                System.out.println("Invalid choice! Please enter 1-5.\n");
-                continue;
-            }
-
-            int numRows = getValidRows(scanner);
 
             System.out.println();
             switch (choice) {
@@ -51,6 +39,13 @@ public class Main {
                 case 4:
                     printDiamond(numRows);
                     break;
+                case 5:
+                    System.out.println("\nGoodbye!");
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice! Please enter 1-5.\n");
+                    break;
             }
             System.out.println();
         }
@@ -60,15 +55,11 @@ public class Main {
     private static int getValidRows(Scanner scanner) {
         while (true) {
             System.out.print("\nEnter number of rows (1-10): ");
-            try {
-                int rows = Integer.parseInt(scanner.nextLine());
-                if (rows >= 1 && rows <= 10) {
-                    return rows;
-                } else {
-                    System.out.println("Please enter a number between 1 and 10.");
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input! Please enter a number.");
+            int rows = scanner.nextInt();
+            if (rows >= 1 && rows <= 10) {
+                return rows;
+            } else {
+                System.out.println("Please enter a number between 1 and 10.");
             }
         }
     }
