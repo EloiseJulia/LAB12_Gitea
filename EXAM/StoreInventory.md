@@ -41,8 +41,7 @@ While waiting for the exam project to be released, you have found a **delicious 
 
 1. **Review your course materials** - Make sure you understand all OOP concepts
 2. **Practice with the exercises** - Bank Account, Library, Room Reservation
-3. **Refine your Store Inventory project** - Make it portfolio-perfect
-4. **Enjoy your croissant** - You've earned it! 🥐
+3. **Enjoy your croissant** - You've earned it! 🥐
 
 ---
 
@@ -65,7 +64,6 @@ If you have questions about:
 
 - Course material → Review your lessons
 - Exercises → Check the exercise guidelines
-- The croissant → It's imaginary, but the satisfaction is real!
 
 ---
 
