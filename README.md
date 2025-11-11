@@ -18,7 +18,7 @@
 |   └── EX03/
 ├── J05/					# working
 |   ├── library-system/
-|   ├── EX02/
+|   ├── payment-system/
 |   └── EX03/
 └── J06/
 ```
