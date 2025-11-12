@@ -16,9 +16,12 @@
 |   ├── EX01/
 |   ├── EX02/
 |   └── EX03/
-├── J05/					# working
+├── J05/					# finished
 |   ├── library-system/
 |   ├── payment-system/
+|   └── order-management/
+├── J06/					# working
+|   ├── EX01/
+|   ├── EX02/
 |   └── EX03/
-└── J06/
 ```
