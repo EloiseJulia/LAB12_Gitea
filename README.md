@@ -21,7 +21,7 @@
 |   ├── payment-system/
 |   └── order-management/
 ├── J06/					# working
-|   ├── EX01/
-|   ├── EX02/
+|   ├── movie-manager/
+|   ├── course-analytics/
 |   └── EX03/
 ```
