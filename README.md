@@ -24,7 +24,11 @@
 |   ├── movie-manager/
 |   ├── course-analytics/
 |   └── transaction-analyzer/
-├── J07/					# working
+├── J07/					# finished
 |   ├── hello-api/
-|   └── EX01/
+|   └── todolist-api/
+├── J08/					# working
+|   ├── EX01/
+|   ├── EX02/
+|   └── EX03/
 ```
