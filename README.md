@@ -25,6 +25,6 @@
 |   ├── course-analytics/
 |   └── transaction-analyzer/
 ├── J07/					# working
-|   ├── EX00/
+|   ├── hello-api/
 |   └── EX01/
 ```
