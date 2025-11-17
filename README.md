@@ -20,8 +20,11 @@
 |   ├── library-system/
 |   ├── payment-system/
 |   └── order-management/
-├── J06/					# working
+├── J06/					# finished
 |   ├── movie-manager/
 |   ├── course-analytics/
-|   └── EX03/
+|   └── transaction-analyzer/
+├── J07/					# working
+|   ├── EX00/
+|   └── EX01/
 ```
