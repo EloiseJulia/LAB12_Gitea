@@ -11,10 +11,12 @@ public class Task {
 
     }
 
-    public Task(String title, String description, String status) {
+    public Task(Long id, String title, String description, String status, String createdAt) {
+        this.id = id;
         this.title = title;
         this.description = description;
         this.status = status;
+        this.createdAt = createdAt;
     }
 
     public Long getId() {

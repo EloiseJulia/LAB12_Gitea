@@ -27,8 +27,10 @@
 ├── J07/					# finished
 |   ├── hello-api/
 |   └── todolist-api/
-├── J08/					# working
-|   ├── EX01/
-|   ├── EX02/
-|   └── EX03/
+├── J08/					# finished
+|   ├── student-api/
+|   └── product-api/
+├── J09/					# working
+|   ├── EX00/
+|   └── EX01/
 ```
