@@ -1,0 +1,123 @@
+### Variables
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### Health Check
+GET {{baseUrl}}/actuator/health
+
+### 1. Get all products (should be empty)
+GET {{baseUrl}}/api/products
+
+### 2. Create Product 1 - Laptop
+POST {{baseUrl}}/api/products
+Content-Type: {{contentType}}
+
+{
+    "name": "Dell XPS 15",
+    "description": "High-performance laptop",
+    "price": 1299.99,
+    "stockQuantity": 15,
+    "category": "Electronics",
+    "brand": "Dell"
+}
+
+### 3. Create Product 2 - Phone
+POST {{baseUrl}}/api/products
+Content-Type: {{contentType}}
+
+{
+    "name": "iPhone 15 Pro",
+    "description": "Latest iPhone",
+    "price": 999.00,
+    "stockQuantity": 25,
+    "category": "Electronics",
+    "brand": "Apple"
+}
+
+### 4. Create Product 3 - Book (low stock)
+POST {{baseUrl}}/api/products
+Content-Type: {{contentType}}
+
+{
+    "name": "Clean Code",
+    "description": "Programming book by Robert Martin",
+    "price": 39.99,
+    "stockQuantity": 5,
+    "category": "Books",
+    "brand": "Prentice Hall"
+}
+
+### 5. Get all products (should see 3)
+GET {{baseUrl}}/api/products
+
+### 6. Get product by ID
+GET {{baseUrl}}/api/products/1
+
+### 7. Update product
+PUT {{baseUrl}}/api/products/1
+Content-Type: {{contentType}}
+
+{
+    "name": "Dell XPS 15 Updated",
+    "description": "Updated description",
+    "price": 1499.99,
+    "stockQuantity": 12,
+    "category": "Electronics",
+    "brand": "Dell"
+}
+
+### 8. Filter by category
+GET {{baseUrl}}/api/products/category/Electronics
+
+### 9. Filter by brand
+GET {{baseUrl}}/api/products/brand/Apple
+
+### 10. Filter by price range
+GET {{baseUrl}}/api/products/price-range?minPrice=0&maxPrice=100
+
+### 11. Get low stock products (threshold = 10)
+GET {{baseUrl}}/api/products/low-stock?threshold=10
+
+### 12. Count products by category
+GET {{baseUrl}}/api/products/category/Electronics/count
+
+### 13. Deactivate product
+PATCH {{baseUrl}}/api/products/3/deactivate
+
+### 14. Get only active products (should not include product 3)
+GET {{baseUrl}}/api/products?activeOnly=true
+
+### 15. Try to create duplicate (should fail with 409)
+POST {{baseUrl}}/api/products
+Content-Type: {{contentType}}
+
+{
+    "name": "Dell XPS 15 Updated",
+    "description": "Duplicate",
+    "price": 1000.00,
+    "stockQuantity": 5,
+    "category": "Electronics",
+    "brand": "Dell"
+}
+
+### 16. Try invalid data (should fail with 400)
+POST {{baseUrl}}/api/products
+Content-Type: {{contentType}}
+
+{
+    "name": "AB",
+    "description": "Invalid",
+    "price": -100,
+    "stockQuantity": -5,
+    "category": "",
+    "brand": "Test"
+}
+
+### 17. Try to get non-existent product (should fail with 404)
+GET {{baseUrl}}/api/products/999
+
+### 18. Delete product
+DELETE {{baseUrl}}/api/products/2
+
+### 19. Verify deletion (should return 404)
+GET {{baseUrl}}/api/products/2
