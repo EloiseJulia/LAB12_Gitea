@@ -30,7 +30,6 @@
 ├── J08/					# finished
 |   ├── student-api/
 |   └── product-api/
-├── J09/					# working
-|   ├── EX00/
-|   └── EX01/
+├── J09/					# finished
+|   └── movies/
 ```

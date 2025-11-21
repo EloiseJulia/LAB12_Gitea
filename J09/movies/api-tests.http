@@ -1,0 +1,38 @@
+### 1
+GET http://localhost:8080/api/movies
+
+### 2
+GET http://localhost:8080/api/movies/1
+
+### 3
+GET http://localhost:8080/api/movies/999
+
+### 4
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+### 5
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": ""
+}
+
+### 6
+GET http://localhost:8080/api/ratings/movie/1
+
+### 7
+GET http://localhost:8080/api/movies/1/average
+
+### 8
