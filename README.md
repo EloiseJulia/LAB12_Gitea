@@ -189,6 +189,23 @@ docker compose logs gitea
 
 Fix `.env` or port mapping.
 
+### Problem 3: Database health check stays unhealthy
+
+**Symptom:** `docker compose ps` shows `gitea-db` with `State` = `running (unhealthy)` and Gitea never leaves the “starting” phase.  
+**Cause:** `pg_isready` command inside the health check fails because `POSTGRES_DB`, `POSTGRES_USER`, or `POSTGRES_PASSWORD` in `.env` do not match what Gitea uses (`GITEA_DB_*` variables).  
+**Solution:**  
+1. Inspect logs to confirm the authentication failure:
+   ```bash
+   docker compose logs db | tail -20
+   ```
+2. Ensure `.env` defines matching credentials for PostgreSQL and Gitea (use the same values for both sets of variables).  
+3. Recreate containers after fixing the environment file:
+   ```bash
+   docker compose down
+   docker compose up -d
+   ```
+   The database should report `healthy` and Gitea will finish booting.
+
 ---
 
 ## Security Considerations
