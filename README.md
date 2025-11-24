@@ -1,39 +1,211 @@
-# LAB12_Gitea
+# Gitea Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** Baron  
+**Student ID:** 2023905332  
+**Date:** 2025-11-24  
 
-#### 软件架构
-软件架构说明
+---
 
+## Project Description
 
-#### 安装教程
+This project deploys a self‑hosted **Gitea** instance using **Docker Compose** with a **PostgreSQL 15** backend.  
+The deployment provides a lightweight Git hosting platform similar to GitHub/GitLab, including a web UI, SSH access, persistent data storage, and an isolated Docker environment.  
+The goal of the project is to demonstrate multi‑service orchestration, environment variable management, volumes for data persistence, and secure Git operations.
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+---
 
-#### 使用说明
+## Architecture
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Services
+- **PostgreSQL (db)**  
+  Stores Gitea metadata including users, issues, repository info.
+- **Gitea (gitea)**  
+  Provides Git hosting, web UI, SSH server, and repository management.
 
-#### 参与贡献
+### Ports
+- **3000 → 3000** — Gitea Web UI  
+- **2222 → 22** — SSH access for Git operations  
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+### Volumes
+- `postgres_data` → `/var/lib/postgresql/data` (database persistence)  
+- `gitea_data` → `/data` (repositories, configs, avatars, attachments)
 
+### Network
+- Custom Docker bridge network: `gitea-net`
 
-#### 特技
+---
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+## Deployment Instructions
+
+### Prerequisites
+- Docker installed  
+- Docker Compose installed  
+- Git installed  
+- A Linux user with permission to run Docker  
+- SSH client tools installed  
+
+---
+
+### Step 1: Clone and Setup
+
+```bash
+git clone https://gitee.com/professor_baptiste/lab12-exercise2-gitea.git
+cd lab12-exercise2-gitea
+git checkout your_student_id_branch
+```
+
+---
+
+### Step 2: Configuration
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Modify:
+- `POSTGRES_PASSWORD`
+- `GITEA_DB_PASSWORD`  
+  (must match PostgreSQL password)
+- `GITEA_SSH_PORT=2222`
+- `TZ=Asia/Shanghai`
+
+---
+
+### Step 3: Deploy
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Expected:
+- `gitea-db` → Up (healthy)  
+- `gitea-app` → Up  
+
+---
+
+### Step 4: Initial Setup (Web UI)
+
+1. Open browser:  
+   `http://localhost:3000`
+2. Fill in:
+   - **Database Type:** PostgreSQL  
+   - **Host:** `db:5432`  
+   - **DB Name:** `gitea`  
+   - **DB User:** `gitea`  
+   - **DB Password:** (from `.env`)
+3. Server Settings:
+   - **SSH Port:** 2222  
+   - **HTTP Port:** 3000  
+   - **Root URL:** `http://localhost:3000/`
+4. Create admin account.
+5. Complete installation.
+
+---
+
+### Step 5: SSH Configuration
+
+#### Generate key
+```bash
+ssh-keygen -t ed25519 -C "gitea"
+```
+
+#### Display key
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+Paste this into:  
+**Settings → SSH Keys → Add Key**
+
+#### Test SSH
+```bash
+ssh -T git@localhost -p 2222
+```
+
+---
+
+## Testing
+
+### Test Web Access
+```bash
+curl -I http://localhost:3000
+```
+Expected: `HTTP/1.1 200 OK` or `302 Found`
+
+---
+
+### Test SSH Access
+```bash
+ssh -T git@localhost -p 2222
+```
+Expected:
+```
+You've successfully authenticated...
+```
+
+---
+
+### Test Git Operations
+
+```bash
+git clone ssh://git@localhost:2222/username/test.git
+cd test
+echo "hello" > hello.txt
+git add hello.txt
+git commit -m "Test commit"
+git push
+```
+
+---
+
+## Troubleshooting
+
+### Problem 1: Gitea container keeps restarting
+
+**Symptom:** Container status = *Restarting*  
+**Cause:** SSH port conflict (`:22` already in use in container)  
+**Solution:**  
+Set in `docker-compose.yml`:
+
+```
+GITEA__server__START_SSH_SERVER=false
+```
+
+---
+
+### Problem 2: Web UI not accessible
+
+**Symptom:** `ERR_CONNECTION_REFUSED`  
+**Cause:** Gitea not listening on port 3000  
+**Solution:**  
+Check:
+
+```bash
+docker compose ps
+docker compose logs gitea
+```
+
+Fix `.env` or port mapping.
+
+---
+
+## Security Considerations
+
+- `.env` is excluded via `.gitignore` to avoid leaking secrets.
+- PostgreSQL is not exposed to the host machine.
+- SSH key authentication is used instead of passwords.
+- Gitea runs as a non‑root user (UID/GID 1000).
+- Strong passwords recommended for both DB and admin account.
+
+---
+
+## What I Learned
+
+​ Through this project, I learned how to orchestrate multiple services using Docker Compose and how to use environment variables to securely configure sensitive components such as databases. I gained a deeper understanding of Docker networking, ensuring that services communicate correctly using service names instead of IP addresses.
+
+​	I also learned how persistence works in containerized environments through the use of volumes. This ensures that data survives container restarts, which is critical for hosting Git repositories. Furthermore, I practiced debugging container failures using `docker compose logs` and health checks, which are valuable real‑world skills for maintaining production systems.
+
+​	Finally, I strengthened my knowledge of Git operations over SSH, understanding how public key authentication integrates with Gitea. This exercise demonstrated the complete lifecycle of deploying, configuring, testing, and securing a real service—skills essential for DevOps and system administration work.
+
