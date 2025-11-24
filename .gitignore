@@ -1,0 +1,10 @@
+# Security - Never commit secrets!
+.env
+
+# Data directories (if you ever map them locally)
+gitea-data/
+postgres-data/
+
+# System files
+.DS_Store
+Thumbs.db
