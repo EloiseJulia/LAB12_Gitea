@@ -1,0 +1,31 @@
+# Environment files with secrets
+.env
+.env.local
+.env.*.local
+
+# Volume data directories (if created locally)
+postgres-data/
+gitea-data/
+data/
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
