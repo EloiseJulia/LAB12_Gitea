@@ -20,6 +20,7 @@ The setup consists of two services: `gitea` (application) and `db` (PostgreSQL d
 - Docker Engine (v20.10+) and Docker Compose V2 installed
 - Git CLI
 - Basic SSH knowledge
+```
 
 ### Step 1: Clone and Setup
 
