@@ -136,6 +136,14 @@ Expected: `HTTP/1.1 200 OK` or `302 Found`
 
 ---
 
+### Test SSH Port
+```bash
+nc -zv localhost 2222
+```
+Expected: `Connection to localhost port 2222 [tcp/*] succeeded!`
+
+---
+
 ### Test SSH Access
 ```bash
 ssh -T git@localhost -p 2222
@@ -147,7 +155,17 @@ You've successfully authenticated...
 
 ---
 
-### Test Git Operations
+### Test Repository Creation via Web UI
+1. Log into `http://localhost:3000` with the admin account.
+2. Click **+ → New Repository**.
+3. Name it `test`, keep it public, and click **Create Repository**.
+4. The page should show the repository details and an empty default branch.
+
+Document the repository URL (e.g., `http://localhost:3000/<user>/test`) to confirm success.
+
+---
+
+### Test Git Operations (Clone, commit, push)
 
 ```bash
 git clone ssh://git@localhost:2222/username/test.git
@@ -157,6 +175,28 @@ git add hello.txt
 git commit -m "Test commit"
 git push
 ```
+Expected: `Enumerating objects...` followed by `To ssh://git@localhost:2222/...  * [new branch] main -> main`.
+
+---
+
+### Test Data Persistence
+```bash
+docker compose down
+docker compose up -d
+sleep 30
+curl -I http://localhost:3000
+```
+- Ensure the previously created `test` repository is still listed in the Gitea UI.
+- Optionally re-clone or `git fetch` to verify the history remains intact.
+
+---
+
+### Check Volumes
+```bash
+docker volume ls | grep gitea
+docker system df -v | grep gitea
+```
+Expected to see both `lab12_-gitea_gitea_data` and `lab12_-gitea_postgres_data` listed with non-zero REF counts/sizes, proving data persistence is volume-backed.
 
 ---
 
