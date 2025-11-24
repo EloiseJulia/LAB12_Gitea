@@ -1,22 +1,22 @@
-```markdown
-# Gitea Deployment
 
+# Gitea Deployment
+```
 **Student:** Ray  
 **Student ID:** 2023900901  
 **Date:** 2025-11-24
-
+```
 ## Project Description
-
+```
 This project deploys a self-hosted Git server using Gitea and PostgreSQL via Docker Compose. Gitea is an open-source alternative to GitHub/Gitee that provides web-based repository management, user accounts, and SSH-based Git operations. The deployment demonstrates core DevOps skills including container orchestration, persistent storage, secure networking, and infrastructure documentation.
-
+```
 ## Architecture
-
+```
 The setup consists of two services: `gitea` (application) and `db` (PostgreSQL database). Gitea uses the official `gitea/gitea:latest` image with built-in SSH server; PostgreSQL uses `postgres:15-alpine`. Ports are mapped as follows: host `3000` → container `3000` (web UI), host `2222` → container `22` (SSH Git). PostgreSQL is only accessible internally via Docker network (`db:5432`). Two named volumes persist data: `gitea_data` stores repositories and configs (`/data`), and `postgres_data` stores database files (`/var/lib/postgresql/data`). Both services run on a custom bridge network `gitea-net`.
-
+```
 ## Deployment Instructions
 
 ### Prerequisites
-
+```
 - Docker Engine (v20.10+) and Docker Compose V2 installed
 - Git CLI
 - Basic SSH knowledge
