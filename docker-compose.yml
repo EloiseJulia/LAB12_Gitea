@@ -1,0 +1,63 @@
+version: "3.8"
+
+services:
+  
+  db:
+    image: docker.1panel.live/library/postgres:15-alpine
+    container_name: gitea_db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - gitea-net
+    restart: always
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  
+  gitea:
+    image: docker.1panel.live/gitea/gitea:latest
+    container_name: gitea_app
+    
+    ports:
+      - "${HTTP_PORT}:${HTTP_PORT}"  
+      - "${SSH_EXTERNAL_PORT}:22"     
+    environment:
+      
+      USER_UID: 1000
+      USER_GID: 1000
+      GITEA_CUSTOM: /var/lib/gitea/custom
+      
+      DB_TYPE: ${GITEA_DB_TYPE}
+      DB_HOST: ${GITEA_DB_HOST}
+      DB_NAME: ${GITEA_DB_NAME}
+      DB_USER: ${GITEA_DB_USER}
+      DB_PASSWD: ${GITEA_DB_PASSWD}
+      
+      SSH_DOMAIN: localhost
+    volumes:
+      
+      - gitea-data:/data
+    networks:
+      - gitea-net
+    restart: always
+    
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+networks:
+  gitea-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  gitea-data:
