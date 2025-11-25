@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: lab12-gitea-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - gitea-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Gitea Application
+  gitea:
+    image: gitea/gitea:latest
+    container_name: lab12-gitea
+    restart: unless-stopped
+    environment:
+      # User configuration for security (Mac system UID/GID)
+      - USER_UID=${USER_UID}
+      - USER_GID=${USER_GID}
+      # Database configuration using GITEA__section__KEY format
+      - GITEA__database__DB_TYPE=${GITEA_DB_TYPE}
+      - GITEA__database__HOST=${GITEA_DB_HOST}
+      - GITEA__database__NAME=${GITEA_DB_NAME}
+      - GITEA__database__USER=${GITEA_DB_USER}
+      - GITEA__database__PASSWD=${GITEA_DB_PASSWORD}
+      # Server configuration
+      - GITEA__server__ROOT_URL=${GITEA_SERVER_ROOT_URL}
+      - GITEA__server__SSH_PORT=${GITEA_SERVER_SSH_PORT}
+    volumes:
+      - gitea-data:/data
+      # Mac system: only mount /etc/localtime (no /etc/timezone)
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"  # Web UI
+      - "2222:22"    # SSH for Git operations
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - gitea-network
+
+# Named volumes for data persistence
+volumes:
+  postgres-data:
+    driver: local
+  gitea-data:
+    driver: local
+
+# Custom network for service communication
+networks:
+  gitea-network:
+    driver: bridge
+
