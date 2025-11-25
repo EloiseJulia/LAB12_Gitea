@@ -1,0 +1,21 @@
+# Environment files with secrets
+.env
+
+# Volume data directories (if using bind mounts)
+# data/
+# postgres-data/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
