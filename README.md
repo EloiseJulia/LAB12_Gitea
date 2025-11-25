@@ -1,39 +1,148 @@
-# LAB12_Gitea
+# Gitea Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** Peggy <br>
+**Student ID:** 2023903694 <br>
+**Date:** 2025.11.25
 
-#### 软件架构
-软件架构说明
+## Project Description
 
+This project deploys a self-hosted Gitea Git server with PostgreSQL database using Docker Compose. Gitea provides Git repository hosting with web interface, similar to GitHub but self-hosted.
 
-#### 安装教程
+## Architecture
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- **Gitea**: Git server with web UI on port 3000 and SSH on port 2222
+- **PostgreSQL**: Database for storing metadata, not exposed to host
+- **Volumes**: Persistent storage for repositories and database
+- **Custom Network**: Isolated network for service communication
 
-#### 使用说明
+## Deployment Instructions
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Prerequisites
 
-#### 参与贡献
+- Docker and Docker Compose installed
+- Git client
+- SSH client
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+### Step 1: Clone and Setup
 
+```bash
+git clone git@gitee.com:professor_baptiste/lab12_-gitea.git
 
-#### 特技
+cd lab12-exercise2-giteag
+```
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+### Step 2: Configuration
+```bash
+# Copy environment template
+cp .env.example .env
+
+# Edit with secure passwords
+nano .env
+```
+
+### Step 3: Deploy
+```bash
+# Start services
+docker compose up -d
+
+# Check status
+docker compose ps
+
+# View logs
+docker compose logs -f
+```
+### Step 4: Initial Setup
+1.Open http://localhost:3000 in browser
+
+2.Complete installation wizard
+
+3.Create admin account
+
+4.Configure site settings
+
+### Step 5: SSH Configuration
+```bash
+# Generate SSH key (if needed)
+ssh-keygen -t ed25519 -C "your_email@example.com"
+
+# Add public key to Gitea
+cat ~/.ssh/id_ed25519.pub
+# Copy output and add to Gitea Settings → SSH Keys
+
+# Test connection
+ssh -T git@localhost -p 2222
+```
+
+## Testing
+1.Test Web Access
+```bash
+curl -I http://localhost:3000
+# Expected: HTTP/1.1 200 OK or 302 Found
+```
+2.Test SSH Access
+```bash
+nc -zv localhost 2222
+# Expected: Connection to localhost port 2222 [tcp/*] succeeded!
+```
+3.Test Git Operations
+```bash
+git clone ssh://git@localhost:2222/admin/test-repo.git
+cd test-repo
+echo "Test content" > test.txt
+git add test.txt
+git commit -m "Add test file"
+git push origin main
+```
+
+## Troubleshooting
+
+### Problem 1: Database Connection Failed
+**Symptom:**  Gitea fails to start with database connection errors
+
+**Cause:** PostgreSQL not ready when Gitea starts
+
+**Solution:** Added healthcheck and depends_on condition in docker-compose.yml
+
+### Problem 2: SSH Clone Fails
+**Symptom:** git clone over SSH fails with permission denied
+
+**Cause:** SSH key not properly added to Gitea
+
+**Solution:** Regenerated SSH key and carefully copied entire public key to Gitea
+
+### Problem 3: Repository Not Found Error
+
+**Symptom:** `error: Cannot find repository: admin/test-repo`
+
+**Cause:** Using wrong username in repository URL. Actual username was 'peggy' not 'admin'
+
+**Solution:** Used correct repository URL: `ssh://git@localhost:2222/peggy/test-repo.git`
+
+**Lesson:** Always verify the actual username in Gitea when cloning repositories
+
+### Problem 4: Port Already in Use
+**Symptom:** Docker Compose fails to start due to port conflicts
+
+**Cause:** Other services using ports 3000 or 2222
+
+**Solution:** Stopped conflicting services or changed port mappings
+
+## Security Considerations
+- Used non-root user (UID=1000) for Gitea container
+
+- PostgreSQL port not exposed to host
+
+- Strong passwords in .env file
+
+- SSH on non-standard port (2222) to avoid conflict with system SSH
+
+- Environment variables for sensitive data
+
+## What I Learned
+This project taught me how to deploy complex multi-container applications with proper service dependencies and health checks. I learned the importance of planning the architecture before implementation, especially for networking and data persistence.
+
+I gained practical experience with Docker Compose service dependencies and health checks, ensuring that Gitea only starts after PostgreSQL is fully ready. The port mapping strategy for SSH was particularly educational, understanding why we map container port 22 to host port 2222.
+
+Debugging connection issues between containers helped me understand Docker networking better. The experience of reading official documentation for Gitea and PostgreSQL Docker images was valuable for real-world DevOps work.
+
+Overall, this exercise reinforced the importance of proper planning, documentation, and testing in infrastructure deployment projects.
