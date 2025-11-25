@@ -1,0 +1,10 @@
+
+.env
+
+
+/gitea_data/
+/postgres_data/
+
+
+.DS_Store
+*.log
