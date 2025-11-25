@@ -1,0 +1,12 @@
+# Gitea Configuration and Data
+# Ignore the .env file which contains sensitive passwords
+.env
+
+# Ignore Gitea's internal data directory
+# Gitea mounts its data volume to /data, this is usually what you want to ignore
+# The volume name is gitea_data in your compose file, but this is a common practice
+# /data/
+
+# General ignores (optional, depending on OS/Editor)
+.DS_Store
+*.swp

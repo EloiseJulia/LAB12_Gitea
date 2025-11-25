@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # 1. 数据库服务 (db)
+  db:
+    image: postgres:15-alpine
+    container_name: gitea_db
+    restart: always
+    env_file:
+      - .env.example # 引入数据库环境变量
+
+    volumes:
+      # 数据库数据持久化
+      - gitea_postgres_data:/var/lib/postgresql/data
+
+    # Lab 11 Intermediate 知识：为 db 添加 Healthcheck
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s # 给予初始化时间
+
+  # 2. Gitea 应用服务
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea_app
+    restart: always
+    env_file:
+      - .env.example # 引入 Gitea 连接数据库所需的变量
+
+    ports:
+      - "${WEB_PORT}:3000" # Web 端口映射 (3000 -> 3000)
+      - "${SSH_PORT}:22" # SSH 端口映射 (2222 -> 22)
+
+    volumes:
+      # Gitea 配置和仓库数据持久化
+      - gitea_data:/data
+
+    # 关键：Gitea 依赖于 db 容器的健康状态
+    depends_on:
+      db:
+        condition: service_healthy # 只有当 db 健康检查通过后，Gitea 才启动
+
+# 定义命名卷
+volumes:
+  gitea_postgres_data:
+  gitea_data:

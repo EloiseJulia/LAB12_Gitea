@@ -1,36 +1,31 @@
-# LAB12_Gitea
+# Lab 12 - Exercise 2: Gitea Git Server Deployment
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+## 🎯 Goal
 
-#### Software Architecture
-Software architecture description
+Deploy a self-hosted Git server (Gitea) using Docker Compose, integrating it with a PostgreSQL database. This exercise focuses on multi-container orchestration, advanced port mapping (Web + SSH), data persistence (Volumes), and service health dependency.
 
-#### Installation
+## 🏗️ Project Setup
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Required Files
 
-#### Instructions
+* `docker-compose.yml`: Defines the two services (`gitea` and `db`).
+* `.env.example`: Defines all necessary environment variables (passwords, ports).
+* `.gitignore`: Excludes the sensitive `.env` file and other transient data.
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Configuration
 
-#### Contribution
+All required variables (e.g., `POSTGRES_USER`, `SSH_PORT`, `WEB_PORT`) are defined in the **`.env.example`** file.
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+* **Web Port:** Mapped from host `3000` to container `3000`.
+* **SSH Port:** Mapped from host **`2222`** to container `22`.
 
+## 🚀 Deployment Instructions
 
-#### Gitee Feature
+Follow these steps to deploy the Gitea server:
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+### Step 1: Prepare Environment Variables
+
+Copy the example file to `.env` to load the configuration variables locally:
+
+```bash
+cp .env.example .env
