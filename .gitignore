@@ -1,0 +1,11 @@
+# Ignore secret environment files
+.env
+
+# Ignore local volume snapshots or data exports
+data/
+postgres-data/
+gitea-data/
+
+# Ignore OS metadata
+.DS_Store
+
