@@ -1,0 +1,23 @@
+# Environment files (contain sensitive information)
+.env
+*.env.local
+
+# Data directories (should not be committed to Git)
+data/
+gitea/
+postgres/
+
+# Log files
+*.log
+logs/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Docker related
+docker-compose.override.yml

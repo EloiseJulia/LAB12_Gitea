@@ -1,0 +1,75 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: gitea-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gitea}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_secure_password}
+      POSTGRES_DB: ${POSTGRES_DB:-gitea}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - gitea-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gitea} -d ${POSTGRES_DB:-gitea}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Gitea Application Service
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea-server
+    restart: unless-stopped
+    environment:
+      # User permission configuration
+      USER_UID: 1000
+      USER_GID: 1000
+      
+      # Database configuration (using double underscore format)
+      GITEA__database__DB_TYPE: postgres
+      GITEA__database__HOST: db:5432
+      GITEA__database__NAME: ${POSTGRES_DB:-gitea}
+      GITEA__database__USER: ${POSTGRES_USER:-gitea}
+      GITEA__database__PASSWD: ${POSTGRES_PASSWORD:-changeme_secure_password}
+      
+      # Server configuration
+      GITEA__server__PROTOCOL: http
+      GITEA__server__DOMAIN: localhost
+      GITEA__server__ROOT_URL: http://localhost:3000/
+      GITEA__server__HTTP_PORT: 3000
+      GITEA__server__SSH_PORT: 22
+      GITEA__server__DISABLE_SSH: false
+      
+      # Application configuration
+      GITEA__app_name: ${GITEA_APP_NAME:-My Gitea Server}
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"  # Web interface
+      - "2222:22"    # SSH access (Git operations)
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - gitea-network
+
+# Volume definitions
+volumes:
+  postgres-data:
+    name: gitea-postgres-data
+  gitea-data:
+    name: gitea-app-data
+
+# Network definition
+networks:
+  gitea-network:
+    name: gitea-network
+    driver: bridge
