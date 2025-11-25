@@ -1,21 +1,21 @@
-# Gitea Deployment
+# 🎯 Gitea Deployment
 
 **Student:** Peggy <br>
 **Student ID:** 2023903694 <br>
 **Date:** 2025.11.25
 
-## Project Description
+## 📋 Project Description
 
 This project deploys a self-hosted Gitea Git server with PostgreSQL database using Docker Compose. Gitea provides Git repository hosting with web interface, similar to GitHub but self-hosted.
 
-## Architecture
+## 🗂️ Architecture
 
 - **Gitea**: Git server with web UI on port 3000 and SSH on port 2222
 - **PostgreSQL**: Database for storing metadata, not exposed to host
 - **Volumes**: Persistent storage for repositories and database
 - **Custom Network**: Isolated network for service communication
 
-## Deployment Instructions
+## 🚀 Deployment Instructions
 
 ### Prerequisites
 
@@ -73,7 +73,7 @@ cat ~/.ssh/id_ed25519.pub
 ssh -T git@localhost -p 2222
 ```
 
-## Testing
+## 🧪 Testing
 1.Test Web Access
 ```bash
 curl -I http://localhost:3000
@@ -94,7 +94,7 @@ git commit -m "Add test file"
 git push origin main
 ```
 
-## Troubleshooting
+## ✅ Troubleshooting
 
 ### Problem 1: Database Connection Failed
 **Symptom:**  Gitea fails to start with database connection errors
@@ -127,7 +127,7 @@ git push origin main
 
 **Solution:** Stopped conflicting services or changed port mappings
 
-## Security Considerations
+## 📚 Security Considerations
 - Used non-root user (UID=1000) for Gitea container
 
 - PostgreSQL port not exposed to host
@@ -138,7 +138,7 @@ git push origin main
 
 - Environment variables for sensitive data
 
-## What I Learned
+## 💡 What I Learned
 This project taught me how to deploy complex multi-container applications with proper service dependencies and health checks. I learned the importance of planning the architecture before implementation, especially for networking and data persistence.
 
 I gained practical experience with Docker Compose service dependencies and health checks, ensuring that Gitea only starts after PostgreSQL is fully ready. The port mapping strategy for SSH was particularly educational, understanding why we map container port 22 to host port 2222.
