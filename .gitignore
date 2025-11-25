@@ -1,0 +1,19 @@
+# Environment variables
+.env
+
+# Docker related
+.dockerignore
+*.docker
+docker-compose.override.yml
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+
+# IDE configurations
+.idea/
+.vscode/
+*.sublime-*
