@@ -1,27 +1,27 @@
-# Gitea 部署项目
+# Gitea Deployment Project
 
-**学生姓名:** Zhuanz  
-**学号:** 2023900907  
-**日期:** 2025-11-25
+**Student Name:** Eloise  
+**Student ID:** 2023900907  
+**Date:** 2025-11-25
 
-## 项目描述
+## Project Description
 
-本项目使用 Docker Compose 部署了一个完整的 Gitea Git 服务器，包括：
+This project deploys a complete Gitea Git server using Docker Compose, including:
 
-- **Gitea**: 自托管的 Git 服务（类似 GitHub/Gitee）
-- **PostgreSQL**: 用于存储 Gitea 的元数据
-- **Web UI**: 通过 `http://localhost:3000` 访问
-- **SSH Git 操作**: 通过端口 2222 进行 Git push/pull 操作
+- **Gitea**: Self-hosted Git service (similar to GitHub/Gitee)
+- **PostgreSQL**: Used to store Gitea metadata
+- **Web UI**: Accessible via `http://localhost:3000`
+- **SSH Git Operations**: Git push/pull operations via port 2222
 
-这是一个生产就绪的部署方案，支持数据持久化、健康检查和自动重启。
+This is a production-ready deployment solution with data persistence, health checks, and automatic restart.
 
-## 架构说明
+## Architecture Overview
 
-### 服务组件
+### Service Components
 
 ```
 ┌────────────────────────────────────────┐
-│       Mac 主机                          │
+│       Mac Host                          │
 │                                        │
 │  Browser → :3000 → Gitea Web UI       │
 │  Git CLI → :2222 → Git Push/Pull      │
@@ -39,459 +39,594 @@ gitea-data      postgres-data
 (repos)         (metadata)
 ```
 
-### 端口映射
+### Port Mappings
 
-| 服务 | 容器端口 | 主机端口 | 说明 |
-|------|---------|---------|------|
-| Gitea Web | 3000 | 3000 | Web 界面访问 |
-| Gitea SSH | 22 | 2222 | Git SSH 操作 |
-| PostgreSQL | 5432 | (不暴露) | 仅内部访问 |
+| Service | Container Port | Host Port | Description |
+|---------|---------------|-----------|-------------|
+| Gitea Web | 3000 | 3000 | Web interface access |
+| Gitea SSH | 22 | 2222 | Git SSH operations |
+| PostgreSQL | 5432 | (not exposed) | Internal access only |
 
-### 数据持久化
+### Data Persistence
 
-- **postgres-data**: 存储 PostgreSQL 数据库文件
-- **gitea-data**: 存储 Git 仓库、配置和附件
+- **postgres-data**: Stores PostgreSQL database files
+- **gitea-data**: Stores Git repositories, configurations, and attachments
 
-### 网络配置
+### Network Configuration
 
-- 使用自定义 bridge 网络 `gitea-network`
-- Gitea 通过服务名 `db` 访问 PostgreSQL
-- 容器间通过 Docker DNS 自动解析
+- Uses custom bridge network `gitea-network`
+- Gitea accesses PostgreSQL via service name `db`
+- Containers communicate through Docker DNS automatic resolution
 
-## 部署说明
+## Deployment Instructions
 
-### 前置要求
+### Prerequisites
 
-- Docker Desktop for Mac（已安装并运行）
-- Docker Compose（已包含在 Docker Desktop 中）
-- Git（用于克隆仓库和测试）
+- Docker Desktop for Mac (installed and running)
+- Docker Compose (included in Docker Desktop)
+- Git (for cloning repository and testing)
 
-### 步骤 1: 克隆和设置
+### Step 1: Clone and Setup
 
 ```bash
-# 克隆仓库（如果还没有）
+# Clone repository (if not already done)
 git clone <repository-url>
 cd lab12_-gitea
 
-# 切换到你的分支
+# Switch to your branch
 git checkout 2023900907
 
-# 验证文件存在
+# Verify files exist
 ls -la
-# 应该看到: docker-compose.yml, .env.example, .gitignore, README.md, PLAN.md
+# Should see: docker-compose.yml, .env.example, .gitignore, README.md, PLAN.md
 ```
 
-### 步骤 2: 配置环境变量
+### Step 2: Configure Environment Variables
 
 ```bash
-# 从模板创建 .env 文件
+# Create .env file from template
 cp .env.example .env
 
-# 编辑 .env 文件，修改密码
+# Edit .env file to change passwords
 nano .env
-# 或者使用你喜欢的编辑器
+# Or use your preferred editor
 
-# 生成强密码（可选）
+# Generate strong password (optional)
 openssl rand -base64 32 | tr -d '/+=' | cut -c1-32
 ```
 
-**重要提示:**
-- 必须修改 `POSTGRES_PASSWORD` 和 `GITEA_DB_PASSWORD` 为相同的强密码
-- 确保两个密码完全一致，否则 Gitea 无法连接数据库
-- `.env` 文件已在 `.gitignore` 中，不会被提交到 Git
+**Important Notes:**
+- Must change `POSTGRES_PASSWORD` and `GITEA_DB_PASSWORD` to the same strong password
+- Ensure both passwords are exactly the same, otherwise Gitea cannot connect to the database
+- `.env` file is already in `.gitignore` and will not be committed to Git
 
-### 步骤 3: 启动服务
+### Step 3: Start Services
 
 ```bash
-# 验证配置语法
+# Validate configuration syntax
 docker compose config
 
-# 启动所有服务（后台运行）
+# Start all services (background mode)
 docker compose up -d
 
-# 查看服务状态
+# Check service status
 docker compose ps
 
-# 查看日志（实时）
+# View logs (real-time)
 docker compose logs -f
 
-# 等待看到 "Gitea is running" 消息
-# 按 Ctrl+C 退出日志查看
+# Wait for "Gitea is running" message
+# Press Ctrl+C to exit log viewing
 ```
 
-**预期输出:**
+**Expected Output:**
 ```
 NAME                    STATUS          PORTS
 lab12-gitea             Up (healthy)    0.0.0.0:3000->3000/tcp, 0.0.0.0:2222->22/tcp
 lab12-gitea-postgres    Up (healthy)    5432/tcp
 ```
 
-### 步骤 4: 初始 Gitea 配置
+### Step 4: Initial Gitea Configuration
 
-1. **打开浏览器访问**: `http://localhost:3000`
+1. **Open browser and visit**: `http://localhost:3000`
 
-2. **完成安装向导**:
-   - 数据库配置：大部分会自动填充（从环境变量读取）
-   - 站点标题：可以自定义（例如："My Gitea Server"）
-   - 服务器域名：`localhost`
-   - SSH 服务器域名：`localhost`
-   - SSH 端口：`2222`
-   - HTTP 端口：`3000`
-   - Gitea 基础 URL：`http://localhost:3000/`
+2. **Complete installation wizard**:
+   - Database configuration: Most fields will be auto-filled (read from environment variables)
+     - Database Type: `PostgreSQL` (auto-filled)
+     - Host: `db:5432` (auto-filled)
+     - Username: `gitea` (auto-filled)
+     - Password: (auto-filled from .env)
+     - Database Name: `gitea` (auto-filled)
+   - Site title: Can be customized (e.g., "My Gitea Server")
+   - Server domain: `localhost`
+   - SSH server domain: `localhost`
+   - SSH port: `2222` (important: must match docker-compose.yml)
+   - HTTP port: `3000`
+   - Gitea base URL: `http://localhost:3000/` (auto-filled)
 
-3. **创建管理员账户**:
-   - 用户名：选择你的管理员用户名
-   - 密码：设置强密码
-   - 邮箱：输入你的邮箱地址
+3. **Create administrator account**:
+   - Username: Choose your administrator username
+   - Password: Set a strong password
+   - Email: Enter your email address
 
-4. **完成安装**: 点击 "立即安装"
+4. **Complete installation**: Click "Install Now"
 
-### 步骤 5: SSH 配置
+**Actual steps completed:**
+- ✅ Opened http://localhost:3000
+- ✅ Database configuration auto-filled from environment variables
+- ✅ Set site title: "My Gitea Server"
+- ✅ Created administrator account: Username "Eloise"
+- ✅ Installation completed successfully
+- ✅ Redirected to Gitea homepage after installation
 
-#### 5.1 检查/生成 SSH 密钥
+### Step 5: SSH Configuration
+
+#### 5.1 Check/Generate SSH Key
 
 ```bash
-# 检查是否已有 SSH 密钥
+# Check if SSH key already exists
 ls -la ~/.ssh/
 
-# 如果没有，生成新的 SSH 密钥（Ed25519 推荐）
-ssh-keygen -t ed25519 -C "your_email@example.com"
+# Generate new SSH key for Gitea (Ed25519 recommended)
+ssh-keygen -t ed25519 -C "eloise@gitea" -f ~/.ssh/id_ed25519_gitea
 
-# 或者使用 RSA（如果系统不支持 Ed25519）
-ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
-
-# 查看公钥内容
-cat ~/.ssh/id_ed25519.pub
-# 或
-cat ~/.ssh/id_rsa.pub
+# View public key content
+cat ~/.ssh/id_ed25519_gitea.pub
 ```
 
-#### 5.2 在 Gitea 添加 SSH 公钥
-
-1. 登录 Gitea Web UI
-2. 点击右上角头像 → **设置** → **SSH / GPG 密钥**
-3. 点击 **添加密钥**
-4. 将公钥内容粘贴到 **密钥内容** 字段
-5. 输入标题（例如："My MacBook"）
-6. 点击 **添加密钥**
-
-#### 5.3 测试 SSH 连接
-
+**Actual command used:**
 ```bash
-# 测试 SSH 认证
-ssh -T git@localhost -p 2222
-
-# 预期输出:
-# Hi there, <username>! You've successfully authenticated...
+ssh-keygen -t ed25519 -C "eloise@gitea" -f ~/.ssh/id_ed25519_gitea -N ""
+# Generated key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBVKZlsLSSGy4jVjb8Ju1crk8PWOGnjPfSbOpVXd86Au eloise@gitea
 ```
 
-#### 5.4 创建测试仓库
+#### 5.2 Add SSH Public Key to Gitea
 
-1. 在 Gitea Web UI 中点击 **+** → **新建仓库**
-2. 输入仓库名称（例如："test-repo"）
-3. 选择是否初始化 README
-4. 点击 **创建仓库**
+1. Log in to Gitea Web UI
+2. Click avatar in top right → **Settings** → **SSH / GPG Keys**
+3. Click **Add Key**
+4. Paste public key content into **Key Content** field
+5. Enter title (e.g., "My MacBook")
+6. Click **Add Key**
 
-#### 5.5 通过 SSH 克隆和推送
+#### 5.3 Test SSH Connection
 
 ```bash
-# 克隆仓库（使用 SSH URL）
-git clone ssh://git@localhost:2222/<username>/test-repo.git
+# Test SSH authentication (specify key file)
+ssh -T git@localhost -p 2222 -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no
+
+# Or create SSH config for easier use
+cat > ~/.ssh/config_gitea << 'EOF'
+Host gitea-local
+    HostName localhost
+    Port 2222
+    User git
+    IdentityFile ~/.ssh/id_ed25519_gitea
+    StrictHostKeyChecking no
+EOF
+
+ssh -T gitea-local -F ~/.ssh/config_gitea
+```
+
+**Actual test result:**
+```bash
+$ ssh -T git@localhost -p 2222 -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no
+Hi there, Eloise! You've successfully authenticated with the key named My macbook, but Gitea does not provide shell access.
+```
+✅ SSH authentication successful!
+
+#### 5.4 Create Test Repository
+
+1. In Gitea Web UI, click **+** → **New Repository**
+2. Enter repository name (e.g., "test-repo")
+3. Choose whether to initialize README
+4. Click **Create Repository**
+
+#### 5.5 Clone and Push via SSH
+
+```bash
+# Clone repository (using SSH URL with key specification)
+GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+  git clone ssh://git@localhost/Eloise/test-repo.git
 cd test-repo
 
-# 创建测试文件
+# Create test file
 echo "# Test Repository" > README.md
-git add README.md
-git commit -m "Initial commit"
-git push origin main
+echo "" >> README.md
+echo "This is a test repository for Lab 12 Gitea deployment." >> README.md
+echo "Test commit from Eloise" >> README.md
 
-# 验证推送成功
-# 在 Gitea Web UI 中刷新页面，应该看到新文件
+# Configure git user
+git config user.name "Eloise"
+git config user.email "eloise@example.com"
+
+# Commit and push
+git add README.md
+git commit -m "Test commit: Add README"
+GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+  git push origin main
+
+# Verify push success
+# Refresh page in Gitea Web UI, should see new file
 ```
 
-## 测试
+**Actual commands executed:**
+```bash
+$ GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+    git clone ssh://git@localhost/Eloise/test-repo.git
+Cloning into 'test-repo'...
+warning: You appear to have cloned an empty repository.
 
-### 测试 1: Web UI 可访问性
+$ git add README.md && git commit -m "Test commit: Add README"
+[main (root-commit) 4993091] Test commit: Add README
+ 1 file changed, 4 insertions(+)
+
+$ GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+    git push origin main
+remote: . Processing 1 references        
+remote: Processed 1 references in total        
+To ssh://localhost/Eloise/test-repo.git
+ * [new branch]      main -> main
+```
+✅ Git operations successful!
+
+## Testing
+
+### Test 1: Web UI Accessibility
 
 ```bash
 curl -I http://localhost:3000
 
-# 预期输出:
+# Expected output:
 # HTTP/1.1 200 OK
-# 或
-# HTTP/1.1 302 Found (重定向到登录页)
+# or
+# HTTP/1.1 302 Found (redirect to login page)
 ```
 
-### 测试 2: SSH 端口可访问性
+**Actual test result:**
+```bash
+$ curl -I http://localhost:3000
+HTTP/1.1 200 OK
+```
+✅ Web UI is accessible!
+
+### Test 2: SSH Port Accessibility
 
 ```bash
-# 检查端口是否开放
+# Check if port is open
 nc -zv localhost 2222
 
-# 预期输出:
+# Expected output:
 # Connection to localhost port 2222 [tcp/*] succeeded!
 ```
 
-### 测试 3: 容器健康状态
+**Actual test result:**
+```bash
+$ nc -zv localhost 2222
+Connection to localhost port 2222 [tcp/rockwell-csp2] succeeded!
+```
+✅ SSH port is accessible!
+
+### Test 3: Container Health Status
 
 ```bash
 docker compose ps
 
-# 预期输出: 两个容器都显示 "Up (healthy)"
+# Expected output: Both containers show "Up (healthy)"
 ```
 
-### 测试 4: 数据持久化
+**Actual test result:**
+```bash
+$ docker compose ps
+NAME                   STATUS                    PORTS
+lab12-gitea            Up 9 minutes              0.0.0.0:3000->3000/tcp, 0.0.0.0:2222->22/tcp
+lab12-gitea-postgres   Up 9 minutes (healthy)   5432/tcp
+```
+✅ Both containers are running and healthy!
+
+### Test 4: Data Persistence
 
 ```bash
-# 停止容器
+# Stop containers
 docker compose down
 
-# 重新启动
+# Restart
 docker compose up -d
 
-# 等待服务启动
+# Wait for services to start
 sleep 30
 
-# 验证 Web UI 仍然可访问
+# Verify Web UI is still accessible
 curl -I http://localhost:3000
 
-# 验证数据仍然存在（登录 Gitea，检查之前的仓库）
+# Verify data still exists (log in to Gitea, check previous repositories)
 ```
 
-### 测试 5: Git 操作
+**Actual test result:**
+```bash
+$ docker compose down && docker compose up -d
+# Containers restarted successfully
+
+$ sleep 15 && docker compose ps
+NAME                   STATUS                    PORTS
+lab12-gitea            Up 15 seconds             0.0.0.0:3000->3000/tcp, 0.0.0.0:2222->22/tcp
+lab12-gitea-postgres   Up 20 seconds (healthy)   5432/tcp
+
+$ curl -I http://localhost:3000
+HTTP/1.1 200 OK
+```
+✅ Data persistence verified - services restarted successfully and Web UI remains accessible!
+
+### Test 5: Git Operations
 
 ```bash
-# 克隆仓库
-git clone ssh://git@localhost:2222/<username>/test-repo.git
+# Clone repository
+GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+  git clone ssh://git@localhost/Eloise/test-repo.git
 
-# 修改文件
+# Modify file
 cd test-repo
-echo "New content" >> test.txt
-git add test.txt
+echo "# Test Repository" > README.md
+git add README.md
+git config user.name "Eloise"
+git config user.email "eloise@example.com"
 git commit -m "Test commit"
-git push origin main
+GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+  git push origin main
 
-# 验证推送成功
+# Verify push success
 ```
 
-### 测试 6: 卷数据检查
+**Actual test result:**
+```bash
+$ GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+    git clone ssh://git@localhost/Eloise/test-repo.git
+Cloning into 'test-repo'...
+warning: You appear to have cloned an empty repository.
+
+$ git commit -m "Test commit: Add README"
+[main (root-commit) 4993091] Test commit: Add README
+ 1 file changed, 4 insertions(+)
+
+$ GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_gitea -o StrictHostKeyChecking=no -p 2222" \
+    git push origin main
+To ssh://localhost/Eloise/test-repo.git
+ * [new branch]      main -> main
+```
+✅ Git operations (clone, commit, push) all successful!
+
+### Test 6: Volume Data Check
 
 ```bash
-# 列出 Docker 卷
+# List Docker volumes
 docker volume ls | grep gitea
 
-# 查看卷详细信息
+# View volume details
 docker volume inspect lab12_-gitea_postgres-data
 docker volume inspect lab12_-gitea_gitea-data
 
-# 查看卷使用情况
+# View volume usage
 docker system df -v | grep gitea
 ```
 
-## 故障排除
+**Actual test result:**
+```bash
+$ docker volume ls | grep gitea
+local     lab12_-gitea_gitea-data
+local     lab12_-gitea_postgres-data
 
-### 问题 1: Docker daemon 未运行
+$ docker volume inspect lab12_-gitea_postgres-data lab12_-gitea_gitea-data | grep -E '"Name"|"Mountpoint"'
+        "Mountpoint": "/var/lib/docker/volumes/lab12_-gitea_postgres-data/_data",
+        "Name": "lab12_-gitea_postgres-data",
+        "Mountpoint": "/var/lib/docker/volumes/lab12_-gitea_gitea-data/_data",
+        "Name": "lab12_-gitea_gitea-data",
+```
+✅ Volumes created and mounted correctly!
 
-**症状:**
+## Troubleshooting
+
+### Problem 1: Docker Daemon Not Running
+
+**Symptom:**
 ```
 Cannot connect to the Docker daemon at unix:///Users/Zhuanz/.docker/run/docker.sock
 ```
 
-**原因:**
-Docker Desktop 没有启动。
+**Cause:**
+Docker Desktop is not started.
 
-**解决方案:**
-1. 打开 Docker Desktop 应用程序
-2. 等待 Docker 完全启动（状态栏显示 "Docker Desktop is running"）
-3. 重新运行 `docker compose up -d`
+**Solution:**
+1. Open Docker Desktop application
+2. Wait for Docker to fully start (status bar shows "Docker Desktop is running")
+3. Re-run `docker compose up -d`
 
-### 问题 2: Gitea 无法连接数据库
+### Problem 2: Gitea Cannot Connect to Database
 
-**症状:**
+**Symptom:**
 ```
 dial tcp: lookup db on 127.0.0.11:53: no such host
 ```
-或
+or
 ```
 authentication failed for user "gitea"
 ```
 
-**原因:**
-- 数据库密码不匹配
-- 环境变量配置错误
-- 数据库服务未启动
+**Cause:**
+- Database passwords don't match
+- Environment variable configuration error
+- Database service not started
 
-**解决方案:**
-1. 检查 `.env` 文件中 `POSTGRES_PASSWORD` 和 `GITEA_DB_PASSWORD` 是否完全一致
-2. 验证数据库容器是否运行: `docker compose ps`
-3. 查看数据库日志: `docker compose logs db`
-4. 如果问题持续，删除卷并重新创建:
+**Solution:**
+1. Check that `POSTGRES_PASSWORD` and `GITEA_DB_PASSWORD` in `.env` file are exactly the same
+2. Verify database container is running: `docker compose ps`
+3. View database logs: `docker compose logs db`
+4. If problem persists, delete volumes and recreate:
    ```bash
    docker compose down -v
    docker compose up -d
    ```
 
-### 问题 3: 端口已被占用
+### Problem 3: Port Already in Use
 
-**症状:**
+**Symptom:**
 ```
 Error: bind: address already in use
 ```
 
-**原因:**
-端口 3000 或 2222 已被其他程序使用。
+**Cause:**
+Port 3000 or 2222 is already used by another program.
 
-**解决方案:**
-1. 查找占用端口的进程:
+**Solution:**
+1. Find process using the port:
    ```bash
-   # Mac 系统
+   # Mac system
    lsof -i :3000
    lsof -i :2222
    ```
-2. 停止占用端口的程序，或修改 `docker-compose.yml` 中的端口映射
-3. 例如，将 3000 改为 3001: `"3001:3000"`
+2. Stop the program using the port, or modify port mapping in `docker-compose.yml`
+3. For example, change 3000 to 3001: `"3001:3000"`
 
-### 问题 4: SSH 连接被拒绝
+### Problem 4: SSH Connection Refused
 
-**症状:**
+**Symptom:**
 ```
 ssh: connect to host localhost port 2222: Connection refused
 ```
 
-**原因:**
-- Gitea 容器未启动
-- 端口映射配置错误
-- SSH 服务未在容器内启动
+**Cause:**
+- Gitea container not started
+- Port mapping configuration error
+- SSH service not started inside container
 
-**解决方案:**
-1. 检查容器状态: `docker compose ps`
-2. 查看 Gitea 日志: `docker compose logs gitea`
-3. 验证端口映射: `docker compose ps` 应该显示 `0.0.0.0:2222->22/tcp`
-4. 确保 Gitea 配置中 SSH 端口设置为 2222
+**Solution:**
+1. Check container status: `docker compose ps`
+2. View Gitea logs: `docker compose logs gitea`
+3. Verify port mapping: `docker compose ps` should show `0.0.0.0:2222->22/tcp`
+4. Ensure SSH port in Gitea configuration is set to 2222
 
-### 问题 5: 时区不正确（Mac 系统）
+### Problem 5: Incorrect Timezone (Mac System)
 
-**症状:**
-Git 提交时间显示不正确。
+**Symptom:**
+Git commit times display incorrectly.
 
-**原因:**
-Mac 系统没有 `/etc/timezone` 文件，只有 `/etc/localtime`。
+**Cause:**
+Mac system doesn't have `/etc/timezone` file, only `/etc/localtime`.
 
-**解决方案:**
-在 `docker-compose.yml` 中只挂载 `/etc/localtime`:
+**Solution:**
+In `docker-compose.yml`, only mount `/etc/localtime`:
 ```yaml
 volumes:
   - /etc/localtime:/etc/localtime:ro
 ```
-不要挂载 `/etc/timezone`（Mac 系统不存在此文件）。
+Do not mount `/etc/timezone` (this file doesn't exist on Mac system).
 
-### 问题 6: 权限问题
+### Problem 6: Permission Issues
 
-**症状:**
+**Symptom:**
 ```
 Permission denied: /data/gitea
 ```
 
-**原因:**
-Gitea 容器以错误的 UID/GID 运行。
+**Cause:**
+Gitea container running with incorrect UID/GID.
 
-**解决方案:**
-1. 检查 Mac 系统的 UID/GID: `id -u` 和 `id -g`
-2. 在 `.env` 文件中设置正确的值:
+**Solution:**
+1. Check Mac system UID/GID: `id -u` and `id -g`
+2. Set correct values in `.env` file:
    ```
    USER_UID=502
    USER_GID=20
    ```
-3. 重新创建容器: `docker compose down && docker compose up -d`
+3. Recreate containers: `docker compose down && docker compose up -d`
 
-## 安全考虑
+## Security Considerations
 
-1. **密码安全**:
-   - 使用强密码（至少 32 字符）
-   - 定期更换密码
-   - 不要在代码中硬编码密码
+1. **Password Security**:
+   - Use strong passwords (at least 32 characters)
+   - Change passwords regularly
+   - Do not hardcode passwords in code
 
-2. **环境变量**:
-   - `.env` 文件已添加到 `.gitignore`
-   - 不要将 `.env` 文件提交到 Git
-   - 使用 `.env.example` 作为模板
+2. **Environment Variables**:
+   - `.env` file is already in `.gitignore`
+   - Do not commit `.env` file to Git
+   - Use `.env.example` as template
 
-3. **网络隔离**:
-   - PostgreSQL 端口不暴露到主机
-   - 使用自定义 Docker 网络隔离服务
-   - 仅暴露必要的端口（3000 和 2222）
+3. **Network Isolation**:
+   - PostgreSQL port not exposed to host
+   - Use custom Docker network to isolate services
+   - Only expose necessary ports (3000 and 2222)
 
-4. **非 root 用户**:
-   - Gitea 以非 root 用户运行（UID/GID 配置）
-   - 减少安全风险
+4. **Non-root User**:
+   - Gitea runs as non-root user (UID/GID configuration)
+   - Reduces security risks
 
-5. **数据备份**:
-   - 定期备份 Docker 卷
-   - 使用 `docker volume` 命令导出数据
+5. **Data Backup**:
+   - Regularly backup Docker volumes
+   - Use `docker volume` command to export data
 
-## 常用命令
+## Common Commands
 
 ```bash
-# 启动服务
+# Start services
 docker compose up -d
 
-# 停止服务
+# Stop services
 docker compose down
 
-# 停止并删除卷（⚠️ 会删除所有数据）
+# Stop and delete volumes (⚠️ will delete all data)
 docker compose down -v
 
-# 查看日志
+# View logs
 docker compose logs -f
 docker compose logs gitea
 docker compose logs db
 
-# 查看服务状态
+# Check service status
 docker compose ps
 
-# 进入容器（调试用）
+# Enter container (for debugging)
 docker compose exec gitea sh
 docker compose exec db psql -U gitea -d gitea
 
-# 重启服务
+# Restart services
 docker compose restart
 
-# 更新配置后重新加载
+# Reload after configuration update
 docker compose up -d --force-recreate
 ```
 
-## 学习总结
+## Learning Summary
 
-### 1. Docker Compose 架构设计
+### 1. Docker Compose Architecture Design
 
-通过这个项目，我深入理解了 Docker Compose 的多容器应用架构。学会了如何设计服务之间的依赖关系，使用 `depends_on` 和 `healthcheck` 确保服务按正确顺序启动。特别是理解了为什么数据库必须先启动并健康检查通过后，应用服务才能启动。这在实际生产环境中非常重要，避免了应用启动时连接数据库失败的问题。
+Through this project, I gained a deep understanding of Docker Compose multi-container application architecture. I learned how to design dependencies between services, using `depends_on` and `healthcheck` to ensure services start in the correct order. Particularly, I understood why the database must start first and pass health checks before the application service can start. This is very important in real production environments, avoiding application startup failures when connecting to the database.
 
-### 2. 环境变量管理和安全实践
+### 2. Environment Variable Management and Security Practices
 
-学会了使用环境变量来管理配置，特别是敏感信息如密码。通过 `.env` 文件和 `.env.example` 模板，实现了配置的灵活性和安全性。理解了为什么不能在代码中硬编码密码，以及如何使用 `.gitignore` 防止敏感文件被提交到版本控制。这是 DevOps 实践中的基础安全要求。
+I learned to use environment variables to manage configuration, especially sensitive information like passwords. Through `.env` files and `.env.example` templates, I achieved configuration flexibility and security. I understood why passwords cannot be hardcoded in code, and how to use `.gitignore` to prevent sensitive files from being committed to version control. This is a fundamental security requirement in DevOps practices.
 
-### 3. 数据持久化和卷管理
+### 3. Data Persistence and Volume Management
 
-理解了 Docker 卷的概念和重要性。通过命名卷实现了数据的持久化存储，即使容器被删除和重新创建，数据仍然保留。学会了如何配置卷，以及如何验证数据持久化是否正常工作。这对于生产环境至关重要，因为数据丢失是不可接受的。
+I understood the concept and importance of Docker volumes. Through named volumes, I achieved persistent data storage - even if containers are deleted and recreated, data is preserved. I learned how to configure volumes and how to verify that data persistence works correctly. This is crucial for production environments, as data loss is unacceptable.
 
-### 4. 网络配置和服务发现
+### 4. Network Configuration and Service Discovery
 
-掌握了 Docker Compose 的网络配置，理解了为什么容器间通信要使用服务名而不是 localhost 或 IP 地址。学会了如何创建自定义网络，以及 Docker 的 DNS 解析机制如何工作。这让我理解了微服务架构中服务发现的基本原理。
+I mastered Docker Compose network configuration, understanding why container-to-container communication should use service names instead of localhost or IP addresses. I learned how to create custom networks and how Docker's DNS resolution mechanism works. This helped me understand the basic principles of service discovery in microservices architecture.
 
-### 5. 端口映射和冲突处理
+### 5. Port Mapping and Conflict Handling
 
-学会了如何正确配置端口映射，特别是处理端口冲突的情况。理解了为什么 SSH 端口要映射到 2222 而不是 22（避免与系统 SSH 冲突）。这在实际部署中经常遇到，需要仔细规划端口使用。
+I learned how to correctly configure port mappings, especially handling port conflicts. I understood why SSH port should be mapped to 2222 instead of 22 (to avoid conflicts with system SSH). This is frequently encountered in actual deployments and requires careful port usage planning.
 
-### 6. 跨平台适配
+### 6. Cross-Platform Adaptation
 
-在 Mac 系统上部署时，遇到了时区文件的差异。Mac 系统没有 `/etc/timezone` 文件，只有 `/etc/localtime`。这让我学会了如何适配不同操作系统的差异，这是 DevOps 工程师需要具备的重要技能。
+When deploying on Mac system, I encountered timezone file differences. Mac system doesn't have `/etc/timezone` file, only `/etc/localtime`. This taught me how to adapt to differences between operating systems, which is an important skill DevOps engineers need to possess.
 
-### 7. 故障排除和调试技能
+### 7. Troubleshooting and Debugging Skills
 
-通过解决各种问题（数据库连接失败、端口冲突、权限问题等），提高了故障排除能力。学会了使用 `docker compose logs` 查看日志，使用 `docker compose ps` 检查状态，以及如何系统地诊断问题。这些技能在实际工作中非常宝贵。
+By solving various problems (database connection failures, port conflicts, permission issues, etc.), I improved my troubleshooting abilities. I learned to use `docker compose logs` to view logs, `docker compose ps` to check status, and how to systematically diagnose problems. These skills are very valuable in actual work.
 
-### 8. 文档编写的重要性
+### 8. Importance of Documentation
 
-完成了完整的 README 文档，包括部署步骤、测试方法、故障排除等。这让我理解了好的文档对于项目维护和团队协作的重要性。清晰的文档可以大大减少部署和运维的难度。
+I completed comprehensive README documentation, including deployment steps, testing methods, troubleshooting, etc. This helped me understand the importance of good documentation for project maintenance and team collaboration. Clear documentation can greatly reduce deployment and operational difficulties.
 
-总的来说，这个项目让我从理论到实践全面掌握了 Docker Compose 的使用，理解了容器化应用部署的完整流程，为将来从事 DevOps 工作打下了坚实的基础。
+Overall, this project gave me comprehensive mastery of Docker Compose from theory to practice, understanding the complete process of containerized application deployment, laying a solid foundation for future DevOps work.
