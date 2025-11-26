@@ -1,39 +1,157 @@
-# LAB12_Gitea
+# Gitea Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** Rick 
+**Student ID:** 2023901697  
+**Date:** 2025-11-26
 
-#### 软件架构
-软件架构说明
+## Project Description
+This project deploys the self-hosted Git service Gitea using Docker Compose, including PostgreSQL database persistent storage, SSH port mapping, health checks, and service dependency management. It implements:
+- Web UI access (http://localhost:3000)
+- Git operations via SSH (ssh://git@localhost:2222)
+- Data persistence (repositories, users, configurations)
+- Secure containerized deployment (non-root user, internal network isolation)
 
+## Architecture
+- **Service Components**: Gitea (application) + PostgreSQL (database)
+- **Port Mappings**:
+  - Gitea Web: 3000 (container) → 3000 (host)
+  - Gitea SSH: 22 (container) → 2222 (host)
+  - PostgreSQL: 5432 (internal access only)
+- **Volumes**:
+  - postgres-data: Stores PostgreSQL database data
+  - gitea-data: Stores Gitea repositories and configurations
+- **Network**: Custom bridge network `gitea-network` for isolated service communication
 
-#### 安装教程
+## Deployment Instructions
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Prerequisites
+- Docker & Docker Compose installed
+- Basic Git environment
+- SSH client (for testing)
+- Ports 3000/2222 not occupied
 
-#### 使用说明
+### Step 1: Clone and Setup
+```bash
+git clone git@gitee.com:professor_baptiste/system_administration-2025.git
+cd lab12_-gitea
+git checkout -b 2023901697  
+```
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Step 2: Configuration
+```bash
+cp .env.example .env
+```
 
-#### 参与贡献
+### Step 3: Deploy
+```bash
+docker compose up -d
+docker compose logs -f
+docker compose ps
+```
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+### Step 4: Initial Setup
+1.Open a browser and visit http://localhost:3000
+2.Verify database configuration (auto-populated, no changes needed)
+3.Set site title (e.g., "My Gitea Server")
+4.Create an admin account (set username/password)
+5.Click "Install Gitea" to complete initialization
 
+### Step 5: SSH Configuration
+```bash
+ssh-keygen -t ed25519 -C "your_email@example.com"
+```
+# Add public key to Gitea:
+ 1. Copy public key content: cat ~/.ssh/id_ed25519.pub
+ 2. Gitea Web UI → Personal Settings → SSH Keys → Add Key
+# Test SSH connection
+```bash
+ssh -T git@localhost -p 2222
+```
 
-#### 特技
+## Testing
+# Test Web Access
+```bash
+curl -I http://localhost:3000
+```
+Expected output: HTTP/1.1 200 OK or 302 Found
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+# Test SSH Access
+```bash
+nc -zv localhost 2222
+```
+Expected output: Connection to localhost 2222 port [tcp/*] succeeded!
+
+# Test Git Operations
+```bash
+git clone ssh://git@localhost:2222/<username>/test.git
+cd test
+echo "# Test" >> README.md
+git add README.md
+git commit -m "Test push"
+git push origin main
+```
+Verify push success: Check repository content via Web UI
+
+# Test Data Persistence
+```bash
+docker compose down
+docker compose up -d
+```
+Verify data exists:
+ 1. Visit http://localhost:3000 and log in with admin account
+ 2. Confirm repositories/users are still present
+
+# Test Volumes
+```bash
+docker volume ls | grep gitea
+```
+Expected output:
+ local     gitea-app-data
+ local     gitea-postgres-data
+
+```bash
+docker system df -v | grep gitea
+```
+
+## Troubleshooting
+# Problem 1: Gitea Failed to Connect to Database
+Symptom: Gitea logs show "failed to connect to database"Cause: Mismatched database passwords / Database not ready
+Solution:
+Verify POSTGRES_PASSWORD and GITEA__database__PASSWD are the same in .env
+Ensure database health check passes: docker compose ps shows db status as healthy
+Restart Gitea container: docker compose restart gitea
+
+# Problem 2: SSH Clone Failed
+Symptom: git clone reports "Connection refused"Cause: Incorrect SSH port mapping / Gitea SSH service not started
+Solution:
+Check port mapping: docker compose ps confirms 2222:22 mapping exists
+View Gitea logs: docker compose logs gitea to confirm SSH service startup
+Verify firewall is not blocking port 2222
+
+# Problem 3: Data Loss (After Container Restart)
+Symptom: Repositories/users disappear after restarting containersCause: Persistent volumes not configured correctly
+Solution:
+Check volume configuration in docker-compose.yml
+Confirm volumes are created: docker volume ls
+Re-deploy and verify volume mounts: docker inspect gitea-app to check Mounts section
+
+## Security Considerations
+# Run Gitea with a non-root user (UID/GID=1000) to reduce container escape risks
+# Do not expose PostgreSQL port to the host; only allow internal container access
+# Use strong passwords (generated via openssl) to avoid weak password vulnerabilities
+# Add .env file to .gitignore to prevent sensitive information leakage
+# Isolate services with custom networks to avoid direct interaction between containers and host networks
+
+## What I Learned
+# Advanced Docker Compose Configuration
+Through this experiment, I mastered core advanced features of Docker Compose:
+1. Configuration and usage of health checks to solve service startup order issues
+2. Unified management of environment variables (.env file + variable references)
+3. Configuration of custom networks and volumes to achieve service isolation and data persistence
+4. depends_on conditional judgment to ensure services start after dependencies are ready
+# Key Points for Deploying Self-Hosted Git Services
+I understood the critical configurations for Gitea deployment:
+1. Pitfalls of SSH port mapping (avoiding conflicts with system port 22)
+2. Configuration specifications for database connections (using service names as hostnames)
+3. Core paths for data persistence (/data volume mount)
+4. Security practices for running as a non-root user
