@@ -1,39 +1,119 @@
-# LAB12_Gitea
+# Gitea Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** Jack ZHang
+**Student ID:** 2023900904
 
-#### 软件架构
-软件架构说明
+## Project Description
 
+Deploy a self-hosted Gitea Git server with PostgreSQL using Docker Compose. Provides web UI on `http://localhost:3000` and SSH git access on port `2222`.
 
-#### 安装教程
+## Files
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- `docker-compose.yml` — service definitions
+- `.env.example` — environment variable template
+- `.gitignore` — ignores secrets
+- `PLAN.md` — architecture plan
 
-#### 使用说明
+## Prerequisites
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- Docker and Docker Compose
+- Clone repository and work on your student branch
 
-#### 参与贡献
+## Step 1: Setup
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+Copy `.env.example` to `.env` and set strong passwords (do NOT commit `.env`):
 
+```bash
+cp .env.example .env
+# Edit .env and replace changeme values with strong passwords
+```
 
-#### 特技
+## Step 2: Deploy
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+```bash
+docker compose up -d
+```
+
+Validate compose syntax:
+
+```bash
+docker compose config --quiet && echo "✅ Valid"
+```
+
+## Step 3: Initial Gitea setup
+
+Open `http://localhost:3000` in browser. Create admin account and follow prompts. DB settings are supplied from environment.
+
+## SSH setup and test
+
+Generate SSH key if needed and add public key to your Gitea account. Test:
+
+```bash
+ssh -T git@localhost -p 2222
+git clone ssh://git@localhost:2222/<youruser>/test.git
+```
+
+## Testing
+
+Web UI:
+
+```bash
+curl -I http://localhost:3000
+# expect HTTP 200 or 302
+```
+
+SSH port:
+
+```bash
+nc -zv localhost 2222
+```
+
+Persistence:
+
+```bash
+docker compose down
+docker compose up -d
+# repositories should persist
+```
+
+## Troubleshooting
+
+### Problem 1: Gitea Cannot Connect to Database
+
+**Symptom:** Gitea container restarts repeatedly, logs show `database connection failed`
+
+**Cause:** Password mismatch between `POSTGRES_PASSWORD` and `GITEA_DB_PASSWORD` in `.env`, or DB not ready before Gitea starts
+
+**Solution:** Verify `.env` passwords match exactly. Check DB health with `docker compose ps` and ensure `depends_on: service_healthy` is configured correctly
+
+### Problem 2: SSH Port Already in Use
+
+**Symptom:** `docker compose up` fails with `port 22 already allocated` or cannot bind to port 22
+
+**Cause:** System SSH daemon uses host port 22, conflict with Gitea SSH
+
+**Solution:** Map container port 22 to host port 2222 in docker-compose.yml: `"2222:22"`. Clone using `ssh://git@localhost:2222/`
+
+### Problem 3: Data Loss After Container Restart
+
+**Symptom:** Repositories disappear after `docker compose down` and `up`
+
+**Cause:** No volumes configured, data stored in container filesystem only
+
+**Solution:** Define named volumes in docker-compose.yml and mount to `/data` for Gitea and `/var/lib/postgresql/data` for PostgreSQL
+
+## Security Considerations
+
+- Run Gitea as non-root user (`USER_UID=1000`, `USER_GID=1000`) to limit privilege escalation
+- Use strong passwords in `.env` (generate with `openssl rand -base64 32`)
+- Never commit `.env` to repository (added to `.gitignore`)
+- PostgreSQL port not exposed to host, only accessible via internal network
+- Mount timezone files as read-only (`:ro`) to prevent container modification
+
+## What I Learned
+
+This exercise taught me how to deploy a production-ready multi-container application with complex networking and security requirements. Understanding port mapping for SSH was critical - mapping container port 22 to host port 2222 avoids conflicts with system SSH while maintaining Git functionality.
+
+I learned the importance of service dependencies and healthchecks. Without `depends_on: service_healthy`, Gitea attempts to connect before PostgreSQL is ready, causing startup failures. The `pg_isready` healthcheck ensures the database accepts connections before dependent services start.
+
+Volume management for data persistence was another key concept. Named volumes survive container destruction, essential for production deployments where repositories and database state must persist across restarts. This exercise demonstrated why infrastructure-as-code with Docker Compose is superior to manual container management - reproducible, version-controlled, and testable deployments.

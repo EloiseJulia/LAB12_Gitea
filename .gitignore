@@ -1,0 +1,9 @@
+# Ignore local env with secrets
+.env
+
+# Ignore docker volumes or local data directories if any
+/data
+
+# OS files
+.DS_Store
+Thumbs.db
