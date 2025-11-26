@@ -1,8 +1,8 @@
 # Gitea Deployment
 
-**Student:** [Your Name]  
-**Student ID:** [Your Student ID]  
-**Date:** [Completion Date]
+**Student:** [IKUN Hututu]  
+**Student ID:** [2023900900]  
+**Date:** [2025.11.26]
 
 ## Project Description
 
