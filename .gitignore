@@ -1,0 +1,49 @@
+# ==============================
+# Git Ignore for Gitea Deployment Exercise
+# ==============================
+
+# --- Secrets & Environment ---
+.env
+*.env.local
+*.secret
+
+# --- Editor / OS / Temp Files ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.log
+nohup.out
+tmp/
+*.tmp
+
+# --- Docker / Compose Artifacts ---
+docker-compose.override.yml
+
+# --- Node / Python (if added later) ---
+node_modules/
+__pycache__/
+*.pyc
+
+# --- Backups ---
+*.bak
+*.old
+backup/
+
+# --- Git merge artifacts ---
+*.orig
+
+# --- IDE project files ---
+.vscode/
+.idea/
+
+# --- Generated test scripts (if any) ---
+test-output/
+
+# --- Gitea data (should only persist via Docker volumes, not workspace) ---
+data/
+
+# ==============================
+# End of .gitignore
+# ==============================
