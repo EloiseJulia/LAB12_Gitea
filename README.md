@@ -136,11 +136,11 @@ Confirm volumes are created: docker volume ls
 Re-deploy and verify volume mounts: docker inspect gitea-app to check Mounts section
 
 ## Security Considerations
-# Run Gitea with a non-root user (UID/GID=1000) to reduce container escape risks
-# Do not expose PostgreSQL port to the host; only allow internal container access
-# Use strong passwords (generated via openssl) to avoid weak password vulnerabilities
-# Add .env file to .gitignore to prevent sensitive information leakage
-# Isolate services with custom networks to avoid direct interaction between containers and host networks
+1. Run Gitea with a non-root user (UID/GID=1000) to reduce container escape risks
+2. Do not expose PostgreSQL port to the host; only allow internal container access
+3. Use strong passwords (generated via openssl) to avoid weak password vulnerabilities
+4. Add .env file to .gitignore to prevent sensitive information leakage
+5. Isolate services with custom networks to avoid direct interaction between containers and host networks
 
 ## What I Learned
 # Advanced Docker Compose Configuration
