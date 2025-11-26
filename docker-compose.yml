@@ -1,0 +1,76 @@
+version: "3.8"
+
+networks:
+  gitea-net:
+    name: gitea-network
+
+volumes:
+  postgres-data:
+    name: gitea-db-data
+  gitea-data:
+    name: gitea-app-data
+
+services:
+  # ------------------------------------------------------------------
+  # 服务 1: PostgreSQL 数据库
+  # ------------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: gitea-db
+    restart: always
+    # 使用自定义网络，确保安全隔离
+    networks:
+      - gitea-net
+    # 环境变量：直接引用 .env 文件中的变量
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # 数据持久化：将数据存在 Docker Volume 中
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    # 健康检查：这是 Gitea 能否成功启动的关键！
+    # 它会每隔10秒检查一次数据库是否准备好了
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ------------------------------------------------------------------
+  # 服务 2: Gitea 应用
+  # ------------------------------------------------------------------
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea-app
+    restart: always
+    networks:
+      - gitea-net
+    # 依赖关系：只有当 'db' 服务健康(healthy)时，Gitea 才会启动
+    depends_on:
+      db:
+        condition: service_healthy
+    # 端口映射
+    ports:
+      - "3000:3000"  # Web UI: 宿主机3000 -> 容器3000
+      - "2222:22"    # SSH: 宿主机2222 -> 容器22 (重点！)
+    # 环境变量：配置 Gitea 连接数据库
+    environment:
+      - USER_UID=${USER_UID}
+      - USER_GID=${USER_GID}
+      # 数据库连接 (注意这里使用了 db 服务名)
+      - GITEA__database__DB_TYPE=${GITEA__database__DB_TYPE}
+      - GITEA__database__HOST=${GITEA__database__HOST}
+      - GITEA__database__NAME=${GITEA__database__NAME}
+      - GITEA__database__USER=${GITEA__database__USER}
+      - GITEA__database__PASSWD=${GITEA__database__PASSWD}
+      # 服务器设置
+      - GITEA__server__ROOT_URL=${GITEA__server__ROOT_URL}
+      - GITEA__server__SSH_PORT=${GITEA__server__SSH_PORT}
+      # 可选：安装锁，防止再次出现安装向导
+      - GITEA__security__INSTALL_LOCK=${GITEA__security__INSTALL_LOCK}
+    # 数据卷：保存仓库数据和系统时间
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
