@@ -1,39 +1,43 @@
-# LAB12_Gitea
+# Gitea Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** Lucas
+**Student ID:** 2023901562
+**Date:** November 26, 2025
 
-#### 软件架构
-软件架构说明
+## Project Description
 
+This project documents the deployment of a self-hosted Git service, Gitea, using Docker Compose. The setup utilizes two containers: one for the **Gitea application** and one for a **PostgreSQL database**. The primary goal was to establish a stable, persistent, and fully accessible Git platform (both via HTTP and SSH) for version control.
 
-#### 安装教程
+## Architecture
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+The deployment consists of the following components defined in `docker-compose.yml`:
 
-#### 使用说明
+* **Services:**
+    * `gitea_app`: Uses the `gitea/gitea:latest` image.
+    * `gitea_db`: Uses the `postgres:15-alpine` image.
+* **Ports:**
+    * HTTP/Web Access: Host port `3000` is mapped to container port `3000`.
+    * SSH Access: Host port `2222` is mapped to container port `22`.
+* **Volumes:**
+    * `lab12-work_gitea_data`: Used for Gitea configuration and repository storage.
+    * `lab12-work_postgres_data`: Used for persistent PostgreSQL database files.
+* **Networking:** All services are connected via the default Docker bridge network (`lab12-work_gitea_net`).
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Deployment Instructions
 
-#### 参与贡献
+### Prerequisites
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+* Docker and Docker Compose installed (version 2 or higher).
+* A pre-configured `.env` file containing strong passwords for the database (`POSTGRES_PASSWORD`), user (`POSTGRES_USER`), and database name (`POSTGRES_DB`).
 
+### Step 1: Clone and Setup
 
-#### 特技
+```bash
+# Clone the repository (if necessary, otherwise skip)
+# cd ~/lab12-work
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+# Create the .env file from the example
+cp .env.example .env
+
+# Edit the .env file to set secure credentials
+nano .env
