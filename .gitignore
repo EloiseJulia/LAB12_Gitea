@@ -1,0 +1,10 @@
+# Ignore environment files with secrets
+.env
+
+# Ignore volume data directories
+data/
+
+# Ignore system files
+*.log
+*.tmp
+.DS_Store
