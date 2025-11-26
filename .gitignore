@@ -1,0 +1,20 @@
+# Environment files with secrets
+.env
+
+# Docker Compose override files
+docker-compose.override.yml
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
