@@ -1,7 +1,7 @@
 # Architecture Plan - Gitea Deployment
 
-**Student:** [Your Name]
-**Student ID:** [Your ID]
+**Student:** Jack Zhang
+**Student ID:** 2023900904
 
 ## 1. Services Needed
 
