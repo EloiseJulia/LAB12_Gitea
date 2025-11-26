@@ -1,0 +1,17 @@
+# .gitignore
+# environment
+.env
+
+# log
+*.log
+
+# system files
+.DS_Store
+Thumbs.db
+
+# tmp
+*.tmp
+*.temp
+
+# Docker 
+docker-compose.override.yml
