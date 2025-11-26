@@ -1,0 +1,25 @@
+# Environment Secrets (CRITICAL)
+.env
+
+# Persistent Data Directories (CRITICAL)
+# Prevents committing huge database files or Git repositories.
+# These folders are typically generated at runtime by docker-compose.
+postgres-data/
+gitea-data/
+data/
+
+# IDE / Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS System Files
+.DS_Store
+Thumbs.db
+
+# Docker specific
+docker-compose.override.yml
+
+# Logs
+*.log
