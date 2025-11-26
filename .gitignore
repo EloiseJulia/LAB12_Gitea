@@ -1,0 +1,29 @@
+# Environment files with secrets
+.env
+*.env.local
+*.env.production
+
+# Docker Compose override files
+docker-compose.override.yml
+
+# Volume data directories (should not be in Git)
+data/
+volumes/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
