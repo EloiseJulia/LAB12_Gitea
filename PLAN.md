@@ -1,7 +1,7 @@
 # Architecture Plan - Gitea Deployment
 
-**Student:** [Your Name]  
-**Student ID:** [Your ID]
+**Student:** Beluga  
+**Student ID:** 2023905419
 
 
 ## 1. Services Needed
