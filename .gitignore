@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Volumes (auto-created)
+gitea_data/
+gitea_postgres_data/
+
+# System & temp files
+*.swp
+*.swo
+*~
+.DS_Store
+*.log
+
+# SSH keys (local only)
+id_*
+*.pub

@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: gitea-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - gitea_postgres_:/var/lib/postgresql/data   # ✅ 修正：gitea_postgres_ : 路径（冒号分隔）
+    networks:
+      - gitea_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gitea:
+    image: gitea/gitea:1
+    container_name: gitea-app
+    restart: unless-stopped
+    environment:
+      - USER_UID=${GITEA_UID}
+      - USER_GID=${GITEA_GID}
+      - GITEA__database__DB_TYPE=postgres
+      - GITEA__database__HOST=db:5432
+      - GITEA__database__NAME=${GITEA_DB_NAME}
+      - GITEA__database__USER=${GITEA_DB_USER}
+      - GITEA__database__PASSWD=${GITEA_DB_PASSWORD}
+      - GITEA__server__ROOT_URL=${GITEA_ROOT_URL}
+      - GITEA__server__SSH_PORT=${GITEA_SSH_PORT}
+    volumes:
+      - gitea_:/data   # ✅ 修正：gitea_ : /data（冒号分隔）
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - gitea_net
+
+volumes:
+  gitea_postgres_:   # 与挂载处卷名完全一致（含下划线）
+  gitea_:            # 与挂载处卷名完全一致（含下划线）
+
+networks:
+  gitea_net:
+    driver: bridge
