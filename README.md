@@ -1,7 +1,7 @@
 # Gitea Deployment
 
-**Student:** Bo Liu
-**Student ID:** 2023903115
+**Student:** Bo Liu  
+**Student ID:** 2023903115  
 **Date:** 2025.11.27
 
 ## Project Description
@@ -128,8 +128,8 @@ git push origin main
 
 ### Problem 1: Can't curl -I http://localhost:3000
 
-**Symptom:** 'HTTP/1.1 405 Method Not Allowed'
-**Cause:** Haven't finished Gitea installation before curl
+**Symptom:** 'HTTP/1.1 405 Method Not Allowed'  
+**Cause:** Haven't finished Gitea installation before curl  
 **Solution:** 
 ```bash
 # Installing that firstly
@@ -137,8 +137,8 @@ git push origin main
 ```
 ### Problem 2: Can't install Gitea
 
-**Symptom:** 'pq: password authentication failed for user "gitea" '
-**Cause:** Haven't changed the password correctly to match the needed one
+**Symptom:** 'pq: password authentication failed for user "gitea" '  
+**Cause:** Haven't changed the password correctly to match the needed one  
 **Solution:** 
 ```bash
 # Modify the password in .env firstly, ensure it is correct.
@@ -148,8 +148,8 @@ docker compose up -d
 ```
 ### Problem 3: Permission Denied on Volumes
 
-**Symptom:** Container fails to start with permission errors
-**Cause:** Volume ownership issues
+**Symptom:** Container fails to start with permission errors  
+**Cause:** Volume ownership issues  
 **Solution:** 
 ```bash
 # Reset volume permissions
