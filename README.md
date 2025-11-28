@@ -1,3 +1,4 @@
+```markdown
 # Gitea Deployment
 **Student:** Zander
 **Student ID:** 2023905320
@@ -5,6 +6,7 @@
 
 ## Project Description
 This project deploys a self-hosted Gitea instance using Docker Compose, paired with a PostgreSQL database for data persistence. Gitea is a lightweight, open-source Git service that enables private repository management, SSH/Git integration, and full control over code hosting—eliminating reliance on third-party platforms like GitHub. The deployment uses Docker to ensure isolation, portability, and easy scaling, with persistent volumes to safeguard repository data, user configurations, and database records even when containers are restarted or recreated.
+
 
 ## Architecture
 ### Core Services
@@ -15,8 +17,9 @@ This project deploys a self-hosted Gitea instance using Docker Compose, paired w
 
 ### Network
 - Gitea and PostgreSQL communicate via Docker's internal bridge network (no external exposure for PostgreSQL).
-- Host machine accesses Gitea via `http://<VM_IP>:3000` (web) and `ssh://git@<VM_IP>:2222` (Git operations).
-- VM network configured with **Bridged Adapter** to ensure host-VM connectivity (IP: 192.168.43.21).
+- Host machine accesses Gitea via `http://192.168.43.21:3000` (web) and `ssh://git@192.168.43.21:2222` (Git operations).
+- VM network configured with **Bridged Adapter** to ensure host-VM connectivity (fixed IP: 192.168.43.21).
+
 
 ## Deployment Instructions
 ### Prerequisites
@@ -27,25 +30,27 @@ This project deploys a self-hosted Gitea instance using Docker Compose, paired w
   sudo usermod -aG docker $USER && newgrp docker  # Avoid sudo for Docker commands
   ```
 - SSH access to the VM (or direct terminal access).
-- A static/persistent VM IP (e.g., 192.168.43.21) with ports 3000 (HTTP) and 2222 (SSH) open in the firewall:
+- Firewall ports 3000 (HTTP) and 2222 (SSH) open:
   ```bash
   sudo ufw allow 3000/tcp && sudo ufw allow 2222/tcp && sudo ufw reload
   ```
 
+
 ### Step 1: Clone and Setup
-1. Create a project directory and initialize the deployment structure:
+1. Create a project directory and initialize files:
    ```bash
    mkdir -p ~/gitea-deployment && cd ~/gitea-deployment
-   # Create docker-compose.yml (see Step 3 for content)
-   touch docker-compose.yml .env
+   # Create required files
+   touch docker-compose.yml .env .env.example
    ```
 
+
 ### Step 2: Configuration
-Create a `.env` file to store sensitive database credentials (replace placeholders with secure values):
+#### Create `.env` (local, secure credentials)
 ```env
 # PostgreSQL Configuration
 POSTGRES_USER=gitea
-POSTGRES_PASSWORD=your_secure_postgres_password
+POSTGRES_PASSWORD=SecurePostgresPass123! # Replace with your strong password
 POSTGRES_DB=gitea
 
 # Gitea Configuration
@@ -53,14 +58,28 @@ GITEA__database__DB_TYPE=postgres
 GITEA__database__HOST=db:5432
 GITEA__database__NAME=gitea
 GITEA__database__USER=gitea
-GITEA__database__PASSWD=your_secure_postgres_password
+GITEA__database__PASSWD=SecurePostgresPass123! # Match PostgreSQL password
 ```
 
-### Step 3: Deploy
-Create `docker-compose.yml` with the following content:
-```yaml
-version: '3.8'
+#### Create `.env.example` (public template, no real secrets)
+```env
+# PostgreSQL Configuration
+POSTGRES_USER=gitea
+POSTGRES_PASSWORD=changeme # Replace with secure password in .env
+POSTGRES_DB=gitea
 
+# Gitea Configuration
+GITEA__database__DB_TYPE=postgres
+GITEA__database__HOST=db:5432
+GITEA__database__NAME=gitea
+GITEA__database__USER=gitea
+GITEA__database__PASSWD=changeme # Match PostgreSQL password in .env
+```
+
+
+### Step 3: Deploy
+Create `docker-compose.yml`:
+```yaml
 services:
   db:
     image: postgres:15-alpine
@@ -73,6 +92,11 @@ services:
     restart: always
     networks:
       - gitea_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gitea -d gitea"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   gitea:
     image: gitea/gitea:latest
@@ -90,7 +114,8 @@ services:
       - "3000:3000"
       - "2222:22"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     restart: always
     networks:
       - gitea_network
@@ -106,44 +131,47 @@ volumes:
 Start the services:
 ```bash
 docker compose up -d
-# Verify containers are running
-docker compose ps  # Should show "Up" for db and gitea
+# Verify containers are running (both "Up" with db marked "healthy")
+docker compose ps
 ```
 
+
 ### Step 4: Initial Setup
-Access the Gitea web UI via `http://192.168.43.21:3000` and complete the following:
-1. **Database Settings**: Leave all fields as auto-populated (matches `.env`).
+Access the Gitea web UI via `http://192.168.43.21:3000` and complete:
+1. **Database Settings**: Leave fields auto-populated (matches `.env`).
 2. **General Settings**:
-   - Site Title: Customize (e.g., "My Private Gitea Server")
+   - Site Title: `My Private Gitea Server`
    - Repository Root Path: `/data/git/repositories` (default)
    - Server Domain: `192.168.43.21`
-   - SSH Port: 2222
+   - SSH Port: `2222`
    - Base URL: `http://192.168.43.21:3000/`
 3. **Administrator Account**:
-   - Username: [your admin username, e.g., zander]
-   - Password: [secure password]
-   - Email: [your email]
-4. Click **Install Gitea** and wait for setup completion (auto-redirect to login).
+   - Username: `zander`
+   - Password: `SecureAdminPass456!` (replace with your strong password)
+   - Email: `3105181549@qq.com`
+4. Click **Install Gitea** (auto-redirect to login after setup).
+
 
 ### Step 5: SSH Configuration
 1. **Generate SSH Key** (skip if existing):
    ```bash
-   ssh-keygen -t ed25519 -C "your_email@example.com"
+   ssh-keygen -t ed25519 -C "3105191549@qq.com"
    # Accept default path (~/.ssh/id_ed25519) and optional passphrase
    ```
 2. **Add Public Key to Gitea**:
-   - Copy the public key: `cat ~/.ssh/id_ed25519.pub`
-   - Log into Gitea → Avatar → Settings → SSH/GPG Keys → Add SSH Key → Paste key → Save.
+   - Copy the key: `cat ~/.ssh/id_ed25519.pub`
+   - Log into Gitea → Avatar → Settings → SSH/GPG Keys → Paste key → Save.
 3. **Test SSH Authentication**:
    ```bash
    ssh -T git@192.168.43.21 -p 2222
-   # Expected: "Hi there, [username]! You've successfully authenticated..."
+   # Expected: "Hi there, zander! You've successfully authenticated..."
    ```
 
+
 ## Testing
-### Test Web Access
+### Test 1: Web Access
 ```bash
-# Command to verify HTTP response
+# Verify HTTP response
 curl -I http://192.168.43.21:3000
 
 # Expected Output:
@@ -152,25 +180,22 @@ Location: /user/login
 Content-Type: text/html; charset=utf-8
 ```
 
-### Test SSH Access
+### Test 2: SSH Port Access
 ```bash
-# Command to check SSH port connectivity
+# Check port connectivity
 nc -zv 192.168.43.21 2222
 
 # Expected Output:
 Connection to 192.168.43.21 2222 port [tcp/*] succeeded!
 ```
 
-### Test Git Operations
-1. **Create a Test Repository** (Web UI):
+### Test 3: Git Operations
+1. **Create Test Repository** (Web UI):
    - Log into Gitea → New Repository → Name: `test` → Create.
-2. **Clone via SSH**:
+2. **Clone & Push**:
    ```bash
-   git clone ssh://git@192.168.43.21:2222/[username]/test.git
+   git clone ssh://git@192.168.43.21:2222/zander/test.git
    cd test
-   ```
-3. **Commit and Push Changes**:
-   ```bash
    echo "# Test Repository" >> README.md
    git add README.md
    git commit -m "Initial commit: Add README"
@@ -181,75 +206,91 @@ Connection to 192.168.43.21 2222 port [tcp/*] succeeded!
    Counting objects: 100% (3/3), done.
    Writing objects: 100% (3/3), 226 bytes | 226.00 KiB/s, done.
    Total 3 (delta 0), reused 0 (delta 0), pack-reused 0
-   To ssh://192.168.43.21:2222/[username]/test.git
+   To ssh://192.168.43.21:2222/zander/test.git
     * [new branch]      main -> main
    ```
-4. **Verify Data Persistence**:
-   ```bash
-   # Stop and restart containers
-   docker compose down
-   docker compose up -d
-   # Re-clone or check Web UI: test repo and README.md remain intact
-   ```
+
+### Test 4: Data Persistence
+```bash
+# Stop and restart containers
+docker compose down
+docker compose up -d
+# Verify: Web UI still shows "test" repo and README.md (no data loss)
+```
+
+### Test 5: Volume Validation
+```bash
+# Check Gitea volumes exist
+docker volume ls | grep gitea
+
+# Expected Output:
+local     gitea_postgres_data
+local     gitea_gitea_data
+```
+
 
 ## Troubleshooting
-### Problem 1: Connection Timed Out to Gitea Web UI
-**Symptom**: `curl http://192.168.43.21:3000` returns `curl: (7) Failed to connect to 192.168.43.21 port 3000: Connection timed out`  
-**Cause**: VM network was set to NAT mode (not Bridged Adapter), so the host could not reach the VM’s IP. Additionally, the VM’s firewall blocked port 3000.  
-**Solution**: 
-1. Shutdown the VM → VirtualBox Settings → Network → Set to "Bridged Adapter" (select host’s active network card).
-2. Restart the VM and allow port 3000 in the firewall: `sudo ufw allow 3000/tcp && sudo ufw reload`.
-3. Verify VM IP with `ip addr show` (updated to 192.168.43.21) and re-test.
+### Problem 1: Connection Timed Out to Web UI
+**Symptom**: `curl http://192.168.43.21:3000` returns `curl: (7) Failed to connect...`  
+**Cause**: VM network in NAT mode (blocked host access) + firewall port closed.  
+**Solution**:
+1. Shutdown VM → VirtualBox Settings → Network → Set to "Bridged Adapter" (select host’s active network card).
+2. Restart VM → Open port: `sudo ufw allow 3000/tcp && sudo ufw reload`.
+3. Verify IP: `ip addr show` (confirm 192.168.43.21).
 
-### Problem 2: SSH Authentication Failed ("Permission denied")
+
+### Problem 2: SSH Permission Denied
 **Symptom**: `ssh -T git@192.168.43.21 -p 2222` returns `Permission denied (publickey)`.  
-**Cause**: The public key was not added to the correct Gitea user account, and the SSH agent was not running (so the private key was not loaded).  
+**Cause**: Public key not added to correct user + SSH agent not running.  
 **Solution**:
-1. Re-copy the public key: `cat ~/.ssh/id_ed25519.pub` (ensure no extra whitespace).
-2. Log into the correct Gitea admin account → Settings → SSH/GPG Keys → Delete invalid keys → Re-add the public key.
-3. Start the SSH agent and load the private key:
-   ```bash
-   eval "$(ssh-agent -s)"
-   ssh-add ~/.ssh/id_ed25519
-   ```
-4. Re-test SSH authentication (success message appears).
+1. Re-copy key: `cat ~/.ssh/id_ed25519.pub` (ensure no extra whitespace).
+2. Log into Gitea → Settings → SSH/GPG Keys → Re-add key.
+3. Start SSH agent: `eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519`.
 
-### Problem 3: CSRF Token Invalid During Gitea Setup
-**Symptom**: Clicking "Install Gitea" returns "Invalid CSRF Token".  
-**Cause**: The browser had stale cookies/cache, or the page was open for too long (CSRF token expired).  
+
+### Problem 3: Invalid CSRF Token
+**Symptom**: "Invalid CSRF Token" when clicking "Install Gitea".  
+**Cause**: Stale browser cache/cookies or idle setup page.  
 **Solution**:
-1. Refresh the Gitea setup page (F5) to generate a new CSRF token.
-2. Clear browser cookies for `192.168.43.21` and restart the browser.
-3. Complete the setup within 5 minutes (avoid leaving the page idle) → Installation succeeds.
+1. Refresh setup page (F5) to generate new token.
+2. Clear cookies for `192.168.43.21` → Restart browser.
+3. Complete setup within 5 minutes (no idle time).
 
-### Problem 4: Git Clone Fails ("Repository Not Found")
-**Symptom**: `git clone ssh://git@192.168.43.21:2222/zander/test.git` returns `fatal: repository 'ssh://git@192.168.43.21:2222/zander/test.git/' not found`.  
-**Cause**: The VM IP changed (from 192.168.1.162 to 192.168.43.21), and the Gitea "Base URL" was not updated (still pointing to the old IP).  
+
+### Problem 4: Repository Not Found (Git Clone)
+**Symptom**: `git clone ssh://git@192.168.43.21:2222/zander/test.git` returns "not found".  
+**Cause**: VM IP changed (from 192.168.1.162) → Gitea Base URL not updated.  
 **Solution**:
 1. Log into Gitea → Settings → General Settings → Update:
    - Server Domain: `192.168.43.21`
    - Base URL: `http://192.168.43.21:3000/`
-2. Restart Gitea: `docker compose restart gitea`
-3. Re-run the clone command with the new IP (success).
+2. Restart Gitea: `docker compose restart gitea`.
+
 
 ## Security Considerations
-1. **SSH Key Authentication**: Disabled password-based Git access (Gitea default) and enforced SSH key authentication to prevent brute-force attacks on Git operations.
-2. **Strong Credentials**: Used complex passwords for PostgreSQL and Gitea admin accounts (avoided default/weak passwords like "password" or "123456").
-3. **Firewall Restrictions**: Only opened ports 3000 (HTTP) and 2222 (SSH) on the VM—PostgreSQL (5432) is only accessible via Docker’s internal network (no external exposure).
-4. **Data Persistence with Volumes**: Used Docker named volumes (not bind mounts) to isolate Gitea/PostgreSQL data, reducing the risk of accidental data deletion and ensuring permissions are managed by Docker.
-5. **Regular Updates**: Planned to update Gitea/PostgreSQL images (`docker compose pull && docker compose up -d`) to patch security vulnerabilities.
+1. **SSH Key Authentication**: Disabled password-based Git access (Gitea default) to prevent brute-force attacks.
+2. **Strong Credentials**: Used complex passwords for PostgreSQL/Gitea (avoided weak defaults like "123456").
+3. **Firewall Restrictions**: Only exposed ports 3000/2222 (PostgreSQL 5432 is internal-only).
+4. **Docker Volumes**: Used named volumes (not bind mounts) to isolate data and manage permissions.
+5. **Regular Updates**: Planned to update images: `docker compose pull && docker compose up -d`.
+
 
 ## What I Learned
-### 1. Docker Compose for Multi-Service Deployment
-This project taught me how to orchestrate interdependent services (Gitea + PostgreSQL) with Docker Compose. I learned that defining networks and volumes explicitly is critical for service isolation and data persistence—without named volumes, all repository data would be lost when containers are recreated. I also understood the importance of `depends_on` to ensure PostgreSQL starts before Gitea, preventing database connection errors during initialization. Troubleshooting container startup issues (e.g., misconfigured `.env` variables) helped me master `docker compose logs` to debug service failures, a skill I now use to quickly identify misconfigurations like typos in database credentials.
+### 1. Docker Compose for Multi-Service Orchestration
+This project taught me to coordinate interdependent services (Gitea + PostgreSQL) with Docker Compose. I learned that **named volumes** are critical for data persistence (without them, repo data is lost on container restart) and that `depends_on: service_healthy` ensures PostgreSQL is ready before Gitea starts (preventing connection errors). Debugging container issues with `docker compose logs` is now my go-to skill for identifying misconfigurations (e.g., typos in `.env`).
 
-### 2. Network Configuration for VM-Host Connectivity
-A major challenge was resolving network connectivity issues between the host and VM. Initially, the VM used NAT mode (IP: 10.0.2.15), which blocked host access to Gitea’s ports. Switching to Bridged Adapter fixed this, but I then faced IP changes (from 192.168.1.162 to 192.168.43.21) that broke SSH/Git operations. This taught me to validate network modes early and update application configurations (e.g., Gitea’s Base URL) when IPs change. I also learned to use `ip addr show` and `nc` (netcat) to verify network connectivity, which is now my go-to method for debugging port and IP issues in Linux environments.
 
-### 3. SSH Authentication and Git Workflow with Self-Hosted Services
-Configuring SSH for Gitea deepened my understanding of public/private key cryptography. I learned that SSH keys are tied to the user/device (not IP), so IP changes only require updating access addresses—not regenerating keys. I also discovered common pitfalls like unloaded private keys (fixed with `ssh-add`) and incorrect public key formatting (extra spaces or newlines break authentication). Working with a self-hosted Git service also highlighted the differences between GitHub and Gitea: while the core Git workflow (clone/commit/push) is identical, self-hosted services require manual management of security, persistence, and network access—skills that make me more aware of how cloud Git platforms abstract complexity.
+### 2. VM-Host Network Connectivity
+A key challenge was fixing network access: initial NAT mode blocked host-VM communication, so I switched to **Bridged Adapter** (assigning a LAN IP). Later, an IP change (192.168.1.162 → 192.168.43.21) broke Git operations—this taught me to validate network modes early and update Gitea’s Base URL when IPs change. Tools like `ip addr show` (verify IP) and `nc` (test ports) are now essential for debugging Linux network issues.
 
-### 4. Security Best Practices for Self-Hosted Services
-This project reinforced the importance of security in self-hosted deployments. I realized that default configurations (e.g., open PostgreSQL ports, weak passwords) pose significant risks, so I restricted network access to critical services and enforced strong authentication. I also learned to balance usability and security: for example, using SSH keys instead of passwords for Git access is more secure but requires clear documentation for end-users. Finally, I understood the value of data persistence—losing test repository data after a container restart taught me to verify volume mounts early and test persistence before deploying to production.
 
-Overall, this project transformed my understanding of DevOps fundamentals: from container orchestration to network debugging, and from security hardening to user workflow optimization. It also gave me confidence in deploying and maintaining self-hosted infrastructure, a skill that is increasingly valuable in environments where third-party platforms are not feasible due to privacy or compliance requirements.
+### 3. SSH & Self-Hosted Git Workflows
+Configuring SSH deepened my understanding of public/private key cryptography: keys are tied to **devices/users (not IPs)**, so IP changes only require updating access addresses (no re-keying). I also fixed common pitfalls: unloaded private keys (via `ssh-add`) and malformed public keys (extra spaces break authentication). Working with Gitea showed me how cloud platforms (like GitHub) abstract complexity—self-hosted services require manual security/persistence management, making me more aware of underlying Git infrastructure.
+
+
+### 4. Self-Hosted Service Security
+This project reinforced that default configurations (e.g., open PostgreSQL ports) are risky. I balanced security and usability: using SSH keys (more secure) required clear documentation, while internal-only PostgreSQL access reduced attack surface. Losing test data after a container restart taught me to **verify volume mounts first**—persistence is non-negotiable for production self-hosted services.
+
+
+Overall, this project transformed my DevOps skills: from container orchestration to network debugging, and from security hardening to user workflow optimization. It gave me confidence to deploy self-hosted infrastructure—a critical skill for environments where third-party platforms are restricted (e.g., privacy/compliance requirements).
+```
