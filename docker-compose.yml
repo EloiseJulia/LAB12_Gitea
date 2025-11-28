@@ -43,7 +43,8 @@ services:
         condition: service_healthy
     networks:
       - gitea-net
-    user: "${USER_UID}:${USER_GID}"
+  # Do not force container user here; use USER_UID/USER_GID env vars instead so
+  # the Gitea entrypoint can manage permissions on first run.
 
 volumes:
   gitea-data:
