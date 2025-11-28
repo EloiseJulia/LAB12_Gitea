@@ -1,36 +1,152 @@
-# LAB12_Gitea
+Gitea Self-Hosted Git Server Deployment
+Student: [John]
+Student ID: [2023902040]
+Date: 2025.11.28
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+Project Description
+This project uses Docker Compose to deploy a complete Gitea Git server, including:
 
-#### Software Architecture
-Software architecture description
+Gitea latest version
 
-#### Installation
+PostgreSQL 15 database
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+SSH access support
 
-#### Instructions
+Data persistence storage
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+Gitea is a lightweight self-hosted Git service, similar to GitHub and Gitee, but completely under your control.
 
-#### Contribution
+Architecture
+Service Components
+gitea: Gitea application server (port 3000)
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+db: PostgreSQL database (internal port 5432)
 
+Network Architecture
+text
+Browser → :3000 → Gitea Web UI
+Git CLI → :2222 → Gitea SSH
+    ↓
+Gitea Container ↔ PostgreSQL Container
+    ↓            ↓
+ gitea-data   postgres-data
+Port Mappings
+3000:3000 - Gitea Web interface
 
-#### Gitee Feature
+2222:22 - Gitea SSH service (Git operations)
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+Deployment Instructions
+Prerequisites
+Docker 20.10+
+
+Docker Compose 2.0+
+
+At least 2GB available memory
+
+At least 5GB available disk space
+
+Step 1: Clone and Setup
+bash
+# Clone the project (adjust according to actual repository)
+git clone <repository-url>
+cd lab12-exercise2-gitea
+Step 2: Environment Configuration
+bash
+# Copy environment template
+cp .env.example .env
+
+# Edit environment variables
+nano .env
+Set strong passwords in the .env file:
+
+POSTGRES_PASSWORD
+
+GITEA_DB_PASSWORD
+
+GITEA_SECRET_KEY
+
+Command to generate strong passwords:
+
+bash
+openssl rand -base64 32
+Step 3: Deploy Services
+bash
+# Quick deployment
+chmod +x deploy.sh
+./deploy.sh
+
+# Or manual deployment
+docker compose up -d
+Step 4: Initial Setup
+Visit http://localhost:3000
+
+Complete initial configuration:
+
+Database settings: Automatically configured
+
+Site title: Set your site name
+
+Server domain: localhost
+
+Gitea base URL: http://localhost:3000/
+
+Create administrator account
+
+Complete installation
+
+Step 5: SSH Configuration
+Refer to SSH_SETUP.md for detailed steps.
+
+Testing
+Test Web Access
+bash
+curl -I http://localhost:3000
+# Expected: HTTP 200 or 302
+Test SSH Access
+bash
+nc -zv localhost 2222
+# Expected: Connection succeeded
+Test Git Operations
+bash
+# Clone repository
+git clone ssh://git@localhost:2222/username/test-repo.git
+
+# Push changes
+cd test-repo
+echo "test" > file.txt
+git add file.txt
+git commit -m "Test commit"
+git push origin main
+Run Complete Test Suite
+bash
+chmod +x test.sh
+./test.sh
+Management Commands
+Common Docker Compose Commands
+bash
+# Start services
+docker compose up -d
+
+# Stop services
+docker compose down
+
+# View logs
+docker compose logs -f gitea
+docker compose logs -f db
+
+# Restart services
+docker compose restart
+
+# Check status
+docker compose ps
+
+# Enter containers
+docker compose exec gitea bash
+docker compose exec db psql -U gitea -d gitea
+Backup and Recovery
+bash
+# Backup database
+docker compose exec db pg_dump -U gitea gitea > backup.sql
+
+# Backup Gitea data
+sudo tar -czf gitea-backup.tar.gz $(docker volume inspect lab12-exercise2-gitea_gitea-data | jq -r '.[0].Mountpoint')
