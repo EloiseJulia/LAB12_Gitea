@@ -87,12 +87,12 @@ All data (repositories, user accounts, commit history) would be stored inside th
 
 - Using the pg_isready command to configure PostgreSQL healthcheck .
 
-- pg_isready -U $POSTGRES_USER -d $POSTGRES_DB(Checks if PostgreSQL is accepting connections).
+- pg_isready -U POSTGRES_USER -d POSTGRES_DB(Checks if PostgreSQL is accepting connections).
 
 - Docker Compose will wait until PostgreSQL healthcheck passes before starting Gitea.
 
 **What command checks if PostgreSQL is ready?**
-- pg_isready -U $POSTGRES_USER -d $POSTGRES_DB (Checks if PostgreSQL is accepting connections).
+- pg_isready -U POSTGRES_USER -d POSTGRES_DB (Checks if PostgreSQL is accepting connections).
 
 **What happens if Gitea starts before PostgreSQL is ready?** 
 Gitea will repeatedly fail the database connection check on startup and enter a crash/restart loop, consuming resources and failing to serve the application until the PostgreSQL service finally becomes available and healthy.
