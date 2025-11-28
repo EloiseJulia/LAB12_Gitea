@@ -1,0 +1,21 @@
+# .gitignore
+# Environment files
+.env
+
+# Docker Compose
+docker-compose.override.yml
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.tmp
+
+# Volume directories (do not commit data)
+data/
+postgres-data/
