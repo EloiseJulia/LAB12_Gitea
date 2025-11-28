@@ -1,0 +1,12 @@
+# Ignore local env files and data
+.env
+**/data/
+*.log
+
+# Docker things
+docker-compose.override.yml
+.docker/
+
+# Editor and system
+.vscode/
+.DS_Store
