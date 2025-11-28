@@ -1,0 +1,53 @@
+# .gitignore
+
+# Environment files with secrets
+.env
+*.env
+
+# Volume data directories (should not be in git)
+data/
+volumes/
+
+# Docker Compose override files
+docker-compose.override.yml
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.tmproj
+*.sublime-project
+*.sublime-workspace
+
+# Backup files
+*.bak
+*.backup
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# nyc test coverage
+.nyc_output
+
+# OS generated files
+ehthumbs.db
+Icon?
