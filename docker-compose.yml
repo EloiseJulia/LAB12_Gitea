@@ -3,7 +3,6 @@ version: "3.8"
 services:
   db:
     image: postgres:15-alpine
-    container_name: gitea_db
     restart: unless-stopped
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
@@ -21,7 +20,6 @@ services:
 
   gitea:
     image: gitea/gitea:latest
-    container_name: gitea_app
     restart: unless-stopped
     environment:
       - USER_UID=${USER_UID}
