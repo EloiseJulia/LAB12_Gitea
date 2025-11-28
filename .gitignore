@@ -1,0 +1,10 @@
+# Ignore environment file with sensitive passwords
+.env
+
+# Ignore Docker Compose override files
+docker-compose.override.yml
+
+# Ignore local logs and temporary files
+*.log
+tmp/
+
