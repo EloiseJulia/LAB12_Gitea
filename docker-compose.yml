@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # PostgreSQL Database Service
+  # ===========================================
+  db:
+    image: postgres:15-alpine
+    container_name: gitea-postgres
+    restart: unless-stopped
+    
+    # Environment variables from .env file
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    
+    # Persistent data storage
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    
+    # Custom network for service communication
+    networks:
+      - gitea-network
+    
+    # Health check to ensure database is ready
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ===========================================
+  # Gitea Application Service  
+  # ===========================================
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea-server
+    restart: unless-stopped
+    
+    # Security: Run as non-root user
+    environment:
+      # User configuration
+      - USER_UID=1000
+      - USER_GID=1000
+      
+      # Database configuration (double underscore format)
+      - GITEA__database__DB_TYPE=postgres
+      - GITEA__database__HOST=db:5432
+      - GITEA__database__NAME=${GITEA_DB_NAME}
+      - GITEA__database__USER=${GITEA_DB_USER}
+      - GITEA__database__PASSWD=${GITEA_DB_PASSWORD}
+      
+      # Server configuration
+      - GITEA__server__DOMAIN=localhost
+      - GITEA__server__ROOT_URL=http://localhost:3000/
+      - GITEA__server__SSH_PORT=22
+      - GITEA__server__SSH_LISTEN_PORT=22
+      - GITEA__server__START_SSH_SERVER=true
+      
+      # Application settings
+      - GITEA__app_name=${GITEA_APP_NAME}
+    
+    # Persistent storage and timezone configuration
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    
+    # Port mappings
+    ports:
+      - "3000:3000"  # Web UI
+      - "2222:22"    # SSH (container:22 → host:2222)
+    
+    # Wait for database to be healthy before starting
+    depends_on:
+      db:
+        condition: service_healthy
+    
+    # Network configuration
+    networks:
+      - gitea-network
+
+# ===========================================
+# Volumes Definition
+# ===========================================
+volumes:
+  postgres-data:
+    driver: local
+  gitea-data:
+    driver: local
+
+# ===========================================
+# Network Definition  
+# ===========================================
+networks:
+  gitea-network:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: 1500
