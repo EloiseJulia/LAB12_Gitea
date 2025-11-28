@@ -1,0 +1,17 @@
+# Environment files with secrets
+.env
+*.env.local
+
+# Volume data directories (should not be in git)
+data/
+volumes/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
