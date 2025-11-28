@@ -43,20 +43,6 @@ echo "=========================================="
 echo "AUTOMATED TESTS"
 echo "=========================================="
 
-# Detect compose command: prefer 'docker compose' (v2), fallback to 'docker-compose' (v1)
-COMPOSE_CMD=""
-if docker compose version >/dev/null 2>&1; then
-    COMPOSE_CMD="docker compose"
-elif docker-compose version >/dev/null 2>&1; then
-    COMPOSE_CMD="docker-compose"
-else
-    echo "Neither 'docker compose' nor 'docker-compose' available. Please install Docker Compose." >&2
-    cd /tmp
-    rm -rf gitea-test-$STUDENT_ID
-    exit 1
-fi
-echo "Using compose command: $COMPOSE_CMD"
-
 # Test 1: Required files present (2 points)
 echo ""
 echo "Test 1: Checking required files..."
@@ -80,6 +66,21 @@ else
 fi
 
 # Test 2: docker-compose.yml syntax validation (2 points)
+echo ""
+echo "Detecting Docker Compose command..."
+if docker compose version > /dev/null 2>&1; then
+    COMPOSE_CMD="docker compose"
+elif docker-compose version > /dev/null 2>&1; then
+    COMPOSE_CMD="docker-compose"
+else
+    echo "❌ Neither 'docker compose' nor 'docker-compose' is available."
+    echo "   Please install Docker Compose."
+    cd /tmp
+    rm -rf gitea-test-$STUDENT_ID
+    exit 1
+fi
+echo "Using compose command: $COMPOSE_CMD"
+
 echo ""
 echo "Test 2: Validating docker-compose.yml syntax..."
 if $COMPOSE_CMD config > /dev/null 2>&1; then
@@ -137,13 +138,9 @@ sleep 45
 # Test 5: Check containers are running (2 points)
 echo ""
 echo "Test 5: Checking container status..."
-
-CONTAINER_IDS=$($COMPOSE_CMD ps -q 2>/dev/null || true)
-if [ -z "$CONTAINER_IDS" ]; then
-    RUNNING_CONTAINERS=0
-else
-    RUNNING_CONTAINERS=$(docker inspect -f '{{.State.Running}}' $CONTAINER_IDS 2>/dev/null | grep -c true || echo 0)
-fi
+# Count running containers for this compose project robustly across CLI versions
+PROJECT_NAME=$(basename "$PWD")
+RUNNING_CONTAINERS=$(docker ps --filter "label=com.docker.compose.project=$PROJECT_NAME" --filter "status=running" -q | wc -l)
 
 if [ "$RUNNING_CONTAINERS" -ge 2 ]; then
     echo "  ✅ Both containers running: 2/2 points"
@@ -182,13 +179,13 @@ fi
 echo ""
 echo "Test 8: Testing data persistence..."
 echo "  Stopping containers..."
-${COMPOSE_CMD} down > /dev/null 2>&1
+$COMPOSE_CMD down > /dev/null 2>&1
 sleep 5
 
 echo "  Restarting containers..."
 if $COMPOSE_CMD up -d > /dev/null 2>&1; then
     sleep 30
-    RUNNING_AFTER_RESTART=$($COMPOSE_CMD ps --format json 2>/dev/null | grep -c '"State":"running"' || echo "0")
+    RUNNING_AFTER_RESTART=$(docker ps --filter "label=com.docker.compose.project=$PROJECT_NAME" --filter "status=running" -q | wc -l)
 
     if [ "$RUNNING_AFTER_RESTART" -ge 2 ]; then
         echo "  ✅ Containers restarted successfully"
@@ -207,17 +204,11 @@ if $COMPOSE_CMD up -d > /dev/null 2>&1; then
 else
     echo "  ❌ Failed to restart containers: 0/3 points"
 fi
-    CONTAINER_IDS=$($COMPOSE_CMD ps -q 2>/dev/null || true)
-    if [ -z "$CONTAINER_IDS" ]; then
-        RUNNING_AFTER_RESTART=0
-    else
-        RUNNING_AFTER_RESTART=$(docker inspect -f '{{.State.Running}}' $CONTAINER_IDS 2>/dev/null | grep -c true || echo 0)
-    fi
 
 # Clean up
 echo ""
 echo "🧹 Cleaning up..."
-${COMPOSE_CMD} down -v > /dev/null 2>&1
+$COMPOSE_CMD down -v > /dev/null 2>&1
 cd /tmp
 rm -rf gitea-test-$STUDENT_ID
 
@@ -235,3 +226,4 @@ echo "  [ ] Personal reflection included (1 pt)"
 echo ""
 echo "TOTAL: $SCORE/13 + (manual review)/5 = ?/18"
 echo "=========================================="
+
