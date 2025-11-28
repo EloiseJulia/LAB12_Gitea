@@ -1,39 +1,69 @@
-# LAB12_Gitea
+```markdown
+# Gitea Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** alger  
+**Student ID:** 2023903988  
+**Date:** 2025.11.27
 
-#### 软件架构
-软件架构说明
+## Project Description
 
+This project deploys a self-hosted Gitea Git server with a PostgreSQL backend using Docker Compose. It provides a web UI for repository management and SSH access for Git operations, simulating a lightweight, production-ready alternative to services like GitHub. The goal is to practice multi-container orchestration, data persistence, secure internal networking, and dependency management without custom coding.
 
-#### 安装教程
+## Architecture
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- **Services:** `db` (PostgreSQL 15-alpine for metadata storage) and `gitea` (official image for web UI, SSH, and Git hosting).
+- **Ports:** Web UI: 3000→3000; SSH: 2222→22 (avoids conflict with host SSH); DB internal only (no host exposure).
+- **Volumes:** `postgres_data` (/var/lib/postgresql/data) for database files; `gitea_data` (/data) for repositories and configurations.
+- **Network:** Custom `gitea_network` for reliable service discovery (Gitea connects to `db:5432` internally).
+- **Dependencies:** Gitea waits for a healthy DB startup via healthchecks to prevent connection failures.
 
-#### 使用说明
+## Deployment Instructions
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Prerequisites
 
-#### 参与贡献
+- Docker Compose v2+ installed and running.
+- Basic knowledge of Git and SSH key setup.
+- Generate strong passwords (e.g., via `openssl rand -base64 32`).
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+### Step 1: Clone and Setup
 
+```bash
+git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
+cd lab12_-gitea
+git checkout 2023903988
+cp .env.example .env
+nano .env  # Update POSTGRES_PASSWORD with a strong value; other vars auto-reference.
+```
 
-#### 特技
+### Step 2: Deploy
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+```bash
+docker compose up -d
+docker compose logs -f  # Monitor startup (expect DB healthcheck, then Gitea init).
+```
+
+### Step 3: Access and Verify
+
+- Web UI: Open http://localhost:3000 and complete initial setup (admin user).
+- SSH Git: `git clone git@localhost:2222/user/repo.git` (use SSH key).
+- Verify persistence: Create a repo, restart with `docker compose restart`, and confirm data intact.
+
+### Troubleshooting
+
+#### Problem 4: Image pull timeout from Docker Hub
+
+**Symptom:** Error: `net/http: request canceled while waiting for connection (Client.Timeout exceeded)`.  
+**Cause:** Slow/unstable network in the VM or Docker Hub rate limiting/firewall issues.  
+**Solution:** Configure registry mirrors in `/etc/docker/daemon.json` (e.g., add `"registry-mirrors": ["https://docker.mirrors.ustc.edu.cn"]`), restart Docker service (`sudo systemctl restart docker`), and run `docker login` if needed. Tested: Pull times reduced from 30s+ to under 5s.
+
+#### Common Issues
+
+- **Permission errors on volumes:** Ensure host UID/GID 1000 exists (`id -u`); adjust if needed.
+- **DB connection fails:** Check logs (`docker compose logs db`); verify env vars match.
+- **SSH not working:** Generate SSH key (`ssh-keygen`), add public key in Gitea UI under user settings.
+
+### Teardown
+
+```bash
+docker compose down -v
+```
