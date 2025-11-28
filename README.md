@@ -2,7 +2,7 @@
 
 **Student:** Noah
 **Student ID:** 2023901706  
-**Date:** $(date +%Y-%m-%d)
+
 
 ## Project Overview
 
