@@ -1,6 +1,3 @@
-Here's a comprehensive English README.md for your Gitea deployment project:
-
-```markdown
 # Gitea Self-Hosted Git Server Deployment
 
 **Student:** Noah
