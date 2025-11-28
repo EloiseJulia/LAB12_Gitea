@@ -1,0 +1,22 @@
+# Secrets and environment
+.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.cer
+
+# Volume data (never commit)
+postgres_data/
+gitea_data/
+
+# System and logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# IDE
+.vscode/
+.idea/
