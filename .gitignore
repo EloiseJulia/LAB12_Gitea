@@ -1,0 +1,13 @@
+# Environment variable file (contains passwords)
+.env
+# Docker temporary files
+.dockerignore
+# Log files
+*.log
+# Editor cache
+*.swp
+*.swo
+.DS_Store
+# Local test files
+test/
+tmp/
