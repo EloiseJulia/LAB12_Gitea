@@ -1,0 +1,15 @@
+# Ignore local environment file (contains secrets)
+.env
+
+# Ignore editor temp files
+*.swp
+*~
+.DS_Store
+
+# Ignore IDE folders
+.vscode/
+.idea/
+
+# Ignore local logs or data (should be in volumes anyway)
+/data/
+/var/lib/postgresql/data/
