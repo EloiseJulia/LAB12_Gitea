@@ -1,0 +1,28 @@
+# Gitea Project - ELVIS (2023905417)
+
+# Environment configurations
+.env
+*.env.*
+!/.env.example
+
+# IDE configurations
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+*.tmp
+
+# Backup files
+backup/
+*.bak

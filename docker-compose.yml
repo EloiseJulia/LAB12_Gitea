@@ -1,0 +1,74 @@
+
+services:
+  # Database Service - ELVIS (2023905417)
+  database:
+    image: postgres:15-alpine
+    container_name: postgres-elvis-2023905417
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres-storage:/var/lib/postgresql/data
+    networks:
+      - gitea-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Gitea Service - ELVIS (2023905417)
+  gitea-server:
+    image: gitea/gitea:1.21
+    container_name: gitea-elvis-2023905417
+    restart: unless-stopped
+    environment:
+      # Security Context
+      USER_UID: ${APP_UID}
+      USER_GID: ${APP_GID}
+      
+      # Database Configuration
+      GITEA__database__DB_TYPE: ${GITEA_DB_TYPE}
+      GITEA__database__HOST: ${GITEA_DB_HOST}
+      GITEA__database__NAME: ${GITEA_DB_NAME}
+      GITEA__database__USER: ${GITEA_DB_USER}
+      GITEA__database__PASSWD: ${GITEA_DB_PASSWORD}
+      
+      # Server Configuration
+      GITEA__server__ROOT_URL: ${GITEA_ROOT_URL}
+      GITEA__server__SSH_PORT: ${GITEA_SSH_PORT}
+      GITEA__server__DOMAIN: ${GITEA_DOMAIN}
+      
+      # Application Settings
+      GITEA__service__DISABLE_REGISTRATION: ${GITEA_DISABLE_REGISTRATION}
+    
+    volumes:
+      - gitea-storage:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    
+    ports:
+      - "3000:3000"  # Web Interface
+      - "2222:22"    # SSH Service
+    
+    depends_on:
+      database:
+        condition: service_healthy
+    
+    networks:
+      - gitea-net
+
+# Persistent Storage
+volumes:
+  postgres-storage:
+    name: postgres-data-elvis-2023905417
+  gitea-storage:
+    name: gitea-data-elvis-2023905417
+
+# Network Configuration
+networks:
+  gitea-net:
+    name: gitea-network-elvis-2023905417
