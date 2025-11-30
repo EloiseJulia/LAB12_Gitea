@@ -88,4 +88,3 @@ Rationale: Host port 22 is typically used by the host SSH daemon; mapping contai
 
 ---
 
-This plan documents the architectural decisions used when writing the Compose file and preparing the deployment. Ensure your `.env` values match this plan and do not commit secrets.
