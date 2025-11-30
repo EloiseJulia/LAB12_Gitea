@@ -1,0 +1,32 @@
+# Environment files with secrets
+.env
+.env.local
+
+# Docker-related files
+.dockerignore
+docker-compose.override.yml
+docker-compose.yml.bak
+
+# Volume data (persisted data, not in version control)
+postgres-data/
+gitea-data/
+data/
+
+# System-specific files
+.DS_Store  # macOS
+Thumbs.db  # Windows
+
+# Log files
+*.log
+
+# Temporary files/directories
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+
+# Editor/IDE configuration files
+.idea/
+.vscode/
+*.iml
