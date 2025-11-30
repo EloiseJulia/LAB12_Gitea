@@ -1,39 +1,167 @@
-# LAB12_Gitea
+# Gitea Git Server Deployment
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+**Student:** Liu Yunfei
+**Student ID:** 2023905324
+**Date:** 2025.11.29
 
-#### 软件架构
-软件架构说明
+## Project Description
 
+This project deploys a self-hosted Gitea Git server using Docker Compose. Gitea is a lightweight code hosting solution similar to GitHub or Gitee, but you maintain full control over your data and infrastructure.
 
-#### 安装教程
+The deployment includes:
+- Gitea application server with web interface
+- PostgreSQL database for metadata storage
+- SSH access for Git operations
+- Persistent data storage using Docker volumes
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Architecture
 
-#### 使用说明
+### Services
+- **gitea**: Gitea application server (port 3000 for web, port 22 for SSH)
+- **db**: PostgreSQL 15 database (internal only, no host port exposure)
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Networking
+- Custom bridge network: `gitea-network`
+- Database communication via service name `db`
 
-#### 参与贡献
+### Data Persistence
+- `gitea-data`: Stores Git repositories and Gitea configuration
+- `postgres-data`: Stores database tables and metadata
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+## Deployment Instructions
 
+### Prerequisites
+- Docker and Docker Compose installed
+- Git client for testing operations
+- SSH client for key authentication
 
-#### 特技
+### Step 1: Clone and Setup
+```bash
+git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
+cd lab12_-gitea
+git checkout 2023905324
+```
+### Step 2: Configuration
+```bash
+# Copy environment template
+cp .env.example .env
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+# Edit with secure passwords
+nano .env
+```
+Generate strong passwords:
+
+```bash
+openssl rand -base64 32
+```
+### Step 3: Deploy Services
+```bash
+# Start all services
+docker compose up -d
+
+# Check status
+docker compose ps
+
+# Monitor logs
+docker compose logs -f gitea
+```
+### Step 4: Initial Web Setup
+
+1. Open browser: http://localhost:3000
+
+2. Complete initial configuration:
+
+    - Database settings should be auto-populated
+    - Set site title and admin email
+    - Create administrator account
+    - Complete installation
+
+### Step 5: SSH Configuration
+```bash
+# Generate SSH key (if needed)
+ssh-keygen -t ed25519 -C "your_email@example.com"
+
+# Copy public key
+cat ~/.ssh/id_ed25519.pub
+
+# Add to Gitea: User Settings → SSH Keys → Add Key
+```
+## Testing
+### Test Web Access
+```bash
+curl -I http://localhost:3000
+# Expected: HTTP 200 or 302
+```
+### Test SSH Access
+```bash
+ssh -T git@localhost -p 2222
+# Expected: "Hi there, username! You've successfully authenticated..."
+```
+### Test Git Operations
+```bash
+# Create test repository in web UI
+# Clone via SSH
+git clone ssh://git@localhost:2222/username/test.git
+
+cd test
+echo "# Test Repository" > README.md
+git add README.md
+git commit -m "Initial commit"
+git push origin main
+```
+
+## Troubleshooting
+### Problem 1: Database Connection Failure
+**Symptom:** Gitea fails to start with database connection errors
+
+**Cause:** PostgreSQL not ready when Gitea starts, or password mismatch
+
+**Solution:**
+
+Added healthcheck to PostgreSQL service
+
+Used depends_on with condition: service_healthy
+
+Verified environment variables match in both services
+
+### Problem 2: SSH Port Conflict
+**Symptom:** Cannot map container port 22 to host
+
+**Cause:** Host port 22 already in use by system SSH
+
+**Solution:**
+
+Mapped container SSH port 22 to host port 2222
+
+Updated Gitea configuration to use correct ports
+
+### Problem 3: Permission Issues
+**symptom:** Gitea cannot write to data directory
+
+**Cause:** Running as wrong user ID
+
+**Solution:**
+
+Set USER_UID=1000 and USER_GID=1000 environment variables
+
+Ensured proper volume permissions
+
+## Security Considerations
+- All passwords stored in environment variables (not in version control)
+
+- PostgreSQL port not exposed to host
+
+- Running containers as non-root user
+
+- Using strong, randomly generated passwords
+
+- SSH keys required for Git operations
+
+## What I Learned
+
+1. **Multi-container orchestration with Docker Compose**: I gained practical experience in deploying interconnected services, managing service dependencies using healthchecks and `depends_on` conditions to ensure proper startup order between Gitea and PostgreSQL.
+
+2. **Network configuration and port management**: I learned how to handle port conflicts by mapping container SSH port 22 to host port 2222, avoiding conflicts with the system SSH service while maintaining Git functionality.
+
+3. **Application-specific configuration patterns**: I understood Gitea's double-underscore environment variable format (`GITEA__section__KEY`) and how to properly configure complex applications through environment variables rather than configuration files.
+
