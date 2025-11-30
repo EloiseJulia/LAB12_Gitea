@@ -1,0 +1,23 @@
+# Environment files with secrets
+.env
+*.env.local
+
+# Volume data directories
+data/
+volumes/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Backup files
+*.bak
+*.backup
+
+# Temporary files  
+*.tmp
+*.temp
