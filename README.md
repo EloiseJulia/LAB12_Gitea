@@ -1,39 +1,82 @@
 # LAB12_Gitea
 
+**Student ID:** 2023905328
+
 #### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+本项目使用 Docker Compose 部署生产级 Git 服务（Gitea）。包含 PostgreSQL 数据库后端、持久化存储和自定义 SSH 端口配置。
+
+目标是展示基础设施即代码（Infrastructure as Code）技能，部署具有复杂网络需求的多容器应用。
 
 #### 软件架构
-软件架构说明
 
+**服务组成：**
+1. **Gitea (`gitea-app`)**: 主要的 Web 应用和 Git 服务器
+2. **PostgreSQL (`gitea-db`)**: 存储用户数据、仓库元数据和配置信息
+
+**网络配置：**
+- **网络**: `gitea-net` (Bridge 驱动)
+- **Web 端口**: 主机 `3000` -> 容器 `3000`
+- **SSH 端口**: 主机 `2222` -> 容器 `22` (映射以避免与主机 SSH 冲突)
+
+**数据持久化：**
+- `postgres-data`: 持久化数据库文件
+- `gitea-data`: 持久化 Git 仓库和自定义配置
 
 #### 安装教程
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+1. **克隆仓库**
+    ```bash
+    git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
+    cd lab12_-gitea
+    ```
+
+2. **配置环境变量**
+    ```bash
+    cp .env.example .env
+    # 注意: .env 包含敏感信息，已被 git 忽略
+    ```
+
+3. **启动服务**
+    ```bash
+    docker compose up -d
+    ```
 
 #### 使用说明
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+**1. 初始化设置**
+- 浏览器访问 `http://localhost:3000`
+- 点击 **"Install Gitea"**
+    - *注意: 数据库配置会自动从环境变量加载*
+- 注册第一个用户（`admin`），该用户将成为系统管理员
 
-#### 参与贡献
+**2. SSH 配置**
+- 在主机生成 SSH 密钥: `ssh-keygen -t ed25519`
+- 将公钥添加到 Gitea: **Settings -> SSH / GPG Keys**
+    ```bash
+    cat ~/.ssh/id_ed25519.pub
+    ```
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+**3. 克隆仓库**
+- **HTTP**: `git clone http://localhost:3000/admin/test-repo.git`
+- **SSH**: `git clone ssh://git@localhost:2222/admin/test-repo.git`
 
+#### 测试结果
 
-#### 特技
+**Web 连通性测试:**
+```bash
+$ curl -I http://localhost:3000
+HTTP/1.1 200 OK
+```
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+**SSH 连通性测试:**
+```bash
+$ ssh -T git@localhost -p 2222
+Hi there, admin! You've successfully authenticated, but Gitea does not provide shell access.
+```
+
+#### 故障排除
+
+**问题: Gitea 容器崩溃循环 (Address already in use)**
+- **症状**: 容器持续重启，日志显示 `listen tcp :22: bind: address already in use`
+- **原因**: 容器内置 OpenSSH 服务器与 Gitea 内部 SSH 服务器都尝试绑定端口 22
+- **解决方案**: 修改 `docker-compose.yml` 环境变量，设置 `GITEA__server__START_SSH_SERVER=false`，强制 Gitea 使用容器内已有的系统 SSH 服务器
