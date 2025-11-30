@@ -1,0 +1,10 @@
+# Security: Never commit secrets!
+.env
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Docker volumes (if mounted locally)
+postgres-data/
+gitea-data/

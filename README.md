@@ -1,39 +1,81 @@
-# LAB12_Gitea
+# Gitea Deployment Project
+**Student:** Jim
+**Student ID:** 2023901704
+**Date:** 2025-11-30
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+## Project Description
+This project demonstrates the deployment of a self-hosted Git service (Gitea) paired with a PostgreSQL database using Docker Compose. The setup simulates a production-like environment with strict security practices (non-root users, secrets management) and custom networking.
 
-#### 软件架构
-软件架构说明
+## Architecture
+- **Services**:
+  - `gitea`: The web application and Git server (Port 3000 for Web, 2222 for SSH).
+  - `db`: PostgreSQL 15 database (Internal network only, not exposed to host).
+- **Networking**: A custom bridge network `gitea-network` allows secure communication between containers using internal DNS names.
+- **Persistence**: Two named volumes (`gitea_data` and `postgres_data`) ensure data survives container restarts.
 
+## Deployment Instructions
 
-#### 安装教程
+### Prerequisites
+- Docker and Docker Compose installed.
+- Valid SSH keys generated on the host machine.
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Step 1: Configuration
+1. Clone the project files.
+2. Create `.env` from the template by running: `cp .env.example .env`
+3. Edit `.env` to set strong passwords for `POSTGRES_PASSWORD` and `GITEA__database__PASSWD`.
 
-#### 使用说明
+### Step 2: Deploy
+Start the services in detached mode:
+```bash
+docker-compose up -d
+```
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### Step 3: Initialization
+1. Visit `http://localhost:3000`.
+2. Configure the SSH Server Port to **2222**.
+3. Create the administrator account (`gitea_admin`).
 
-#### 参与贡献
+### Step 4: SSH Setup
+1. Copy the public key from the host (`~/.ssh/id_ed25519.pub`).
+2. Add it to Gitea Settings -> SSH / GPG Keys.
+3. Verify connection: `ssh -T -p 2222 git@localhost`
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+## Testing Results
 
+### 1. Web Access
+Command: `curl -I http://localhost:3000`
+Result: Server responds (initially 405 on HEAD requests, but 200/302 on GET).
 
-#### 特技
+### 2. SSH Access
+Command: `ssh -T -p 2222 git@localhost`
+Result: "Hi there, gitea_admin! You've successfully authenticated..."
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+### 3. Git Operations
+Successfully performed the full Git lifecycle:
+- Created `test-repo` via Web UI.
+- Cloned via SSH: `git clone ssh://git@localhost:2222/gitea_admin/test-repo.git`
+- Pushed changes: `git push origin main`
+
+## Troubleshooting
+
+### Issue 1: Curl 405 Method Not Allowed
+**Symptom**: When running `curl -I http://localhost:3000`, the server returned HTTP 405.
+**Cause**: The Gitea install page does not support the HEAD method used by `curl -I`.
+**Solution**: Verified the server was actually running by checking the logs and noticing the `Set-Cookie` header in the response, then proceeded to access it via browser (GET request), which worked perfectly.
+
+### Issue 2: SSH Key Management
+**Symptom**: Uncertainty about overwriting existing SSH keys during generation.
+**Cause**: I already had an SSH key for other services (linked to my QQ email) and was worried running `ssh-keygen` again would break them.
+**Solution**: Checked the existing key (`cat ~/.ssh/id_ed25519.pub`) and realized I could reuse the existing key for Gitea. I added the existing public key to Gitea settings instead of generating a new one.
+
+### Issue 3: Git Clone URL Format
+**Symptom**: Standard git clone commands (e.g., `git@localhost...`) failed.
+**Cause**: The container's SSH port (22) is mapped to host port 2222, not the default 22.
+**Solution**: Used the `ssh://` protocol scheme with the explicit port: `ssh://git@localhost:2222/...`.
+
+## What I Learned
+Through this lab, I gained a deeper understanding of **Docker Networking**. I learned that containers should communicate via internal service names (like `db`) rather than `localhost` or IP addresses.
+
+I also learned the importance of **Port Mapping**. Mapping the container's port 22 to the host's 2222 was crucial because port 22 was already taken by the VM's SSH daemon. This distinction between "Host Port" and "Container Port" is vital for avoiding conflicts.
+
+Finally, I practiced **Security Best Practices** by using `.env` files to manage secrets and ensuring that sensitive files are excluded from Git via `.gitignore`.
