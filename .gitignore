@@ -1,0 +1,22 @@
+# Environment files with secrets
+.env
+.env.local
+
+# Volume data directories
+data/
+volumes/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
