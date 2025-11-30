@@ -29,3 +29,46 @@ Copy the example file to `.env` to load the configuration variables locally:
 
 ```bash
 cp .env.example .env
+```
+
+### Step 2: Start the Services
+
+Use Docker Compose to pull the necessary images and start the Gitea stack.
+
+```bash
+docker-compose up -d
+```
+
+### Step 3: Verify Status
+
+Check the running containers. You should see both `gitea_db` and `gitea_app` running, and the database should transition to a `(healthy)` state.
+
+```bash
+docker compose ps
+```
+
+### Step 4: Access Gitea and Finalize Setup
+
+1. Web Access: Open your browser and navigate to: `http://localhost:3000`
+
+2. Installation: On the Gitea installation page, configure the database connection:
+
+- Database Type: PostgreSQL
+
+- Host: `db:5432` (Crucial: use the service name `db`)
+
+- Database Name, User, Password: Use the values from your `.env.example` file.
+
+3. Complete Installation: Finish the setup to access your private Git server.
+
+## ⚙️ Service Management
+
+| **Action**        | **Command**              | **Notes**                                                    |
+| ----------------- | ------------------------ | ------------------------------------------------------------ |
+| **Stop** services | `docker compose stop`    | Preserves container state and data.                          |
+| **View** logs     | `docker compose logs -f` | Follows the logs for real-time debugging.                    |
+| **Clean** up      | `docker compose down -v` | Stops, removes containers/network, **and deletes all Gitea/DB data** (use with caution). |
+
+## 👥 Author
+
+- Terry - 2023900899
