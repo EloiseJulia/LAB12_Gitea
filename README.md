@@ -1,37 +1,36 @@
-# Self-Hosted Gitea Deployment
+# Gitea Deployment with Docker Compose
 
 **Student:** ELVIS  
 **Student ID:** 2023905417  
-**Academic Program:** CHU 2025-2026  
-**Laboratory:** 12 - Containerized Service Deployment  
-**Submission Date:** $(date +%Y-%m-%d)
+**Course:** CHU 2025-2026 | DevOps & System Administration  
+**Lab:** 12 - Multi-Container Application Deployment  
+**Date:** $(date +%Y-%m-%d)
 
-## Project Introduction
+## Project Overview
 
-This implementation delivers a complete self-managed Git service using Gitea with PostgreSQL backend. The solution emphasizes production-ready deployment practices, security considerations, and operational reliability.
+This project implements a complete self-hosted Git server using Gitea with PostgreSQL database backend. The solution demonstrates container orchestration, service dependencies, and production-ready deployment practices.
 
-## Technical Architecture
+## System Architecture
 
-- **Application Layer**: Gitea Git management platform
-- **Data Layer**: PostgreSQL database engine
-- **Orchestration**: Docker Compose service management
-- **Storage**: Persistent volume management
-- **Networking**: Isolated container communication
+- **Gitea Application**: Git repository management with web interface
+- **PostgreSQL Database**: Data persistence and metadata storage  
+- **Docker Compose**: Multi-container orchestration and service management
+- **Persistent Volumes**: Data preservation across container lifecycles
 
-## System Requirements
+## Prerequisites
 
-- Docker Engine 20.10+
-- Docker Compose 2.0+
-- 2GB available memory
-- Git client software
+- Docker Engine 20.10 or newer
+- Docker Compose 2.0 or newer
+- Minimum 2GB available memory
+- Git client for repository operations
 
-## Deployment Procedure
+## Quick Start Deployment
 
-### Environment Preparation
+### Step 1: Environment Configuration
 
 ```bash
-# Initialize configuration
+# Create environment configuration
 cp .env.example .env
 
-# Customize environment variables
+# Customize with secure values
 nano .env
