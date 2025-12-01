@@ -37,7 +37,7 @@ git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
 cd lab12_-gitea
 
 # Checkout your branch (replace with your student ID)
-git checkout 2023905315
+git checkout 2023905316
 ```
 
 ### Step 2: Configuration
