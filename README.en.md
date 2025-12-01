@@ -1,36 +1,27 @@
-# LAB12_Gitea
+# Gitea Deployment
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+**Student:** Yogafire
+**Student ID:** 2023901565
+**Date:** 11.29
 
-#### Software Architecture
-Software architecture description
+## Project Description
+Deploy a self-hosted Gitea Git server with PostgreSQL backend using Docker Compose. Includes web UI and SSH access.
 
-#### Installation
+## Architecture
+- Services: Gitea (web + SSH), PostgreSQL
+- Volumes: gitea-data (repos), postgres-data (metadata)
+- Network: gitea-net
+- Ports: 3000 (web), 2222 (SSH)
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Deployment Instructions
 
-#### Instructions
+### Prerequisites
+- Docker & Docker Compose installed
+- Internet connection to pull images
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
-
-#### Contribution
-
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
-
-
-#### Gitee Feature
-
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+### Step 1: Setup
+```bash
+git clone <repo_url>
+cd <repo_folder>
+cp .env.example .env
+nano .env  # Optional: change passwords

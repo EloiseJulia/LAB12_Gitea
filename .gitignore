@@ -1,0 +1,8 @@
+# Ignore environment files with secrets
+.env
+# Ignore docker volumes
+postgres-data/
+gitea-data/
+# Ignore system files
+*.swp
+.DS_Store
