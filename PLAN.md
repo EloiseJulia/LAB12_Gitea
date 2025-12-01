@@ -91,7 +91,7 @@
 
 **PostgreSQL:**
 
-- Container port: 5432
+- Container port: 1566
 - Host port: Not exposed (no mapping defined)
 - Should it be exposed? Why/why not? No, it should not be exposed to the host or external network; the DB is internal-only (accessed via service name in the custom network), reducing attack surface and adhering to least-privilege security—external exposure would invite unauthorized access attempts.
 
