@@ -17,3 +17,8 @@ target/
 .vscode/
 .DS_Store
 
+# Environment variables (ignore actual .env, but commit .env.example)
+.env
+.env.local
+.env.*.local
+
