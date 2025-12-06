@@ -18,7 +18,7 @@ jobs:
             git clone --depth 1 --branch ${{ gitea.ref_name }} \
               ${{ gitea.server_url }}/${{ gitea.repository }}.git .
           else
-            git fetch origin ${{ gitea.ref_name }}
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
             git checkout ${{ gitea.ref_name }}
           fi
       
@@ -37,7 +37,7 @@ jobs:
             git clone --depth 1 --branch ${{ gitea.ref_name }} \
               ${{ gitea.server_url }}/${{ gitea.repository }}.git .
           else
-            git fetch origin ${{ gitea.ref_name }}
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
             git checkout ${{ gitea.ref_name }}
           fi
       
@@ -61,11 +61,29 @@ jobs:
             git clone --depth 1 --branch ${{ gitea.ref_name }} \
               ${{ gitea.server_url }}/${{ gitea.repository }}.git .
           else
-            git fetch origin ${{ gitea.ref_name }}
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
             git checkout ${{ gitea.ref_name }}
           fi
       
+      - name: Check Docker
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
+        run: |
+          # 等待 Docker 可用
+          for i in {1..30}; do
+            if docker ps > /dev/null 2>&1; then
+              echo "Docker is ready"
+              break
+            fi
+            echo "Waiting for Docker... ($i/30)"
+            sleep 1
+          done
+          docker --version
+          docker ps
+      
       - name: Build Docker image
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
         working-directory: movie-api
         run: |
           docker build -t movie-api:latest .
