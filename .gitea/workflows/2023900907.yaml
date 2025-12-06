@@ -48,7 +48,6 @@ jobs:
       - name: Generate JaCoCo report
         working-directory: movie-api
         run: mvn jacoco:report || echo "JaCoCo report generation skipped"
-        continue-on-error: true
 
   package:
     name: Package
