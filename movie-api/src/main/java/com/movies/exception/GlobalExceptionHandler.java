@@ -9,7 +9,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-// Centralizes API error responses so every controller stays thin.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -41,8 +40,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex,
                                                                 HttpServletRequest request) {
         String errors = ex.getBindingResult().getFieldErrors().stream()
-            .map(this::formatFieldError)
-            .collect(Collectors.joining(", "));
+                .map(this::formatFieldError)
+                .collect(Collectors.joining(", "));
 
         ErrorResponse response = new ErrorResponse(
             HttpStatus.BAD_REQUEST.value(),
@@ -77,7 +76,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
-    // Builds `field: message` pairs for validation feedback.
     private String formatFieldError(FieldError error) {
         return error.getField() + ": " + error.getDefaultMessage();
     }
