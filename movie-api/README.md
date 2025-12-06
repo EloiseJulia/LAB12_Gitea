@@ -1,12 +1,41 @@
 # Restaurant Reservation API
 
-> This is the English README. If you prefer the French version, click here: [READMEfr.md](READMEfr.md)
+> **System Administration Final Exam Project**  
+> This README has been updated for the System Administration & DevOps final exam requirements.  
+> For the original Java Programming course README, see [READMEfr.md](READMEfr.md) (French).
+
+---
+
+## 📋 System Administration Final Exam - Production Ready Deployment
+
+This project has been enhanced for the **System Administration & DevOps** final exam, transforming it into a production-ready application with:
+
+- ✅ **Automated Testing**: JUnit 5 unit and integration tests
+- ✅ **Containerized Deployment**: Docker Compose with PostgreSQL
+- ✅ **CI/CD Pipeline**: Gitea Actions workflow for automated validation
+- ✅ **Production Configuration**: Environment-based configuration management
+
+### 📁 Project Location
+
+- **Repository**: `lab12_-gitea` (root directory)
+- **Exam Project**: `lab12_-gitea/movie-api/` (this directory)
+- **CI/CD Workflow**: `.gitea/workflows/2023902046.yaml`
+- **Subject Requirements**: See [subject.md](subject.md) in this directory
+
+### 🚀 Quick Links
+
+- **Run Tests Locally**: [Running Tests Locally](#running-tests-locally)
+- **Docker Deployment**: [Starting the Application with Docker](#starting-the-application-with-docker)
+- **CI/CD Pipeline**: [CI/CD Pipeline](#cicd-pipeline)
+- **Design Decisions**: [Assumptions and Design Decisions](#assumptions-and-design-decisions)
+
+---
 
 ## Author Information
 
 - **Name**: Michael Yu  
 - **Student ID**: 2023902046  
-- **Course**: Java Programming (OOP) – Spring Boot  
+- **Course**: System Administration & DevOps (Final Exam)  
 - **Instructor**: Prof. Baptiste Dupuis
 
 ---
@@ -396,49 +425,165 @@ According to `subject.md` and `grade.md`, the implementation satisfies every req
 
 ## How to Run
 
+### Prerequisites
+
+- **JDK 21** or higher
+- **Maven 3.6+**
+- **Docker Desktop** (or Docker Engine + Compose v2) for containerized deployment
+- **PostgreSQL** (optional, if running locally without Docker)
+
+---
+
+## Running Tests Locally
+
+To run all JUnit tests locally:
+
+```bash
+cd movie-api
+mvn test
+```
+
+This will:
+- Execute all unit tests in `src/test/java/`
+- Use H2 in-memory database (configured in `src/test/resources/application.yml`)
+- Display test results and coverage summary
+
+### Test Structure
+
+The project includes comprehensive test coverage:
+
+- **Service Layer Tests**:
+  - `RestaurantServiceTest.java` - 9 unit tests for restaurant operations
+  - `ReviewServiceTest.java` - 8 unit tests for review management
+  - `ReservationServiceTest.java` - 6 unit tests for reservation business logic
+
+- **Controller Layer Tests**:
+  - `ReservationControllerTest.java` - 4 integration tests for REST endpoints
+
+All tests use **JUnit 5** and **Mockito** for mocking dependencies. Tests are independent and can run in any order.
+
+### Expected Output
+
+```
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+---
+
+## Starting the Application with Docker
+
+This is the **recommended way** to run the application in a production-like environment.
+
+### Quick Start
+
+```bash
+cd movie-api
+
+# Copy environment template
+cp .env.example .env
+
+# Edit .env with your settings (optional, defaults work for local testing)
+nano .env
+
+# Build and start containers
+docker compose up --build
+```
+
+The application will be available at `http://localhost:8080` once both containers are healthy.
+
+### Docker Compose Architecture
+
+| Component | Image | Purpose | Notes |
+| --------- | ----- | ------- | ----- |
+| PostgreSQL | `postgres:15-alpine` | Production database | Healthchecked with `pg_isready`, data persisted in `postgres-data` volume |
+| Application | Built from `Dockerfile` | Spring Boot API | Multi-stage build, runs as non-root user, healthchecked via Actuator |
+
+### Environment Variables
+
+Create a `.env` file (or use `.env.example` as template):
+
+```env
+# PostgreSQL Configuration
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_secure_password_here
+POSTGRES_DB=reservation_db
+POSTGRES_PORT=5432
+
+# Spring Boot Configuration
+SERVER_PORT=8080
+SPRING_JPA_DDL_AUTO=update
+
+# JWT Security
+JWT_SECRET=your-jwt-secret-key-must-be-at-least-32-bytes-long
+JWT_EXPIRATION_MINUTES=120
+
+# Spring Profile
+SPRING_PROFILES_ACTIVE=prod
+```
+
+⚠️ **Important**: Never commit `.env` file to Git. It's already in `.gitignore`.
+
+### Docker Commands
+
+```bash
+# Start in background
+docker compose up -d
+
+# View logs
+docker compose logs -f app
+
+# Check container status
+docker compose ps
+
+# Stop containers
+docker compose down
+
+# Stop and remove volumes (⚠️ deletes database data)
+docker compose down -v
+```
+
+### Validation Checklist
+
+After starting with Docker:
+
+- ✅ `curl -I http://localhost:8080/actuator/health` → HTTP 200
+- ✅ `curl http://localhost:8080/swagger-ui/index.html` → Swagger UI loads
+- ✅ `docker compose ps` → Both `reservation-db` and `reservation-api` show "healthy"
+- ✅ `docker compose logs app | grep "Started ReservationApiApplication"` → Application started successfully
+
+---
+
+## Running Locally (Without Docker)
+
+If you prefer to run without Docker:
+
 ### Requirements
 
-- JDK 21 or higher
-- Maven 3.6+
-- PostgreSQL running on port 5433
-
-### Database Settings
-
-Ensure PostgreSQL database is running and configured as follows:
-- **Host**: localhost
-- **Port**: 5433
-- **Database name**: postgres
-- **Username**: postgres
-- **Password**: Yuziqian
-
-Database connection information is configured in `application.yml`. Edit this file if you need to modify the settings.
+- PostgreSQL running on port 5432 (or configure in `application.yml`)
+- JDK 21 installed
 
 ### Steps
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd java-final-project
+1. **Configure database** in `src/main/resources/application.yml`:
+   ```yaml
+   spring:
+     datasource:
+       url: jdbc:postgresql://localhost:5432/reservation_db
+       username: postgres
+       password: your_password
    ```
-2. **Ensure PostgreSQL is running**
+
+2. **Run the application**:
    ```bash
-   # Check if PostgreSQL is running on port 5433
-   # If not running, please start PostgreSQL service
-   ```
-3. **Switch to project directory**
-   ```bash
-   cd reservation-api
-   ```
-4. **Run the project**
-   ```bash
+   cd movie-api
    mvn spring-boot:run
    ```
-   
-   Tables are created automatically on first run (`ddl-auto: update`)
-5. **Access the API**
+
+3. **Access the API**:
    - API base URL: `http://localhost:8080`
-   - Swagger UI: `http://localhost:8080/swagger-ui.html`
-   - API documentation: `http://localhost:8080/api-docs`
+   - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+   - API documentation: `http://localhost:8080/v3/api-docs`
 
 ### Testing the API
 
@@ -824,3 +969,300 @@ The project contains 20+ meaningful commits demonstrating progressive developmen
 
 All commit messages are in English and clearly describe the content of each change.
 
+---
+
+## CI/CD Pipeline
+
+This project includes a **Gitea Actions** CI/CD pipeline that automatically validates code quality on every push.
+
+### Pipeline Location
+
+Workflow file: `.gitea/workflows/2023902046.yaml` (in the parent `lab12_-gitea` directory)
+
+### Pipeline Stages
+
+The pipeline consists of three sequential stages:
+
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│    Build    │───▶│    Test     │───▶│   Package   │
+│  (compile)  │    │ (mvn test)  │    │(docker build)│
+└─────────────┘    └─────────────┘    └─────────────┘
+```
+
+#### Stage 1: Build
+- **Purpose**: Compile the Java source code
+- **Command**: `mvn clean compile -B`
+- **Validates**: Code compiles without syntax errors
+- **Duration**: ~30-60 seconds
+
+#### Stage 2: Test
+- **Purpose**: Run all JUnit tests
+- **Command**: `mvn test -B`
+- **Validates**: All unit and integration tests pass
+- **Dependencies**: Stage 1 must succeed
+- **Duration**: ~20-40 seconds
+
+#### Stage 3: Package
+- **Purpose**: Build Docker image
+- **Command**: `docker build -t reservation-api:latest .`
+- **Validates**: Dockerfile is correct and image builds successfully
+- **Dependencies**: Stage 2 must succeed
+- **Duration**: ~2-5 minutes
+
+### Pipeline Behavior
+
+- **Trigger**: Automatically runs on every push to branch `2023902046`
+- **Failure Handling**: Pipeline stops immediately if any stage fails
+- **Isolation**: Each stage runs in a fresh Ubuntu container
+- **Subdirectory Handling**: Pipeline correctly navigates to `movie-api/` directory
+
+### Viewing Pipeline Results
+
+1. Push code to your Gitea server (Lab 12 setup)
+2. Navigate to your repository in Gitea web UI
+3. Click on "Actions" tab
+4. View workflow runs and detailed logs for each stage
+
+### Local Pipeline Testing
+
+To test the pipeline locally before pushing:
+
+```bash
+# Test compilation
+cd movie-api
+mvn clean compile
+
+# Test all tests
+mvn test
+
+# Test Docker build
+docker build -t reservation-api:latest .
+```
+
+---
+
+## Assumptions and Design Decisions
+
+### 1. Database Choice
+
+**Decision**: Use PostgreSQL for production, H2 for tests.
+
+**Rationale**:
+- PostgreSQL is industry-standard for production applications
+- H2 in-memory database provides fast, isolated test execution
+- Spring Boot profiles (`application.yml` vs `application-prod.yml`) handle the difference seamlessly
+
+**Trade-off**: Some SQL syntax differences exist between H2 and PostgreSQL, but we test manually with Docker to catch these issues.
+
+### 2. Docker Multi-Stage Build
+
+**Decision**: Use multi-stage Dockerfile (Maven build stage + JRE runtime stage).
+
+**Rationale**:
+- Reduces final image size (~500MB vs ~1GB with full Maven)
+- Improves security (runtime image doesn't include build tools)
+- Faster image pulls in production
+
+**Trade-off**: Slightly more complex Dockerfile, but industry best practice.
+
+### 3. Environment Variables vs Hardcoded Values
+
+**Decision**: All sensitive configuration (database credentials, JWT secrets) via environment variables.
+
+**Rationale**:
+- Security: No secrets in code or Git history
+- Flexibility: Same image works across dev/staging/prod
+- Twelve-Factor App compliance
+
+**Implementation**: `.env.example` provides template, `.env` (gitignored) contains actual values.
+
+### 4. Health Checks
+
+**Decision**: Implement health checks for both database and application containers.
+
+**Rationale**:
+- Ensures containers are truly ready before accepting traffic
+- Prevents race conditions during startup
+- Enables proper `depends_on` behavior in Docker Compose
+
+**Implementation**:
+- Database: `pg_isready` command
+- Application: Spring Boot Actuator `/actuator/health` endpoint
+
+### 5. CI/CD Pipeline Structure
+
+**Decision**: Three separate jobs (build, test, package) with explicit dependencies.
+
+**Rationale**:
+- Clear separation of concerns
+- Easy to identify which stage failed
+- Can be extended later (e.g., add linting, security scanning)
+- Follows "fail fast" principle
+
+**Trade-off**: Slightly longer total pipeline time, but better visibility and maintainability.
+
+### 6. Test Database Strategy
+
+**Decision**: Use H2 in-memory database for all JUnit tests.
+
+**Rationale**:
+- Fast test execution (no external database required)
+- Tests are truly isolated
+- No cleanup needed between tests
+
+**Assumption**: Business logic doesn't rely on PostgreSQL-specific features. We validate this assumption by running Docker Compose tests manually.
+
+### 7. Application Structure
+
+**Decision**: Keep all source code directly in `movie-api/` (not in a subdirectory like `reservation-api/`).
+
+**Rationale**:
+- Matches Subject.md requirements exactly
+- Simpler Dockerfile paths
+- Standard Maven project layout
+
+**Note**: This structure was migrated from an earlier `reservation-api/` subdirectory to comply with exam requirements.
+
+### 8. JWT Secret Management
+
+**Decision**: Require JWT secret as environment variable, with a default for local development only.
+
+**Rationale**:
+- Production must use strong, unique secrets
+- Default value in `application-prod.yml` is for convenience only
+- `.env.example` documents the requirement
+
+**Security Note**: In production, use a secrets manager (e.g., HashiCorp Vault, AWS Secrets Manager) rather than environment variables.
+
+---
+
+## Troubleshooting
+
+### Docker Issues
+
+**Problem**: `docker compose up` fails with "port already in use"
+
+**Solution**: 
+```bash
+# Check what's using port 8080
+lsof -i :8080
+
+# Or change port in .env
+SERVER_PORT=8081
+```
+
+**Problem**: Database container keeps restarting
+
+**Solution**:
+```bash
+# Check database logs
+docker compose logs db
+
+# Common issue: PostgreSQL password contains special characters
+# Fix: Use alphanumeric password or escape properly in .env
+```
+
+**Problem**: Application can't connect to database
+
+**Solution**:
+- Verify `SPRING_DATASOURCE_URL` uses `db:5432` (service name, not `localhost`)
+- Check database is healthy: `docker compose ps`
+- Verify network: `docker network ls | grep reservation`
+
+### Test Issues
+
+**Problem**: Tests fail with "database not found"
+
+**Solution**: Tests use H2, not PostgreSQL. Check `src/test/resources/application.yml` has correct H2 configuration.
+
+**Problem**: `mvn test` hangs
+
+**Solution**: 
+- Check for infinite loops in test code
+- Verify H2 database is properly configured
+- Try running individual test: `mvn test -Dtest=RestaurantServiceTest`
+
+### CI/CD Pipeline Issues
+
+**Problem**: Pipeline fails at "Build" stage
+
+**Solution**:
+- Check Java syntax errors locally first: `mvn clean compile`
+- Verify `pom.xml` is valid
+- Check JDK version compatibility (requires Java 21)
+
+**Problem**: Pipeline fails at "Test" stage
+
+**Solution**:
+- Run tests locally: `mvn test`
+- Fix any failing tests
+- Ensure all test dependencies are in `pom.xml`
+
+**Problem**: Pipeline fails at "Package" stage
+
+**Solution**:
+- Test Docker build locally: `docker build -t reservation-api:latest .`
+- Check Dockerfile syntax
+- Verify all files referenced in Dockerfile exist
+
+---
+
+## Security Considerations
+
+- **`.env` excluded from Git**: Prevents credential leakage in repository
+- **Non-root container user**: Application runs as `spring:spring` user (UID 1000)
+- **JWT secrets**: Must be at least 32 bytes, stored in environment variables
+- **Database credentials**: Never hardcoded, always via environment variables
+- **Health checks**: Use read-only endpoints, don't expose sensitive information
+- **Production recommendations**: Use secrets management service, enable HTTPS, implement rate limiting
+
+---
+
+## Reflection
+
+This project demonstrates a complete **production-ready** application lifecycle:
+
+1. **Development**: Clean code, comprehensive tests, clear architecture
+2. **Containerization**: Docker multi-stage builds, Docker Compose orchestration
+3. **Automation**: CI/CD pipeline validates code on every push
+4. **Documentation**: Clear README enables others to deploy and maintain
+
+**Key Learnings**:
+- Docker Compose health checks and `depends_on` conditions are essential for reliable multi-container apps
+- Separating test and production databases (H2 vs PostgreSQL) speeds development while maintaining production realism
+- CI/CD pipelines catch issues early and enforce code quality standards
+- Environment variables and `.env.example` pattern is industry standard for configuration management
+
+**Future Improvements**:
+- Add database migrations (Flyway/Liquibase) for schema versioning
+- Implement comprehensive integration tests with Testcontainers
+- Add code coverage reporting (JaCoCo) to CI/CD pipeline
+- Set up staging environment with automated deployment
+
+---
+
+## Cleanup
+
+To remove all containers and volumes:
+
+```bash
+cd movie-api
+docker compose down -v
+```
+
+This removes:
+- Application container
+- PostgreSQL container
+- `postgres-data` volume (⚠️ deletes all database data)
+- Network `reservation-net`
+
+To keep data but stop containers:
+
+```bash
+docker compose down
+```
+
+---
+
+Feel free to follow this README to deploy and test the application. Happy coding! 🚀
