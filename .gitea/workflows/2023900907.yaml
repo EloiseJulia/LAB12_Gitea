@@ -43,7 +43,7 @@ jobs:
       
       - name: Run tests
         working-directory: movie-api
-        run: mvn test -Djacoco.skip=true
+        run: mvn test
       
       - name: Generate JaCoCo report
         working-directory: movie-api
