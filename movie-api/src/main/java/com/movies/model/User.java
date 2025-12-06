@@ -7,7 +7,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Column;
 import jakarta.persistence.Table;
 
-// User entity for JWT authentication
 @Entity
 @Table(name = "\"user\"")
 public class User {

@@ -9,7 +9,6 @@ import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
 
-// Represents a film stored in the catalogue together with its ratings.
 @Entity
 public class Movie {
 
@@ -22,7 +21,6 @@ public class Movie {
     private Integer releaseYear;
     private String genre;
 
-    // Ratings are deleted when the movie goes away to keep the database clean.
     @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Rating> ratings = new ArrayList<>();
 

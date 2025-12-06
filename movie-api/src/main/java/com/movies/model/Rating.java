@@ -8,7 +8,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import java.time.LocalDateTime;
 
-// Stores a single user rating that belongs to one movie.
 @Entity
 public class Rating {
 
@@ -16,7 +15,6 @@ public class Rating {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Owning side of the relationship so Hibernate creates movie_id column.
     @ManyToOne
     @JoinColumn(name = "movie_id")
     private Movie movie;
