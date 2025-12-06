@@ -90,3 +90,4 @@ jobs:
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully: movie-api:latest and movie-api:${{ gitea.sha }}"
 
+# Test trigger
