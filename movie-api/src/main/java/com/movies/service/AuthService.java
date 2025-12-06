@@ -44,7 +44,7 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByUsername(request.getUsername())
-            .orElseThrow(() -> new MovieException("Invalid username or password"));
+                .orElseThrow(() -> new MovieException("Invalid username or password"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new MovieException("Invalid username or password");

@@ -13,11 +13,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
-// Handles creation and retrieval of ratings tied to a movie.
 @Service
 public class RatingService {
 
-    // Explicit bounds make business rules easy to spot.
     private static final int MIN_RATING = 1;
     private static final int MAX_RATING = 5;
 
@@ -47,25 +45,23 @@ public class RatingService {
     public List<RatingResponse> getRatingsByMovieId(Long movieId) {
         findMovieOrThrow(movieId);
         return ratingRepository.findByMovieId(movieId).stream()
-            .map(this::convertToResponse)
-            .collect(Collectors.toList());
+                .map(this::convertToResponse)
+                .collect(Collectors.toList());
     }
 
-    // Shared mapper keeps controllers free from entity knowledge.
     public RatingResponse convertToResponse(Rating rating) {
         return new RatingResponse(
-            rating.getId(),
-            rating.getUserName(),
-            rating.getStars(),
-            rating.getComment(),
-            rating.getCreatedAt()
+                rating.getId(),
+                rating.getUserName(),
+                rating.getStars(),
+                rating.getComment(),
+                rating.getCreatedAt()
         );
     }
 
-    // Lookups always go through this guard to reuse the error message.
     private Movie findMovieOrThrow(Long movieId) {
         return movieRepository.findById(movieId)
-            .orElseThrow(() -> new MovieNotFoundException(movieId));
+                .orElseThrow(() -> new MovieNotFoundException(movieId));
     }
 
     private void validateStars(Integer stars) {
