@@ -18,10 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Handles rating creation and lookup endpoints.
 @RestController
 @RequestMapping("/api/ratings")
-@Tag(name = "Ratings", description = "Rating management endpoints")
+@Tag(name = "Ratings")
 public class RatingController {
 
     private final RatingService ratingService;
@@ -31,23 +30,14 @@ public class RatingController {
     }
 
     @PostMapping
-    @Operation(summary = "Add a rating", description = "Create a new rating for a movie")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "201", description = "Rating created successfully"),
-        @ApiResponse(responseCode = "400", description = "Invalid rating data"),
-        @ApiResponse(responseCode = "404", description = "Movie not found")
-    })
+    @Operation(summary = "Add a rating")
     public ResponseEntity<RatingResponse> addRating(@Valid @RequestBody AddRatingRequest request) {
         RatingResponse response = ratingService.addRating(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/movie/{movieId}")
-    @Operation(summary = "Get ratings by movie", description = "Retrieve all ratings for a specific movie")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Ratings retrieved successfully"),
-        @ApiResponse(responseCode = "404", description = "Movie not found")
-    })
+    @Operation(summary = "Get ratings by movie")
     public ResponseEntity<List<RatingResponse>> getRatingsByMovie(@PathVariable Long movieId) {
         return ResponseEntity.ok(ratingService.getRatingsByMovieId(movieId));
     }

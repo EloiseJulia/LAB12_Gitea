@@ -13,10 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Exposes read-only movie endpoints; delegates all logic to the service.
 @RestController
 @RequestMapping("/api/movies")
-@Tag(name = "Movies", description = "Movie management endpoints")
+@Tag(name = "Movies")
 public class MovieController {
 
     private final MovieService movieService;
@@ -26,28 +25,19 @@ public class MovieController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all movies", description = "Retrieve a list of all movies with their ratings")
-    @ApiResponse(responseCode = "200", description = "Successfully retrieved movies")
+    @Operation(summary = "Get all movies")
     public ResponseEntity<List<MovieResponse>> getAllMovies() {
         return ResponseEntity.ok(movieService.getAllMovies());
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get movie by ID", description = "Retrieve a specific movie by its ID")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Movie found"),
-        @ApiResponse(responseCode = "404", description = "Movie not found")
-    })
+    @Operation(summary = "Get movie by ID")
     public ResponseEntity<MovieResponse> getMovieById(@PathVariable Long id) {
         return ResponseEntity.ok(movieService.getMovieById(id));
     }
 
     @GetMapping("/{id}/average")
-    @Operation(summary = "Get average rating", description = "Get the average rating for a specific movie")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Average rating calculated"),
-        @ApiResponse(responseCode = "404", description = "Movie not found")
-    })
+    @Operation(summary = "Get average rating")
     public ResponseEntity<Double> getAverageRating(@PathVariable Long id) {
         Double average = movieService.getAverageRating(id);
         if (average == null) {
