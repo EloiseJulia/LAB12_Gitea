@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,9 +46,14 @@ class ReviewServiceTest {
     @BeforeEach
     void setUp() {
         restaurant = new Restaurant();
+        ReflectionTestUtils.setField(restaurant, "id", 1L);
         restaurant.setName("Test Restaurant");
+        restaurant.setAddress("123 Test St");
+        restaurant.setPhone("123-456-7890");
+        restaurant.setCity("Test City");
         restaurant.setOpeningTime(java.time.LocalTime.of(10, 0));
         restaurant.setClosingTime(java.time.LocalTime.of(22, 0));
+        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
 
         reservation = new Reservation();
         reservation.setStatus(ReservationStatus.COMPLETED);
@@ -57,7 +63,6 @@ class ReviewServiceTest {
     @Test
     void shouldCreateReviewForCompletedReservation() {
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
-        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
         when(reviewRepository.findByReservation(reservation)).thenReturn(Optional.empty());
         when(reviewRepository.findByRestaurantId(1L)).thenReturn(List.of());
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -96,6 +101,7 @@ class ReviewServiceTest {
     @Test
     void shouldThrowExceptionWhenReservationDoesNotMatchRestaurant() {
         Restaurant differentRestaurant = new Restaurant();
+        ReflectionTestUtils.setField(differentRestaurant, "id", 2L);
         differentRestaurant.setName("Different Restaurant");
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
         when(restaurantRepository.findById(2L)).thenReturn(Optional.of(differentRestaurant));
@@ -107,7 +113,6 @@ class ReviewServiceTest {
     void shouldThrowExceptionWhenReviewAlreadyExists() {
         Review existingReview = new Review();
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
-        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
         when(reviewRepository.findByReservation(reservation)).thenReturn(Optional.of(existingReview));
 
         assertThrows(ConflictException.class, () -> reviewService.createReview(1L, 1L, 5, "Comment"));
@@ -131,14 +136,15 @@ class ReviewServiceTest {
     void shouldUpdateAverageRatingWhenCreatingReview() {
         Review existingReview = new Review();
         existingReview.setRating(4);
+        Review newReview = new Review();
+        newReview.setRating(5);
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
-        when(restaurantRepository.findById(1L)).thenReturn(Optional.of(restaurant));
         when(reviewRepository.findByReservation(reservation)).thenReturn(Optional.empty());
-        when(reviewRepository.findByRestaurantId(1L)).thenReturn(List.of(existingReview));
+        when(reviewRepository.findByRestaurantId(1L)).thenReturn(List.of(existingReview, newReview));
         when(reviewRepository.save(any(Review.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(restaurantRepository.save(any(Restaurant.class))).thenAnswer(invocation -> {
             Restaurant r = invocation.getArgument(0);
-            assertEquals(4.5, r.getAverageRating());
+            assertEquals(4.5, r.getAverageRating(), 0.01);
             return r;
         });
 

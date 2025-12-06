@@ -16,11 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import com.restaurant.config.TestSecurityConfig;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -33,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(TestSecurityConfig.class)
 @Transactional
 class ReservationControllerTest {
 
@@ -62,6 +65,9 @@ class ReservationControllerTest {
     void setUp() {
         restaurant = new Restaurant();
         restaurant.setName("Test Restaurant");
+        restaurant.setAddress("123 Test St");
+        restaurant.setPhone("123-456-7890");
+        restaurant.setCity("Test City");
         restaurant.setOpeningTime(LocalTime.of(10, 0));
         restaurant.setClosingTime(LocalTime.of(22, 0));
         restaurant = restaurantRepository.save(restaurant);

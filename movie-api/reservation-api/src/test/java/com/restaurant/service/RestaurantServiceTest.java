@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -46,6 +48,9 @@ class RestaurantServiceTest {
     void setUp() {
         restaurant = new Restaurant();
         restaurant.setName("Test Restaurant");
+        restaurant.setAddress("123 Test St");
+        restaurant.setPhone("123-456-7890");
+        restaurant.setCity("Test City");
         restaurant.setOpeningTime(LocalTime.of(10, 0));
         restaurant.setClosingTime(LocalTime.of(22, 0));
     }
@@ -138,6 +143,7 @@ class RestaurantServiceTest {
     void shouldExcludeBookedTimeSlots() {
         LocalDate date = LocalDate.of(2026, 1, 1);
         DiningTable table = new DiningTable();
+        ReflectionTestUtils.setField(table, "id", 1L);
         table.setTableNumber("T1");
         table.setCapacity(4);
         table.setRestaurant(restaurant);
