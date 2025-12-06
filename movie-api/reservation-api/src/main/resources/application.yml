@@ -1,0 +1,34 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/postgres
+    driverClassName: org.postgresql.Driver
+    username: postgres
+    password: Yuziqian
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+    enabled: true
+
+security:
+  jwt:
+    secret: and0LXNlY3JldC1rZXktbXVzdC1iZS0zMi1ieXRlcyEh
+    expiration-minutes: 120
+
+

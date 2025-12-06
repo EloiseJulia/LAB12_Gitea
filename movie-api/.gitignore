@@ -1,0 +1,19 @@
+# Local planning docs (not part of submission)
+READMEch.md
+roadmap-notes.md
+
+# Future personal notes or temp files
+notes/
+*.tmp
+*.log
+
+# Maven / build output
+target/
+*.jar
+
+# IDE / editor
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
