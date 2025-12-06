@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @OpenAPIDefinition(
     info = @Info(
         title = "Movie Rating API",
-        description = "A RESTful API for managing movies and ratings",
         version = "1.0.0"
     )
 )
