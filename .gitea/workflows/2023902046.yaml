@@ -1,0 +1,75 @@
+name: CI/CD Pipeline - Movie API
+
+on:
+  push:
+    branches:
+      - 2023902046  # Your student ID branch
+
+jobs:
+  # Stage 1: Build
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Set up JDK 21
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk
+          java -version
+
+      - name: Build with Maven
+        run: |
+          cd movie-api
+          mvn clean compile -B
+
+  # Stage 2: Test
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Set up JDK 21
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk
+          java -version
+
+      - name: Run tests
+        run: |
+          cd movie-api
+          mvn test -B
+
+  # Stage 3: Package (Docker build)
+  package:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Set up Docker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y docker.io
+          sudo systemctl start docker
+          sudo docker --version
+
+      - name: Build Docker image
+        run: |
+          cd movie-api
+          sudo docker build -t reservation-api:latest .
+
+      - name: Verify Docker image
+        run: |
+          sudo docker images reservation-api:latest
+
