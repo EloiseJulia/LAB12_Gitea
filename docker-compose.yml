@@ -1,5 +1,6 @@
 services:
-  # PostgreSQL Database
+  # PostgreSQL Database Service
+  # Provides persistent data storage for Gitea metadata
   db:
     image: postgres:15-alpine
     container_name: lab12-gitea-postgres
@@ -19,7 +20,8 @@ services:
       retries: 5
       start_period: 10s
 
-  # Gitea Application
+  # Gitea Application Service
+  # Self-hosted Git server with web UI and SSH support
   gitea:
     image: gitea/gitea:latest
     container_name: lab12-gitea
@@ -42,8 +44,8 @@ services:
       # Mac system: only mount /etc/localtime (no /etc/timezone)
       - /etc/localtime:/etc/localtime:ro
     ports:
-      - "3000:3000"  # Web UI
-      - "2222:22"    # SSH for Git operations
+      - "3000:3000"  # Web UI - accessible via http://localhost:3000
+      - "2222:22"    # SSH for Git operations - mapped to avoid conflict with system SSH
     depends_on:
       db:
         condition: service_healthy
