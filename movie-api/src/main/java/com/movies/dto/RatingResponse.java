@@ -1,24 +1,13 @@
 package com.movies.dto;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
-@Schema(description = "Rating response information")
 public class RatingResponse {
 
-    @Schema(description = "Rating ID", example = "1")
     private Long id;
-
-    @Schema(description = "Username who created the rating", example = "john_doe")
     private String userName;
-
-    @Schema(description = "Rating stars (1-5)", example = "5")
     private Integer stars;
-
-    @Schema(description = "Rating comment", example = "Great movie!")
     private String comment;
-
-    @Schema(description = "Creation timestamp")
     private LocalDateTime createdAt;
 
     public RatingResponse() {

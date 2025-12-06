@@ -1,29 +1,13 @@
 package com.movies.dto;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
-@Schema(description = "Movie response with aggregated rating information")
 public class MovieResponse {
 
-    @Schema(description = "Movie ID", example = "1")
     private Long id;
-
-    @Schema(description = "Movie title", example = "Inception")
     private String title;
-
-    @Schema(description = "Director name", example = "Christopher Nolan")
     private String director;
-
-    @Schema(description = "Release year", example = "2010")
     private Integer releaseYear;
-
-    @Schema(description = "Movie genre", example = "Sci-Fi")
     private String genre;
-
-    @Schema(description = "Average rating (1-5)", example = "4.5")
     private Double averageRating;
-
-    @Schema(description = "Total number of ratings", example = "10")
     private Integer totalRatings;
 
     public MovieResponse() {

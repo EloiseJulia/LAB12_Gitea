@@ -1,32 +1,26 @@
 package com.movies.dto;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "Request to add a new rating")
 public class AddRatingRequest {
 
     @NotNull(message = "Movie id is required")
-    @Schema(description = "Movie ID", example = "1", required = true)
     private Long movieId;
 
     @NotBlank(message = "User name must not be blank")
     @Size(min = 2, max = 50, message = "User name must be between 2 and 50 characters")
-    @Schema(description = "Username", example = "john_doe", required = true)
     private String userName;
 
     @NotNull(message = "Stars are required")
     @Min(value = 1, message = "Stars must be at least 1")
     @Max(value = 5, message = "Stars must be at most 5")
-    @Schema(description = "Rating stars (1-5)", example = "5", required = true)
     private Integer stars;
 
     @Size(max = 500, message = "Comment must be up to 500 characters")
-    @Schema(description = "Optional comment", example = "Great movie!")
     private String comment;
 
     public AddRatingRequest() {
