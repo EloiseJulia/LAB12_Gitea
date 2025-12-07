@@ -1,0 +1,11 @@
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/model/Movie.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/service/RatingService.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/controller/MovieController.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/service/MovieService.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/model/Rating.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/exception/GlobalExceptionHandler.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/exception/ResourceNotFoundException.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/controller/RatingController.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/MovieApiApplication.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/repository/MovieRepository.java
+/home/ikun-hututu/桌面/giteaa/lab12_-gitea/movie-api/src/main/java/com/movies/repository/RatingRepository.java
