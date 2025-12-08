@@ -20,4 +20,10 @@ public class MovieService {
     public Movie addMovie(Movie movie) {
         return repository.save(movie);
     }
+
+    // 新增：根据ID查找，找不到抛异常
+    public Movie getMovieById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Movie not found"));
+    }
 }
