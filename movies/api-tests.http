@@ -1,0 +1,36 @@
+### Get all movies
+GET http://localhost:8080/api/movies
+
+### Get movie by id (1)
+GET http://localhost:8080/api/movies/1
+
+### Get movie by invalid id (should 404)
+GET http://localhost:8080/api/movies/999
+
+### Get average rating for movie 1
+GET http://localhost:8080/api/movies/1/average
+
+### Get ratings for movie 1
+GET http://localhost:8080/api/ratings/movie/1
+
+### Add a valid rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "John Doe",
+  "stars": 5,
+  "comment": "Amazing movie!"
+}
+
+### Add an invalid rating (validation should fail)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "A",
+  "stars": 6,
+  "comment": ""
+}
