@@ -10,6 +10,7 @@ jobs:
     steps:
       - name: Checkout
         run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Compile
         run: mvn compile -DskipTests
@@ -23,6 +24,7 @@ jobs:
     steps:
       - name: Checkout
         run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Test
         run: mvn test
@@ -34,6 +36,7 @@ jobs:
     steps:
       - name: Checkout
         run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Build Docker Image
         run: |
