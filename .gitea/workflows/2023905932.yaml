@@ -13,7 +13,10 @@ jobs:
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Compile
-        run: cd movie-api && mvn compile -DskipTests
+        # 👇 修改：尝试编译3次。如果第一次网络断了，会自动试第二次
+        run: |
+          cd movie-api
+          mvn compile -DskipTests || mvn compile -DskipTests || mvn compile -DskipTests
 
   test:
     name: Test
@@ -27,7 +30,10 @@ jobs:
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Test
-        run: cd movie-api && mvn test
+        # 👇 修改：测试阶段也加入重试，防止下载依赖超时
+        run: |
+          cd movie-api
+          mvn test || mvn test || mvn test
 
   package:
     name: Package
