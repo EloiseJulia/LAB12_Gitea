@@ -32,6 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 
+### Environment Files (CRITICAL - NEVER COMMIT!)
+.env
+.env.local
+.env.production
+
 ### Documentation (不推送到远程仓库)
 QUICKSTART.md
 TESTING_GUIDE.md
