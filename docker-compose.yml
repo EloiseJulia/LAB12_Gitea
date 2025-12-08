@@ -48,7 +48,6 @@ services:
     networks:
       - gitea-network
 
-  # Runner
   runner:
     image: gitea/act_runner:latest
     container_name: act_runner
@@ -56,10 +55,10 @@ services:
     depends_on:
       - gitea
     environment:
-      - GITEA_INSTANCE_URL=http://10.0.2.15:3000
-      - GITEA_RUNNER_REGISTRATION_TOKEN=rWOtJmHP7ti2y5zYbdLFCHC8pntkEoeMQJ4JQrWo
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=${GITEA_RUNNER_REGISTRATION_TOKEN}
       - GITEA_RUNNER_NAME=lab13-runner
-      - GITEA_RUNNER_LABELS=ubuntu-latest:docker://node:16-bullseye
+      - GITEA_RUNNER_LABELS=ubuntu-latest:docker://maven:3.9-eclipse-temurin-21
     volumes:
       - ./runner-data:/data
       - /var/run/docker.sock:/var/run/docker.sock
