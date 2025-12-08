@@ -50,9 +50,31 @@ services:
     networks:
       - gitea-network
 
+  # Gitea Actions Runner
+  act_runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-act-runner
+    restart: unless-stopped
+    depends_on:
+      gitea:
+        condition: service_started
+    environment:
+      GITEA_INSTANCE_URL: http://gitea:3000
+      GITEA_RUNNER_REGISTRATION_TOKEN: 1mLH4COlYBcinpyBQnjYacvfeueoIRSYuwhGdu6A  # 实际令牌
+    volumes:
+      - act-runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea-network
+    extra_hosts:
+      - "gitea:172.20.0.4"
+    command: ["daemon"]
+
 volumes:
   gitea-postgres-data:
   gitea-data:
+  act-runner-data:
 
 networks:
   gitea-network:
+    driver: bridge

@@ -1,0 +1,100 @@
+### 0. API Base URL Setup
+@baseUrl = http://localhost:8080/api
+
+### 1. Test 1: Get all movies (Initial state)
+# Expected Output Code: 200 OK
+# Expected Body: List of 3 movies with averageRating = null
+GET {{baseUrl}}/movies
+
+---
+
+### 2. Test 2: Get movie by ID
+# Expected Output Code: 200 OK
+# Expected Body: Movie details for ID 1 (Amelie)
+GET {{baseUrl}}/movies/1
+
+---
+
+### 3. Test 3: Get movie with invalid ID (Test 404 Exception)
+# Expected Output Code: 404 NOT FOUND
+# Expected Body: ErrorResponse format with "Movie with id 999 not found" message
+GET {{baseUrl}}/movies/999
+
+---
+
+### 4. Test 4: Add a valid rating (5 stars for Movie 1)
+# Expected Output Code: 201 CREATED
+# Expected Body: The created RatingResponse details
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie! Loved the cinematography."
+}
+
+---
+
+### 5. Test 5: Add invalid rating (Test Validation)
+# Expected Output Code: 400 BAD REQUEST
+# Expected Body: ErrorResponse format with "Validation Failed" and multiple error messages
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": "This comment is long but still allowed."
+}
+
+---
+
+### 6. Test 6: Get ratings for a movie
+# Expected Output Code: 200 OK
+# Expected Body: List containing the 1 rating added in Test 4
+GET {{baseUrl}}/ratings/movie/1
+
+---
+
+### 7. Test 7: Get average rating (After 1 rating)
+# Expected Output Code: 200 OK
+# Expected Body: 5.0
+GET {{baseUrl}}/movies/1/average
+
+---
+
+### 8. Test 8: Add more ratings to update the average
+
+# 8a. Add 3 stars for Movie 1 (Total ratings: 2)
+# Expected Output Code: 201 CREATED
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Mid Tester",
+    "stars": 3,
+    "comment": "It was just okay."
+}
+
+### 8b. Check average after two ratings (5 and 3)
+# Expected Output Code: 200 OK
+# Expected Body: 4.0 ((5+3)/2)
+GET {{baseUrl}}/movies/1/average
+
+---
+
+### 9. BONUS TEST: Check Movie 2 which has no ratings
+# Expected Output Code: 200 OK
+# Expected Body: null
+GET {{baseUrl}}/movies/2/average
+
+---
+
+### 10. BONUS TEST: Check movie details update
+# Expected Output Code: 200 OK
+# Expected Body: Movie 1 details showing Total Ratings: 2 and Average Rating: 4.0
+GET {{baseUrl}}/movies/1
