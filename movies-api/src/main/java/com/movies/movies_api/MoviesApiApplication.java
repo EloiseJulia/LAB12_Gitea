@@ -14,37 +14,41 @@ import com.movies.movies_api.model.User;
 @SpringBootApplication
 public class MoviesApiApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(MoviesApiApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(MoviesApiApplication.class, args);
+    }
 
-	@Bean
-	CommandLineRunner initDatabase(MovieRepository movieRepo,
-			UserRepository userRepo,
-			PasswordEncoder encoder) {
-		return args -> {
-			movieRepo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
-			movieRepo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
-			movieRepo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
+    @Bean
+    CommandLineRunner initDatabase(MovieRepository movieRepo,
+            UserRepository userRepo,
+            PasswordEncoder encoder) {
+        return args -> {
+            if (movieRepo.count() == 0) {
+                movieRepo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
+                movieRepo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
+                movieRepo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
+                System.out.println("✅ Movies initialized.");
+            }
 
-			// Create regular user
-			User user = new User(
-					"testuser",
-					encoder.encode("password"), // ⚠️ Encode first!
-					"user@test.com",
-					"USER");
-			userRepo.save(user);
+            if (userRepo.count() == 0) {
+                User user = new User(
+                        "testuser",
+                        encoder.encode("password"), 
+                        "user@test.com",
+                        "USER");
+                userRepo.save(user);
 
-			// Create admin user
-			User admin = new User(
-					"admin",
-					encoder.encode("admin123"), // ⚠️ Encode first!
-					"admin@test.com",
-					"ADMIN");
-			userRepo.save(admin);
+                User admin = new User(
+                        "admin",
+                        encoder.encode("admin123"), 
+                        "admin@test.com",
+                        "ADMIN");
+                userRepo.save(admin);
 
-			System.out.println("✅ Test users created: testuser, admin");
-		};
-	}
-
+                System.out.println("✅ Test users created: testuser, admin");
+            } else {
+                System.out.println("ℹ️ Users already exist. Skipping initialization.");
+            }
+        };
+    }
 }
