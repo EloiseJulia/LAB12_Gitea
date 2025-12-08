@@ -9,3 +9,7 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
     List<Rating> findByMovieId(Long movieId);
 }
 
+
+
+
+

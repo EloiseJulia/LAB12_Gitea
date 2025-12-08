@@ -11,3 +11,7 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
     List<Movie> findByReleaseYear(Integer releaseYear);
 }
 
+
+
+
+

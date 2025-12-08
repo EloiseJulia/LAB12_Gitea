@@ -12,7 +12,7 @@ import java.util.Date;
 @Component
 public class JwtTokenProvider {
 
-    @Value("${jwt.secret:mySecretKeyForJWTTokenGenerationThatIsAtLeast256BitsLongForHS256Algorithm}")
+    @Value("${jwt.secret:defaultSecretKey123456789012345678901234567890}")
     private String jwtSecret;
 
     @Value("${jwt.expiration:86400000}")

@@ -38,6 +38,7 @@ public class MovieService {
         if (ratings.isEmpty()) {
             return null;
         }
+        // Calculate average rating
         return ratings.stream()
                 .mapToInt(Rating::getStars)
                 .average()
