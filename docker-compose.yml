@@ -1,4 +1,4 @@
-name: lab12-Gitea
+name: lab12-gitea
 
 services:
   db:
@@ -54,6 +54,22 @@ services:
       db:
         condition: service_healthy
     
+    networks:
+      - gitea_network
+
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    restart: always
+    depends_on:
+      - gitea
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=cmdOmBFrkZTEHisFFRg68tAaNK8CQsH4PhpYKymk
+      - GITEA_RUNNER_NAME=docker-compose-runner
+      - GITEA_RUNNER_LABELS=ubuntu-latest:docker://node:16-bullseye
     networks:
       - gitea_network
 

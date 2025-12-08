@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:8080/api
+
+### Test 1: Get all movies
+# Expected: 200 OK, returns list of 3 movies, averageRating=null
+GET {{baseUrl}}/movies
+Content-Type: application/json
+
+### Test 2: Get movie by ID
+# Expected: 200 OK, returns movie details with ID 1
+GET {{baseUrl}}/movies/1
+Content-Type: application/json
+
+### Test 3: Get movie with invalid ID (Exception Test)
+# Expected: 404 NOT FOUND, returns ErrorResponse with details
+GET {{baseUrl}}/movies/999
+Content-Type: application/json
+
+### Test 4: Add a rating (Success)
+# Expected: 201 CREATED, returns new rating details
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+### Test 5: Add invalid rating (Validation Failure Test)
+# Expected: 400 BAD REQUEST, returns ErrorResponse with detailed validation messages
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": ""
+}
+
+### Test 6: Get ratings for a movie
+# Expected: 200 OK, returns a list including the rating from Test 4
+GET {{baseUrl}}/ratings/movie/1
+Content-Type: application/json
+
+### Test 7: Get average rating (Should be 5.0 after Test 4)
+# Expected: 200 OK, returns 5.0
+GET {{baseUrl}}/movies/1/average
+Content-Type: application/json
+
+### Test 8: Add more ratings (To test average value update)
+# 1. Add 3 stars
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Critic A",
+    "stars": 3
+}
+
+### Test 8 (Cont.): 2. Add 4 stars
+POST {{baseUrl}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Fan B",
+    "stars": 4,
+    "comment": "It was good."
+}
+
+### Test 8 (Cont.): 3. Re-check average rating ( (5 + 3 + 4) / 3 = 4.0 )
+GET {{baseUrl}}/movies/1/average
+Content-Type: application/json
