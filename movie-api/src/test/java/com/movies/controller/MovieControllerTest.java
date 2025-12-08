@@ -95,18 +95,15 @@ class MovieControllerTest {
         rating2.setCreatedAt(LocalDateTime.now());
         ratingRepository.save(rating2);
 
-        // Ensure ratings are saved and movie is refreshed
         movieRepository.flush();
         ratingRepository.flush();
-        // Force reload to get ratings
+        // Reload to get ratings
         testMovie = movieRepository.findById(testMovie.getId()).orElse(testMovie);
-        // Access ratings to trigger lazy loading
         testMovie.getRatings().size();
     }
 
     @Test
-    void testGetAllMovies_Returns200_WhenMoviesExist() throws Exception {
-        // Act & Assert
+    void testGetAllMovies() throws Exception {
         mockMvc.perform(get("/api/movies")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -121,8 +118,7 @@ class MovieControllerTest {
     }
 
     @Test
-    void testGetMovieById_Returns200_WhenMovieExists() throws Exception {
-        // Act & Assert
+    void testGetMovieById() throws Exception {
         mockMvc.perform(get("/api/movies/{id}", testMovie.getId())
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -136,8 +132,7 @@ class MovieControllerTest {
     }
 
     @Test
-    void testGetMovieById_Returns404_WhenMovieNotFound() throws Exception {
-        // Act & Assert
+    void testGetMovieByIdNotFound() throws Exception {
         mockMvc.perform(get("/api/movies/{id}", 999L)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -148,8 +143,7 @@ class MovieControllerTest {
     }
 
     @Test
-    void testGetMovieById_Returns404WithErrorResponse_WhenMovieNotFound() throws Exception {
-        // Act & Assert
+    void testGetMovieByIdErrorResponse() throws Exception {
         mockMvc.perform(get("/api/movies/{id}", 999L)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
@@ -161,8 +155,7 @@ class MovieControllerTest {
     }
 
     @Test
-    void testGetAverageRating_Returns200_WithAverageValue() throws Exception {
-        // Act & Assert
+    void testGetAverageRating() throws Exception {
         mockMvc.perform(get("/api/movies/{id}/average", testMovie.getId())
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -171,14 +164,11 @@ class MovieControllerTest {
     }
 
     @Test
-    void testGetAverageRating_ReturnsNull_WhenNoRatingsExist() throws Exception {
-        // Arrange
+    void testGetAverageRatingNoRatings() throws Exception {
         Movie newMovie = new Movie("New Movie", "Director", 2024, "Action");
         newMovie = movieRepository.save(newMovie);
         movieRepository.flush();
 
-        // Act & Assert
-        // When averageRating is null, Spring may return 204 No Content or empty body
         mockMvc.perform(get("/api/movies/{id}/average", newMovie.getId())
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());

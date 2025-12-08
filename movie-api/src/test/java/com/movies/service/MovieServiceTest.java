@@ -53,22 +53,18 @@ class MovieServiceTest {
     }
 
     @Test
-    void testGetAllMovies_ReturnsEmptyList_WhenNoMoviesExist() {
-        // Arrange
+    void testGetAllMoviesEmpty() {
         when(movieRepository.findAll()).thenReturn(new ArrayList<>());
 
-        // Act
         List<MovieResponse> result = movieService.getAllMovies();
 
-        // Assert
         assertNotNull(result);
         assertTrue(result.isEmpty());
         verify(movieRepository).findAll();
     }
 
     @Test
-    void testGetAllMovies_ReturnsAllMovies_WhenMoviesExist() {
-        // Arrange
+    void testGetAllMovies() {
         List<Movie> movies = new ArrayList<>();
         movies.add(testMovie);
         Movie movie2 = new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama");
@@ -77,10 +73,8 @@ class MovieServiceTest {
 
         when(movieRepository.findAll()).thenReturn(movies);
 
-        // Act
         List<MovieResponse> result = movieService.getAllMovies();
 
-        // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
         assertEquals("Inception", result.get(0).getTitle());
@@ -89,14 +83,11 @@ class MovieServiceTest {
     }
 
     @Test
-    void testGetMovieById_ReturnsMovie_WhenMovieExists() {
-        // Arrange
+    void testGetMovieById() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
 
-        // Act
         MovieResponse result = movieService.getMovieById(1L);
 
-        // Assert
         assertNotNull(result);
         assertEquals(1L, result.getId());
         assertEquals("Inception", result.getTitle());
@@ -107,40 +98,32 @@ class MovieServiceTest {
     }
 
     @Test
-    void testGetMovieById_ThrowsException_WhenMovieNotFound() {
-        // Arrange
+    void testGetMovieByIdNotFound() {
         when(movieRepository.findById(999L)).thenReturn(Optional.empty());
 
-        // Act & Assert
         assertThrows(MovieNotFoundException.class, () -> movieService.getMovieById(999L));
         verify(movieRepository).findById(999L);
     }
 
     @Test
-    void testGetAverageRating_ReturnsNull_WhenNoRatingsExist() {
-        // Arrange
+    void testGetAverageRatingNoRatings() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         when(ratingRepository.findByMovieId(1L)).thenReturn(new ArrayList<>());
 
-        // Act
         Double result = movieService.getAverageRating(1L);
 
-        // Assert
         assertNull(result);
         verify(movieRepository).findById(1L);
         verify(ratingRepository).findByMovieId(1L);
     }
 
     @Test
-    void testGetAverageRating_CalculatesCorrectly_WhenRatingsExist() {
-        // Arrange
+    void testGetAverageRating() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         when(ratingRepository.findByMovieId(1L)).thenReturn(testRatings);
 
-        // Act
         Double result = movieService.getAverageRating(1L);
 
-        // Assert
         assertNotNull(result);
         assertEquals(4.5, result, 0.01);
         verify(movieRepository).findById(1L);
@@ -148,14 +131,11 @@ class MovieServiceTest {
     }
 
     @Test
-    void testConvertToResponse_IncludesAverageRating_WhenRatingsExist() {
-        // Arrange
+    void testConvertToResponseWithRatings() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
 
-        // Act
         MovieResponse result = movieService.getMovieById(1L);
 
-        // Assert
         assertNotNull(result);
         assertNotNull(result.getAverageRating());
         assertEquals(4.5, result.getAverageRating(), 0.01);
@@ -163,17 +143,14 @@ class MovieServiceTest {
     }
 
     @Test
-    void testConvertToResponse_ReturnsNullAverage_WhenNoRatingsExist() {
-        // Arrange
+    void testConvertToResponseNoRatings() {
         Movie movieWithoutRatings = new Movie("New Movie", "Director", 2024, "Action");
         movieWithoutRatings.setId(2L);
         movieWithoutRatings.setRatings(new ArrayList<>());
         when(movieRepository.findById(2L)).thenReturn(Optional.of(movieWithoutRatings));
 
-        // Act
         MovieResponse result = movieService.getMovieById(2L);
 
-        // Assert
         assertNotNull(result);
         assertNull(result.getAverageRating());
         assertEquals(0, result.getTotalRatings());

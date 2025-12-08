@@ -79,15 +79,13 @@ class RatingControllerTest {
     }
 
     @Test
-    void testAddRating_Returns201_WhenValidRequest() throws Exception {
-        // Arrange
+    void testAddRating() throws Exception {
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(testMovie.getId());
         request.setUserName("john_doe");
         request.setStars(5);
         request.setComment("Great movie!");
 
-        // Act & Assert
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
@@ -101,14 +99,12 @@ class RatingControllerTest {
     }
 
     @Test
-    void testAddRating_Returns400_WhenInvalidRating() throws Exception {
-        // Arrange
+    void testAddRatingInvalid() throws Exception {
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(testMovie.getId());
         request.setUserName("john_doe");
-        request.setStars(6); // Invalid: exceeds maximum
+        request.setStars(6);
 
-        // Act & Assert
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
@@ -124,14 +120,12 @@ class RatingControllerTest {
     }
 
     @Test
-    void testAddRating_Returns404_WhenMovieNotFound() throws Exception {
-        // Arrange
+    void testAddRatingMovieNotFound() throws Exception {
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(999L);
         request.setUserName("john_doe");
         request.setStars(5);
 
-        // Act & Assert
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
@@ -142,12 +136,7 @@ class RatingControllerTest {
     }
 
     @Test
-    void testGetRatingsByMovie_Returns200_WhenRatingsExist() throws Exception {
-        // Arrange - ratings are added in setUp if needed, but we'll add one here
-        // This test assumes we have a way to add ratings, but for simplicity,
-        // we'll test the endpoint with no ratings first
-
-        // Act & Assert
+    void testGetRatingsByMovie() throws Exception {
         mockMvc.perform(get("/api/ratings/movie/{movieId}", testMovie.getId())
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())

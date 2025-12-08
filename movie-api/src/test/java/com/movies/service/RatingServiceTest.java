@@ -53,8 +53,7 @@ class RatingServiceTest {
     }
 
     @Test
-    void testAddRating_CreatesRating_WhenValidRequest() {
-        // Arrange
+    void testAddRating() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         Rating savedRating = new Rating();
         savedRating.setId(1L);
@@ -65,10 +64,8 @@ class RatingServiceTest {
         savedRating.setCreatedAt(LocalDateTime.now());
         when(ratingRepository.save(any(Rating.class))).thenReturn(savedRating);
 
-        // Act
         RatingResponse result = ratingService.addRating(validRequest);
 
-        // Assert
         assertNotNull(result);
         assertEquals("john_doe", result.getUserName());
         assertEquals(5, result.getStars());
@@ -78,11 +75,9 @@ class RatingServiceTest {
     }
 
     @Test
-    void testAddRating_ThrowsException_WhenMovieNotFound() {
-        // Arrange
+    void testAddRatingMovieNotFound() {
         when(movieRepository.findById(999L)).thenReturn(Optional.empty());
 
-        // Act & Assert
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(999L);
         request.setUserName("test");
@@ -94,60 +89,51 @@ class RatingServiceTest {
     }
 
     @Test
-    void testAddRating_ThrowsException_WhenStarsBelowMinimum() {
-        // Arrange
+    void testAddRatingInvalidStarsLow() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(1L);
         request.setUserName("test");
         request.setStars(0);
 
-        // Act & Assert
         assertThrows(InvalidRatingException.class, () -> ratingService.addRating(request));
         verify(movieRepository).findById(1L);
         verify(ratingRepository, never()).save(any());
     }
 
     @Test
-    void testAddRating_ThrowsException_WhenStarsAboveMaximum() {
-        // Arrange
+    void testAddRatingInvalidStarsHigh() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(1L);
         request.setUserName("test");
         request.setStars(6);
 
-        // Act & Assert
         assertThrows(InvalidRatingException.class, () -> ratingService.addRating(request));
         verify(movieRepository).findById(1L);
         verify(ratingRepository, never()).save(any());
     }
 
     @Test
-    void testAddRating_ThrowsException_WhenStarsIsNull() {
-        // Arrange
+    void testAddRatingNullStars() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(1L);
         request.setUserName("test");
         request.setStars(null);
 
-        // Act & Assert
         assertThrows(InvalidRatingException.class, () -> ratingService.addRating(request));
         verify(movieRepository).findById(1L);
         verify(ratingRepository, never()).save(any());
     }
 
     @Test
-    void testGetRatingsByMovieId_ReturnsEmptyList_WhenNoRatingsExist() {
-        // Arrange
+    void testGetRatingsByMovieIdEmpty() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         when(ratingRepository.findByMovieId(1L)).thenReturn(new ArrayList<>());
 
-        // Act
         List<RatingResponse> result = ratingService.getRatingsByMovieId(1L);
 
-        // Assert
         assertNotNull(result);
         assertTrue(result.isEmpty());
         verify(movieRepository).findById(1L);
@@ -155,8 +141,7 @@ class RatingServiceTest {
     }
 
     @Test
-    void testGetRatingsByMovieId_ReturnsAllRatings_WhenRatingsExist() {
-        // Arrange
+    void testGetRatingsByMovieId() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         List<Rating> ratings = new ArrayList<>();
         Rating rating1 = new Rating();
@@ -177,10 +162,8 @@ class RatingServiceTest {
 
         when(ratingRepository.findByMovieId(1L)).thenReturn(ratings);
 
-        // Act
         List<RatingResponse> result = ratingService.getRatingsByMovieId(1L);
 
-        // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
         assertEquals("user1", result.get(0).getUserName());
@@ -192,8 +175,7 @@ class RatingServiceTest {
     }
 
     @Test
-    void testAddRating_SetsCreatedAtTimestamp() {
-        // Arrange
+    void testAddRatingSetsTimestamp() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
         ArgumentCaptor<Rating> ratingCaptor = ArgumentCaptor.forClass(Rating.class);
         Rating savedRating = new Rating();
@@ -201,10 +183,8 @@ class RatingServiceTest {
         savedRating.setCreatedAt(LocalDateTime.now());
         when(ratingRepository.save(any(Rating.class))).thenReturn(savedRating);
 
-        // Act
         ratingService.addRating(validRequest);
 
-        // Assert
         verify(ratingRepository).save(ratingCaptor.capture());
         Rating capturedRating = ratingCaptor.getValue();
         assertNotNull(capturedRating.getCreatedAt());
