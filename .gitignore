@@ -6,6 +6,14 @@
 # ============================================================
 
 # ------------------------------------------------------------
+# Course Materials and Lab Instructions (Do Not Submit)
+# ------------------------------------------------------------
+# These folders contain course materials and should not be
+# submitted as part of student work
+LAB_12/
+LAB_14_EXAM/
+
+# ------------------------------------------------------------
 # Secrets and Sensitive Configuration
 # ------------------------------------------------------------
 # ⚠️  CRITICAL: Never commit actual environment variables!
