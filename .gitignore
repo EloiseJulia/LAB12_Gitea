@@ -1,0 +1,15 @@
+# Environment variable files (contain sensitive information)
+.env
+
+# Docker-related files
+.dockerignore
+docker-compose.override.yml
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.swp
+.DS_Store

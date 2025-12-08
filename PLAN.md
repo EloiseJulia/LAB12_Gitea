@@ -1,6 +1,6 @@
 # Architecture Plan - Gitea Deployment
 
-**Student ID:** 2023000000
+**Student ID:** 2023900902
 
 ## 1. Services
 * **PostgreSQL**: Stores Gitea metadata. Using `postgres:15-alpine` for small size.
