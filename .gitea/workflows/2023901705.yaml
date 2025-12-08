@@ -20,10 +20,24 @@ jobs:
           mvn compile -DskipTests
 
       # 第三步：运行测试
+      # 原来的测试步骤
       - name: Run JUnit Tests
         run: |
           cd movie-api
           mvn test
+
+      # 新增：验证覆盖率报告是否生成
+      - name: Verify JaCoCo Report
+        run: |
+          cd movie-api
+          if [ -f "target/site/jacoco/index.html" ]; then
+            echo "✅ JaCoCo coverage report generated successfully!"
+            # 这里可以简单打印一下覆盖率摘要 (可选)
+            cat target/site/jacoco/index.csv | head -5
+          else
+            echo "❌ Failed to generate coverage report"
+            exit 1
+          fi
 
       # 第四步：构建 Docker 镜像 (不需要推送到仓库，只要能 build 成功就行)
       - name: Build Docker Image

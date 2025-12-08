@@ -11,3 +11,9 @@ Student ID: 2023901705
 I have implemented OpenAPI 3 documentation.
 - Access the UI here: `http://localhost:8080/swagger-ui/index.html`
 - Allows interactive testing of endpoints directly from the browser.
+
+### 2. Test Coverage Report (JaCoCo)
+I have integrated the JaCoCo Maven plugin.
+- It automatically generates a code coverage report during the `test` phase.
+- Report location: `target/site/jacoco/index.html`
+- The CI pipeline automatically verifies that this report is generated.
