@@ -1,17 +1,10 @@
-# Secrets
-.env
+# Maven
+target/
 
-# Volumes (auto-created)
-gitea_data/
-gitea_postgres_data/
-
-# System & temp files
-*.swp
-*.swo
-*~
+# IDE files
+.idea/
+*.iml
 .DS_Store
-*.log
 
-# SSH keys (local only)
-id_*
-*.pub
+# Secrets (REQUIRED by Part 2)
+.env
