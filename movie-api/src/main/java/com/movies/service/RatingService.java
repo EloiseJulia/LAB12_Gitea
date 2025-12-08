@@ -1,27 +1,43 @@
 package com.movies.service;
 
+import com.movies.dto.AddRatingRequest;
+import com.movies.dto.RatingResponse;
+import com.movies.model.Movie;
 import com.movies.model.Rating;
 import com.movies.repository.RatingRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class RatingService {
-    private final RatingRepository repository;
+    private final RatingRepository ratingRepository;
+    private final MovieService movieService;
 
-    public RatingService(RatingRepository repository) {
-        this.repository = repository;
+    public RatingService(RatingRepository ratingRepository, MovieService movieService) {
+        this.ratingRepository = ratingRepository;
+        this.movieService = movieService;
     }
 
-    public Rating addRating(Rating rating) {
-        // 逻辑：评分必须在 1 到 5 之间
-        if (rating.getStars() < 1 || rating.getStars() > 5) {
-            throw new IllegalArgumentException("Stars must be between 1 and 5");
+    public RatingResponse addRating(AddRatingRequest request) {
+        if (request.getStars() < 1 || request.getStars() > 5) {
+            throw new IllegalArgumentException("Stars must be 1-5");
         }
-        return repository.save(rating);
+        // 确保电影存在
+        Movie movie = movieService.getMovieEntityById(request.getMovieId());
+        
+        Rating rating = new Rating(movie, request.getUserName(), request.getStars(), request.getComment());
+        Rating saved = ratingRepository.save(rating);
+        
+        return new RatingResponse(saved.getId(), saved.getUserName(), saved.getStars(), saved.getComment(), saved.getCreatedAt());
     }
 
-    public List<Rating> getRatingsForMovie(Long movieId) {
-        return repository.findByMovieId(movieId);
+    public List<RatingResponse> getRatingsForMovie(Long movieId) {
+        // 检查电影是否存在
+        movieService.getMovieEntityById(movieId);
+        
+        return ratingRepository.findByMovieId(movieId).stream()
+                .map(r -> new RatingResponse(r.getId(), r.getUserName(), r.getStars(), r.getComment(), r.getCreatedAt()))
+                .collect(Collectors.toList());
     }
 }

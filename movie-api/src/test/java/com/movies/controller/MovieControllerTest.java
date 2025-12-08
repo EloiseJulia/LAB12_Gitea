@@ -31,10 +31,10 @@ class MovieControllerTest {
         repository.deleteAll();
     }
 
-    // Integration Test 1: 测试获取列表接口
     @Test
     void shouldReturnMovies() throws Exception {
-        repository.save(new Movie("Matrix", "Wachowski", 1999));
+        // 【关键修改】这里加了第四个参数 "Sci-Fi"
+        repository.save(new Movie("Matrix", "Wachowski", 1999, "Sci-Fi"));
 
         mockMvc.perform(get("/api/movies"))
                 .andExpect(status().isOk())
@@ -42,10 +42,10 @@ class MovieControllerTest {
                 .andExpect(jsonPath("$[0].title").value("Matrix"));
     }
 
-    // Integration Test 2: 测试添加电影接口
     @Test
     void shouldAddMovie() throws Exception {
-        String movieJson = "{\"title\":\"Avatar\",\"director\":\"Cameron\",\"year\":2009}";
+        // 【关键修改】JSON 里也加了 genre
+        String movieJson = "{\"title\":\"Avatar\",\"director\":\"Cameron\",\"releaseYear\":2009,\"genre\":\"Sci-Fi\"}";
 
         mockMvc.perform(post("/api/movies")
                         .contentType(MediaType.APPLICATION_JSON)
