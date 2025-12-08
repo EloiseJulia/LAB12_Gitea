@@ -13,7 +13,8 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 
 # Build the application
-RUN mvn clean package -DskipTests -B
+RUN mvn clean package -DskipTests -B \
+  && cp $(ls target/*.jar | grep -v sources | grep -v original | head -1) target/app.jar
 
 # Stage 2: Run the application
 FROM eclipse-temurin:21-jre-alpine
@@ -26,8 +27,8 @@ RUN apk add --no-cache wget
 # Create a non-root user for security
 RUN addgroup -S spring && adduser -S spring -G spring
 
-# Copy the JAR from build stage
-COPY --from=build /app/target/*.jar app.jar
+# Copy the runnable JAR from build stage (filtered, renamed to app.jar)
+COPY --from=build /app/target/app.jar app.jar
 
 # Change ownership to non-root user
 RUN chown spring:spring app.jar
