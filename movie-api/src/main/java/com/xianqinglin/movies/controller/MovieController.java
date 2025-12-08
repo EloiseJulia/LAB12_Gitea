@@ -38,5 +38,4 @@ public class MovieController {
         Double average = movieService.getAverageRating(id);
         return ResponseEntity.ok(average);
     }
-
 }

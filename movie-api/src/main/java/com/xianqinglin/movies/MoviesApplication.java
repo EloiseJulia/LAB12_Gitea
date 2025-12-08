@@ -4,6 +4,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 
 import com.xianqinglin.movies.model.Movie;
 import com.xianqinglin.movies.repository.MovieRepository;
@@ -15,6 +16,7 @@ public class MoviesApplication {
 		SpringApplication.run(MoviesApplication.class, args);
 	}
 
+	@Profile("prod")
 	@Bean
 	CommandLineRunner initDatabase(MovieRepository movieRepo) {
 		return args -> {

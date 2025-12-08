@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,7 +47,8 @@ class RatingServiceTest {
         when(movieRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.addRating(new AddRatingRequest(99L, "u", 5, "c")))
-                .isInstanceOf(MovieNotFoundException.class);
+                .isInstanceOf(MovieNotFoundException.class)
+                .hasMessage("Movie with id 99 not found");
     }
 
     @Test
