@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:8080
+@json = application/json
+
+###
+# Get all movies (should return seeded 3 movies)
+GET {{baseUrl}}/api/movies
+
+###
+# Get movie by id
+GET {{baseUrl}}/api/movies/1
+
+###
+# Get average rating for a movie (null if no ratings yet)
+GET {{baseUrl}}/api/movies/1/average
+
+###
+# Add a rating (success)
+POST {{baseUrl}}/api/ratings
+Content-Type: {{json}}
+
+{
+  "movieId": 1,
+  "userName": "John Doe",
+  "stars": 5,
+  "comment": "Amazing movie!"
+}
+
+###
+# Add an invalid rating (should return 400 with validation errors)
+POST {{baseUrl}}/api/ratings
+Content-Type: {{json}}
+
+{
+  "movieId": 1,
+  "userName": "A",
+  "stars": 6,
+  "comment": ""
+}
+
+###
+# Get all ratings for a movie
+GET {{baseUrl}}/api/ratings/movie/1
