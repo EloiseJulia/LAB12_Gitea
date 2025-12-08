@@ -20,5 +20,5 @@ Deployed Gitea with PostgreSQL using Docker Compose.
 - Git clone/push works
 
 ## Issues
-- Initially had weak password → changed to strong one.
+- Initially had weak password → 112258！
 - Fixed port mapping for SSH.
