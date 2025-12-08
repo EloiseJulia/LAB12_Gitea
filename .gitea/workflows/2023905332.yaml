@@ -1,0 +1,66 @@
+name: Movie API CI/CD
+
+on:
+  push:
+    branches: ["*"]
+
+jobs:
+  # Stage 1: Build - Compile the project
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build with Maven
+        run: |
+          cd movie-api
+          mvn compile -DskipTests -B
+          echo "✅ Build completed successfully"
+
+  # Stage 2: Test - Run all JUnit tests
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Run tests
+        run: |
+          cd movie-api
+          mvn test -B
+          echo "✅ All tests passed"
+
+  # Stage 3: Package - Build Docker image
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build JAR
+        run: |
+          cd movie-api
+          mvn package -DskipTests -B
+          echo "✅ JAR package created"
+
+      - name: Build Docker image
+        run: |
+          cd movie-api
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "✅ Docker image built successfully"
+          echo "   - movie-api:latest"
+          echo "   - movie-api:${{ gitea.sha }}"
+
