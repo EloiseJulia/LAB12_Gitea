@@ -31,6 +31,7 @@ The application is fully containerized, tested, and integrated with a CI/CD pipe
 
 - **RESTful API**: Clean REST endpoints for movies and ratings
 - **JWT Authentication**: Secure API endpoints with token-based authentication
+- **React Frontend**: Modern, responsive web interface for interacting with the API
 - **Database Migrations**: Flyway for version-controlled database schema
 - **API Documentation**: Swagger/OpenAPI integration for interactive API exploration
 - **Test Coverage**: Comprehensive JUnit tests with JaCoCo coverage reports
@@ -84,12 +85,15 @@ docker compose up --build
 
 This will:
 1. Build the Spring Boot application Docker image
-2. Start PostgreSQL database container
-3. Run Flyway migrations to create database schema
-4. Start the application container
+2. Build the React frontend Docker image
+3. Start PostgreSQL database container
+4. Run Flyway migrations to create database schema
+5. Start the API application container
+6. Start the frontend application container
 
 ### Step 3: Verify Application
 
+- Frontend is accessible at: `http://localhost:3000`
 - API is accessible at: `http://localhost:8080`
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - API Docs: `http://localhost:8080/v3/api-docs`
@@ -143,6 +147,73 @@ docker compose up --build
 - `GET /api/ratings/movie/{movieId}` - Get all ratings for a movie
 
 **Note**: All movie and rating endpoints require JWT authentication. Include token in `Authorization: Bearer <token>` header.
+
+## Frontend Application
+
+The React frontend provides a user-friendly interface for interacting with the Movie Rating API.
+
+### Features
+
+- **User Authentication**: Register and login with JWT token management
+- **Movie Browsing**: View all movies with ratings in a responsive grid layout
+- **Movie Details**: View detailed information about each movie
+- **Rating System**: Add ratings (1-5 stars) with optional comments
+- **Rating Display**: View all ratings for each movie with user information
+
+### Running Frontend Locally (Development)
+
+To run the frontend in development mode:
+
+```bash
+cd movie-api/frontend
+npm install
+npm run dev
+```
+
+The frontend will be available at `http://localhost:5173` (Vite default port).
+
+**Note**: For local development, the frontend connects to `http://localhost:8080/api`. Make sure the backend API is running.
+
+### Frontend Configuration
+
+The frontend uses environment variables for API configuration:
+
+- `VITE_API_URL`: API base URL (default: `http://localhost:8080/api`)
+- In Docker, the frontend automatically connects to the API container via `http://app:8080/api`
+
+### Frontend Project Structure
+
+```
+frontend/
+├── src/
+│   ├── components/        # React components
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── MovieList.jsx
+│   │   ├── MovieCard.jsx
+│   │   ├── MovieDetail.jsx
+│   │   ├── RatingForm.jsx
+│   │   ├── RatingList.jsx
+│   │   └── Navbar.jsx
+│   ├── services/          # API service layer
+│   │   └── api.js
+│   ├── context/           # React context
+│   │   └── AuthContext.jsx
+│   ├── App.jsx            # Main app component
+│   └── main.jsx           # Entry point
+├── Dockerfile             # Multi-stage build
+├── nginx.conf             # Nginx configuration
+└── package.json           # Dependencies
+```
+
+### Frontend Technologies
+
+- **React 19**: Modern UI library
+- **Vite**: Fast build tool and dev server
+- **React Router**: Client-side routing
+- **Axios**: HTTP client for API calls
+- **Tailwind CSS**: Utility-first CSS framework
+- **Nginx**: Production web server (Docker)
 
 ## CI/CD Pipeline
 
@@ -216,6 +287,11 @@ movie-api/
 │   │       └── db/migration/    # Flyway migrations
 │   └── test/
 │       └── java/com/movies/     # JUnit tests
+├── frontend/                    # React frontend application
+│   ├── src/
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
 ├── Dockerfile                    # Multi-stage build
 ├── docker-compose.yml           # Container orchestration
 ├── .env.example                 # Environment template
@@ -284,6 +360,15 @@ movie-api/
 - Integrated into CI/CD pipeline
 - Coverage metrics for all classes
 
+### 5. React Frontend Application
+
+- Modern, responsive user interface built with React
+- User authentication with JWT token management
+- Movie browsing and rating functionality
+- Containerized with Docker and Nginx
+- Clean component architecture with separated concerns
+- Tailwind CSS for modern, responsive styling
+
 ## Troubleshooting
 
 ### Database Connection Issues
@@ -315,6 +400,30 @@ mvn test -X
 # Check test coverage report
 open target/site/jacoco/index.html
 ```
+
+### Frontend Issues
+
+```bash
+# Check frontend container logs
+docker compose logs frontend
+
+# Rebuild frontend container
+docker compose up --build frontend
+
+# Run frontend locally for debugging
+cd frontend
+npm install
+npm run dev
+```
+
+### API Connection Issues
+
+If the frontend cannot connect to the API:
+
+1. Verify the API container is running: `docker compose ps`
+2. Check API logs: `docker compose logs app`
+3. Verify network connectivity: Frontend uses `http://app:8080/api` in Docker
+4. For local development, ensure API is running on `http://localhost:8080`
 
 ## License
 
