@@ -10,3 +10,7 @@ CREATE TABLE IF NOT EXISTS rating (
 
 CREATE INDEX IF NOT EXISTS idx_rating_movie_id ON rating(movie_id);
 
+
+
+
+
