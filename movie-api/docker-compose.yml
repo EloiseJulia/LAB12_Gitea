@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: movie-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-moviedb}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-moviedb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - movie-network
+
+  # Spring Boot Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: movie-api
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-moviedb}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - JWT_SECRET=${JWT_SECRET:-bXktc2VjcmV0LWtleS1mb3Itand0LWF1dGhlbnRpY2F0aW9uLXRoaXMtc2hvdWxkLWJlLWxvbmctZW5vdWdo}
+      - JWT_EXPIRATION=${JWT_EXPIRATION:-86400000}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - movie-network
+
+  # Vue.js Frontend (Optional)
+  frontend:
+    build:
+      context: ../movie-frontend
+      dockerfile: Dockerfile
+    container_name: movie-frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - app
+    networks:
+      - movie-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  movie-network:
+    driver: bridge
+
