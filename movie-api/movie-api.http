@@ -1,0 +1,27 @@
+### Create movie
+POST http://localhost:8080/movies
+Content-Type: application/json
+
+{
+  "title": "Inception",
+  "director": "Christopher Nolan",
+  "releaseYear": 2010,
+  "genre": "Sci-Fi"
+}
+
+### Get all movies
+GET http://localhost:8080/movies
+
+### Get movie with ratings
+GET http://localhost:8080/movies/1
+
+### Add rating
+POST http://localhost:8080/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Alice",
+  "stars": 5,
+  "comment": "Amazing!"
+}
