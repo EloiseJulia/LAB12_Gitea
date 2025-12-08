@@ -1,0 +1,181 @@
+### Movie Rating API Tests
+### Make sure the application is running on http://localhost:8080
+
+#########################################
+### Test 1: Get all movies
+GET http://localhost:8080/api/movies
+
+#########################################
+### Test 2: Get movie by ID
+GET http://localhost:8080/api/movies/1
+
+#########################################
+### Test 3: Get movie by ID (ID = 2)
+GET http://localhost:8080/api/movies/2
+
+#########################################
+### Test 4: Get movie by ID (ID = 3)
+GET http://localhost:8080/api/movies/3
+
+#########################################
+### Test 5: Add rating to movie 1 (5 stars)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "John Doe",
+  "stars": 5,
+  "comment": "Amazing movie! Absolutely loved it!"
+}
+
+#########################################
+### Test 6: Add rating to movie 1 (4 stars)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Jane Smith",
+  "stars": 4,
+  "comment": "Very good, but a bit long"
+}
+
+#########################################
+### Test 7: Add rating to movie 1 (3 stars)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Bob Wilson",
+  "stars": 3,
+  "comment": "It was okay, not great"
+}
+
+#########################################
+### Test 8: Add rating to movie 2 (5 stars)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 2,
+  "userName": "Alice Brown",
+  "stars": 5,
+  "comment": "Mind-blowing! Christopher Nolan is a genius!"
+}
+
+#########################################
+### Test 9: Add rating to movie 3 (5 stars)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 3,
+  "userName": "Charlie Davis",
+  "stars": 5,
+  "comment": "A masterpiece! The best movie ever made!"
+}
+
+#########################################
+### Test 10: Get all ratings for movie 1
+GET http://localhost:8080/api/ratings/movie/1
+
+#########################################
+### Test 11: Get all ratings for movie 2
+GET http://localhost:8080/api/ratings/movie/2
+
+#########################################
+### Test 12: Get average rating for movie 1
+GET http://localhost:8080/api/movies/1/average
+
+#########################################
+### Test 13: Get average rating for movie 2
+GET http://localhost:8080/api/movies/2/average
+
+#########################################
+### Test 14: Get all movies (with ratings now)
+GET http://localhost:8080/api/movies
+
+#########################################
+### Test 15: Validation Error - Invalid stars (6)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Test User",
+  "stars": 6,
+  "comment": "Invalid rating"
+}
+
+#########################################
+### Test 16: Validation Error - Invalid stars (0)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Test User",
+  "stars": 0,
+  "comment": "Invalid rating"
+}
+
+#########################################
+### Test 17: Validation Error - Username too short
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "A",
+  "stars": 5,
+  "comment": "Short name"
+}
+
+#########################################
+### Test 18: Validation Error - Username empty
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "",
+  "stars": 5,
+  "comment": "Empty name"
+}
+
+#########################################
+### Test 19: Validation Error - Missing required field (movieId)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "userName": "Test User",
+  "stars": 5,
+  "comment": "Missing movieId"
+}
+
+#########################################
+### Test 20: 404 Error - Movie not found
+GET http://localhost:8080/api/movies/999
+
+#########################################
+### Test 21: 404 Error - Add rating to non-existent movie
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 999,
+  "userName": "Test User",
+  "stars": 5,
+  "comment": "Movie doesn't exist"
+}
+
+#########################################
+### Test 22: 404 Error - Get ratings for non-existent movie
+GET http://localhost:8080/api/ratings/movie/999
+
+#########################################
+### Test 23: 404 Error - Get average for non-existent movie
+GET http://localhost:8080/api/movies/999/average
