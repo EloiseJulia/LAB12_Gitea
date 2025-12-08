@@ -8,36 +8,29 @@ jobs:
   exam-pipeline:
     runs-on: self-hosted
     steps:
-      # 1. 检出代码
+      # 1. 初始化环境 (关键修改：使用 apk 安装 Java 21, Maven 和 Git)
+      - name: Setup Environment (Alpine)
+        run: |
+          echo "Detecting OS and installing tools..."
+          # 更新源
+          apk update
+          
+          # 安装 Git (检出代码需要)
+          # 安装 OpenJDK 21 (运行 Java 需要)
+          # 安装 Maven (编译代码需要)
+          # 安装 Docker CLI (构建镜像需要)
+          apk add git openjdk21 maven docker-cli
+          
+          echo "✅ Tools installed successfully!"
+          java -version
+          mvn -version
+          docker -version
+
+      # 2. 检出代码
       - name: Checkout Code
         run: |
+          # 必须指定 checkout 到当前目录
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-
-      # 2. 【关键修复】安装 Java 21 和 Maven
-      # 因为 Runner 是空的，我们需要先装工具
-      - name: Setup Java 21 & Maven
-        run: |
-          echo "Installing prerequisites..."
-          apt-get update > /dev/null
-          apt-get install -y wget tar > /dev/null
-          
-          echo "Downloading Java 21..."
-          # 下载官方 OpenJDK 21
-          wget -q https://download.java.net/java/GA/jdk21/fd2272bbf8e04c3dbaee13770090416c/35/GPL/openjdk-21_linux-x64_bin.tar.gz
-          
-          echo "Extracting Java..."
-          mkdir -p /opt/jdk-21
-          tar -xzf openjdk-21_linux-x64_bin.tar.gz -C /opt/jdk-21 --strip-components=1
-          
-          echo "Configuring Environment..."
-          # 设置环境变量供后续步骤使用
-          echo "JAVA_HOME=/opt/jdk-21" >> $GITHUB_ENV
-          echo "PATH=/opt/jdk-21/bin:$PATH" >> $GITHUB_ENV
-          
-          echo "Installing Maven..."
-          apt-get install -y maven > /dev/null
-          
-          echo "✅ Environment Ready!"
 
       # 3. 编译代码
       - name: Compile Code
