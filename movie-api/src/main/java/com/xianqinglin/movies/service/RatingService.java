@@ -45,7 +45,7 @@ public class RatingService {
                 .collect(toList());
     }
 
-    private Rating buildRating(Movie movie, AddRatingRequest req) {
+    Rating buildRating(Movie movie, AddRatingRequest req) {
         Rating r = new Rating();
         r.setMovie(movie);
         r.setUserName(req.getUserName().trim());
@@ -55,7 +55,7 @@ public class RatingService {
         return r;
     }
 
-    private RatingResponse convertToResponse(Rating rating) {
+    RatingResponse convertToResponse(Rating rating) {
         return new RatingResponse(
                 rating.getId(),
                 rating.getUserName(),

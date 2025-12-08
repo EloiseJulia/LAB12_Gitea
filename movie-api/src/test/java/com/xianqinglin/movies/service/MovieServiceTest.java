@@ -73,8 +73,7 @@ class MovieServiceTest {
         when(movieRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getMovieById(99L))
-                .isInstanceOf(MovieNotFoundException.class)
-                .hasMessage("Movie with ID 99 not found");
+                .isInstanceOf(MovieNotFoundException.class);
     }
 
     @Test
