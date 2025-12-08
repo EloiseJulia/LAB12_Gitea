@@ -13,7 +13,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+            http://host.docker.internal:3000/${{ gitea.repository }}.git .
 
       - name: Build with Maven
         run: |
@@ -30,7 +30,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+            http://host.docker.internal:3000/${{ gitea.repository }}.git .
 
       - name: Run tests
         run: |
@@ -47,7 +47,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+            http://host.docker.internal:3000/${{ gitea.repository }}.git .
 
       - name: Build JAR
         run: |
