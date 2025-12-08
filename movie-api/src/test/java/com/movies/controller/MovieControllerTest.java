@@ -158,8 +158,8 @@ class MovieControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidMovie)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title", is("Title is required")))
-                .andExpect(jsonPath("$.director", is("Director is required")));
+                .andExpect(jsonPath("$.title", is("Title must be between 1 and 200 characters")))
+                .andExpect(jsonPath("$.director", is("Director name must be between 1 and 100 characters")));
 
         verify(movieService, never()).createMovie(any());
     }
