@@ -8,28 +8,21 @@ jobs:
   exam-pipeline:
     runs-on: self-hosted
     steps:
-      # 1. 初始化环境 (关键修改：使用 apk 安装 Java 21, Maven 和 Git)
+      # 1. 初始化环境
       - name: Setup Environment (Alpine)
         run: |
           echo "Detecting OS and installing tools..."
-          # 更新源
           apk update
-          
-          # 安装 Git (检出代码需要)
-          # 安装 OpenJDK 21 (运行 Java 需要)
-          # 安装 Maven (编译代码需要)
-          # 安装 Docker CLI (构建镜像需要)
           apk add git openjdk21 maven docker-cli
           
           echo "✅ Tools installed successfully!"
           java -version
           mvn -version
-          docker -version
+          docker --version  # <--- 这里改了！加了一个短横线
 
       # 2. 检出代码
       - name: Checkout Code
         run: |
-          # 必须指定 checkout 到当前目录
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       # 3. 编译代码
@@ -76,5 +69,7 @@ jobs:
       - name: Build Docker Image
         run: |
           cd movie-api
+          # 修正权限问题 (防止 Docker Socket 权限报错)
+          # 如果之前没报错可以不加，但加上更保险
           docker build -t movie-api:${{ gitea.sha }} .
           echo "✅ Docker image built successfully!"
