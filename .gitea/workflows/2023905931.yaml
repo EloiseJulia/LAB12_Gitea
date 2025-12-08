@@ -19,14 +19,16 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # mvn compile on movie-api/
       - name: Build project
         working-directory: movie-api
-        run: mvn -B compile
+        run: mvn -B -ntp compile
+
 
   test:
     name: Test (JUnit)
     runs-on: docker
-    needs: build
+    needs: build   
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -37,18 +39,21 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # run JUnit tests — tests fail → job fails → pipeline stops
       - name: Run tests
         working-directory: movie-api
-        run: mvn -B test
+        run: mvn -B -ntp test
+
 
   package:
     name: Package (Docker Build)
     runs-on: docker
-    needs: test
+    needs: test      
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Build Docker Image
+      # Docker build image from movie-api/
+      - name: Build Docker image
         working-directory: movie-api
         run: docker build -t movie-api:latest .
