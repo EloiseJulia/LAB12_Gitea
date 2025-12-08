@@ -1,0 +1,30 @@
+### 健康检查
+GET http://localhost:8080/actuator/health
+Accept: application/json
+
+### 获取所有电影（正确的路径）
+GET http://localhost:8080/api/movies
+Accept: application/json
+
+### 获取电影详情
+GET http://localhost:8080/api/movies/1
+Accept: application/json
+
+### 添加评分
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "test_user",
+  "stars": 5,
+  "comment": "Great movie!"
+}
+
+### 获取电影的所有评分
+GET http://localhost:8080/api/ratings/movie/1
+Accept: application/json
+
+### 获取电影的平均评分
+GET http://localhost:8080/api/movies/1/average
+Accept: application/json

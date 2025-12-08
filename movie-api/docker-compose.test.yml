@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  app-test:
+    build: .
+    container_name: movie-api-test
+    environment:
+      - SPRING_PROFILES_ACTIVE=test
+      - DB_HOST=db-test
+      - DB_NAME=testdb
+      - DB_USER=testuser
+      - DB_PASSWORD=testpass
+    depends_on:
+      db-test:
+        condition: service_healthy
+    networks:
+      - test-network
+
+  db-test:
+    image: postgres:15-alpine
+    container_name: movie-db-test
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=testuser
+      - POSTGRES_PASSWORD=testpass
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  test-network:
+    driver: bridge
