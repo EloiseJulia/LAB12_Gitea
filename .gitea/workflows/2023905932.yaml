@@ -13,7 +13,9 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Compile
-        run: mvn compile -DskipTests
+        run: |
+          cd movie-api
+          mvn compile -DskipTests
 
   test:
     name: Test
@@ -27,7 +29,9 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Test
-        run: mvn test
+        run: |
+          cd movie-api
+          mvn test
 
   package:
     name: Package
@@ -40,6 +44,6 @@ jobs:
 
       - name: Build Docker Image
         run: |
-          ls -la
+          cd movie-api
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Build successful"
