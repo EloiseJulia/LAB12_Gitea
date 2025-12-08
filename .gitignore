@@ -1,12 +1,123 @@
-# Gitea Configuration and Data
-# Ignore the .env file which contains sensitive passwords
+# ============================================================
+# Lab 12 - Gitea Deployment .gitignore
+# ============================================================
+# This file ensures sensitive data and temporary files are not
+# committed to version control.
+# ============================================================
+
+# ------------------------------------------------------------
+# Secrets and Sensitive Configuration
+# ------------------------------------------------------------
+# ⚠️  CRITICAL: Never commit actual environment variables!
+# The .env file contains database passwords and secrets.
+# Only .env.example (template) should be in Git.
 .env
+.env.local
+.env.*.local
 
-# Ignore Gitea's internal data directory
-# Gitea mounts its data volume to /data, this is usually what you want to ignore
-# The volume name is gitea_data in your compose file, but this is a common practice
-# /data/
+# Backup files that might contain secrets
+*.env.backup
+*.env.bak
 
-# General ignores (optional, depending on OS/Editor)
+# ------------------------------------------------------------
+# Docker and Container Data
+# ------------------------------------------------------------
+# Docker Compose may create these in some configurations
+docker-compose.override.yml
+
+# Container logs (if redirected to files)
+*.log
+logs/
+
+# Volume mount points (if using bind mounts)
+# Uncomment if you're using bind mounts instead of named volumes
+# data/
+# postgres-data/
+
+# ------------------------------------------------------------
+# Backup Files
+# ------------------------------------------------------------
+# Gitea and database backup archives
+*.tar.gz
+*.sql.gz
+*.dump
+backup/
+backups/
+
+# ------------------------------------------------------------
+# macOS System Files
+# ------------------------------------------------------------
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Spotlight metadata
+.Spotlight-V100
+.Trashes
+
+# ------------------------------------------------------------
+# Linux System Files
+# ------------------------------------------------------------
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ------------------------------------------------------------
+# Editor and IDE Files
+# ------------------------------------------------------------
+# Vim
 *.swp
+*.swo
+*~
+.*.sw?
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# JetBrains IDEs (IntelliJ, PyCharm, etc.)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Nano
+*.save
+
+# ------------------------------------------------------------
+# Temporary Files
+# ------------------------------------------------------------
+*.tmp
+*.temp
+.cache/
+tmp/
+
+# ------------------------------------------------------------
+# Git Patch Files
+# ------------------------------------------------------------
+*.patch
+*.diff
+
+# ============================================================
+# SECURITY REMINDER
+# ============================================================
+# If you accidentally commit .env:
+#   1. Remove from Git history: git filter-branch or BFG Repo-Cleaner
+#   2. Rotate ALL passwords and secrets immediately
+#   3. Update .env with new credentials
+#   4. Verify .env is listed above before committing
+# ============================================================
