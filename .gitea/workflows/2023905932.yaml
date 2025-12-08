@@ -13,10 +13,7 @@ jobs:
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Compile
-        # 👇 修改：尝试编译3次。如果第一次网络断了，会自动试第二次
-        run: |
-          cd movie-api
-          mvn compile -DskipTests || mvn compile -DskipTests || mvn compile -DskipTests
+        run: cd movie-api && mvn compile -DskipTests || mvn compile -DskipTests || mvn compile -DskipTests
 
   test:
     name: Test
@@ -30,14 +27,15 @@ jobs:
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Test
-        # 👇 修改：测试阶段也加入重试，防止下载依赖超时
-        run: |
-          cd movie-api
-          mvn test || mvn test || mvn test
+        run: cd movie-api && mvn test || mvn test || mvn test
 
   package:
     name: Package
     runs-on: ubuntu-latest
+    # 👇【核心修改】这里改用 Docker CLI 镜像，因为它才有 docker 命令！
+    container:
+      image: docker:cli
+      options: --dns 8.8.8.8
     needs: test
     steps:
       - name: Checkout
