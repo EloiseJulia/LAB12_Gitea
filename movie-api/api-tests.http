@@ -1,0 +1,125 @@
+### ======================================================
+### J09: Movie Rating API Test Cases (api-tests.http)
+### Ensure Spring Boot application is running at http://localhost:8080
+### ======================================================
+
+@host = http://localhost:8080
+@api = {{host}}/api
+
+# ======================================
+# Test 1: Get all movies
+# Expected: List of 3 movies with averageRating = null
+# ======================================
+GET {{api}}/movies
+Accept: application/json
+
+###
+
+# ======================================
+# Test 2: Get movie by ID
+# Expected: Movie details with id 1
+# ======================================
+GET {{api}}/movies/1
+Accept: application/json
+
+###
+
+# ======================================
+# Test 3: Get movie with invalid ID
+# Expected: 404 Not Found error with ErrorResponse format
+# ======================================
+GET {{api}}/movies/999
+Accept: application/json
+
+###
+
+# ======================================
+# Test 4: Add a rating (Successful POST)
+# Expected: 201 Created with rating details
+# ======================================
+POST {{api}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+###
+
+# ======================================
+# Test 5: Add invalid rating (Test validation)
+# Expected: 400 Bad Request error with validation messages
+# ======================================
+POST {{api}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": ""
+}
+
+###
+
+# ======================================
+# Test 6: Get ratings for a movie
+# Expected: List of ratings for movie 1 (at least 1 entry)
+# ======================================
+GET {{api}}/ratings/movie/1
+Accept: application/json
+
+###
+
+# ======================================
+# Test 7: Get average rating
+# Expected: Average rating number (e.g., 5.0)
+# ======================================
+GET {{api}}/movies/1/average
+Accept: application/json
+
+###
+
+# ======================================
+# Test 8a: Add more ratings (3 Stars)
+# Expected: 201 Created
+# ======================================
+POST {{api}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Alice",
+    "stars": 3,
+    "comment": "It was just okay."
+}
+
+###
+
+# ======================================
+# Test 8b: Add more ratings (4 Stars)
+# Expected: 201 Created
+# ======================================
+POST {{api}}/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Bob",
+    "stars": 4,
+    "comment": "Great plot."
+}
+
+###
+
+# ======================================
+# Test 8c: Re-check average rating (After 5, 3, 4 stars)
+# Expected: (5+3+4) / 3 = 4.0
+# ======================================
+GET {{api}}/movies/1/average
+Accept: application/json
+
+###
