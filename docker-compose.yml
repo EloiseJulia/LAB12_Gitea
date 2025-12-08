@@ -48,6 +48,27 @@ services:
     networks:
       - gitea-network
 
+  # Runner
+  runner:
+    image: gitea/act_runner:latest
+    container_name: act_runner
+    restart: always
+    depends_on:
+      - gitea
+    environment:
+      - GITEA_INSTANCE_URL=http://10.0.2.15:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=rWOtJmHP7ti2y5zYbdLFCHC8pntkEoeMQJ4JQrWo
+      - GITEA_RUNNER_NAME=lab13-runner
+      - GITEA_RUNNER_LABELS=ubuntu-latest:docker://node:16-bullseye
+    volumes:
+      - ./runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea-network
+    dns:
+      - 8.8.8.8
+      - 114.114.114.114
+
 volumes:
   gitea_data:
   postgres_data:
