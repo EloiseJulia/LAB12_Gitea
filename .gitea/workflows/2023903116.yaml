@@ -1,0 +1,31 @@
+name: Minimal CI for movie-api
+
+on:
+  push:
+    branches:
+      - 2023903116   # 换成你的学号分支
+
+jobs:
+  basic-check:
+    runs-on: self-hosted
+
+    steps:
+      - name: Show runner info
+        run: |
+          echo "Running on host: $HOSTNAME"
+          echo "Current directory:"
+          pwd
+
+      - name: Checkout code from Gitea
+        run: |
+          # 克隆当前触发的仓库 + 分支到 repo 目录
+          git clone --depth 1 --branch "${{ gitea.ref_name }}" \
+            "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
+
+          cd repo
+          echo "Repo content:"
+          ls -la
+
+          echo "movie-api content:"
+          cd movie-api
+          ls -la
