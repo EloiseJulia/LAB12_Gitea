@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,5 +69,31 @@ class RatingServiceTest {
         when(movieRepository.existsById(99L)).thenReturn(false);
 
         assertThrows(MovieNotFoundException.class, () -> ratingService.getRatingsByMovieId(99L));
+    }
+
+    @Test
+    void addRating_movieNotFound_throwsMovieNotFoundException() {
+        AddRatingRequest req = new AddRatingRequest(2L, "joe", 4, "ok");
+        when(movieRepository.findById(2L)).thenReturn(Optional.empty());
+
+        assertThrows(MovieNotFoundException.class, () -> ratingService.addRating(req));
+    }
+
+    @Test
+    void getRatingsByMovieId_returnsResponses() {
+        Movie movie = new Movie("M", "D", 1999, "G");
+        movie.setId(3L);
+
+        Rating r1 = new Rating(movie, "a", 2, "c");
+        Rating r2 = new Rating(movie, "b", 5, "d");
+
+        when(movieRepository.existsById(3L)).thenReturn(true);
+        when(ratingRepository.findByMovieId(3L)).thenReturn(List.of(r1, r2));
+
+        var list = ratingService.getRatingsByMovieId(3L);
+
+        assertNotNull(list);
+        assertEquals(2, list.size());
+        assertEquals(2, list.get(0).getStars());
     }
 }
