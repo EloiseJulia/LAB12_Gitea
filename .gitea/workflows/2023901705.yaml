@@ -1,0 +1,36 @@
+name: Movie API Exam Pipeline
+
+on:
+  push:
+    branches: ["*"]
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    steps:
+      # 第一步：下载代码 (Gitea 原生方式)
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      # 第二步：进入 api 目录编译代码
+      - name: Compile Code
+        run: |
+          cd movie-api
+          mvn compile -DskipTests
+
+      # 第三步：运行测试
+      - name: Run JUnit Tests
+        run: |
+          cd movie-api
+          mvn test
+
+      # 第四步：构建 Docker 镜像 (不需要推送到仓库，只要能 build 成功就行)
+      - name: Build Docker Image
+        run: |
+          cd movie-api
+          # 先打包 jar
+          mvn package -DskipTests
+          # 再构建镜像
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker build success!"
