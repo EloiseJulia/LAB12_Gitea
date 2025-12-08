@@ -1,0 +1,62 @@
+### Test 1: Retrieve all movies (should return 3 movies, all with null averageRating)
+GET http://localhost:8080/api/movies
+
+### Test 2: Retrieve the movie with ID 1 (Amelie)
+GET http://localhost:8080/api/movies/1
+
+### Test 3: Get a movie that does not exist (should throw a 404 error)
+GET http://localhost:8080/api/movies/999
+
+### Test 4: Add a 5-star rating to movie 1 (should return 201 Created)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+### Test 5: Add an invalid rating (should return 400 Bad Request)
+#Reason for error: The score is 6 (above the maximum of 5), and the name is only 1 letter long.
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": ""
+}
+
+### Test 6: View all ratings for movie 1 (should be able to see the review just made by John Doe)
+GET http://localhost:8080/api/ratings/movie/1
+
+### Test 7: Get the average rating for movie 1 (expected: 5.0 after adding a 5-star review)
+GET http://localhost:8080/api/movies/1/average
+
+### Test 8-1: Add another 3-star rating.
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Alice",
+    "stars": 3,
+    "comment": "It was okay."
+}
+
+### Test 8-2: Add another 4-star rating.
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Bob",
+    "stars": 4,
+    "comment": "Good acting."
+}
+
+### Test 8-3: View the average rating again (5+3+4)/3 = 4.0
+GET http://localhost:8080/api/movies/1/average
