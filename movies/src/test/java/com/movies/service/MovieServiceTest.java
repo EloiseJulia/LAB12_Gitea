@@ -73,4 +73,30 @@ class MovieServiceTest {
 
         assertEquals(3.5, avg);
     }
+
+    @Test
+    void getMovieById_returnsResponse_withNoRatings() {
+        Movie movie = new Movie("NoRatings", "Dir", 2000, "None");
+        movie.setId(5L);
+
+        when(movieRepository.findById(5L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.findByMovieId(5L)).thenReturn(List.of());
+
+        MovieResponse resp = movieService.getMovieById(5L);
+
+        assertNotNull(resp);
+        assertEquals("NoRatings", resp.getTitle());
+        assertEquals(0.0, resp.getAverageRating());
+        assertEquals(0, resp.getTotalRatings());
+    }
+
+    @Test
+    void getAverageRating_noRatings_returnsZero() {
+        when(movieRepository.existsById(10L)).thenReturn(true);
+        when(ratingRepository.findByMovieId(10L)).thenReturn(List.of());
+
+        Double avg = movieService.getAverageRating(10L);
+
+        assertEquals(0.0, avg);
+    }
 }
