@@ -8,30 +8,38 @@ jobs:
   exam-pipeline:
     runs-on: self-hosted
     steps:
-      # 1. 初始化环境
+      # 1. 初始化环境 (Alpine)
       - name: Setup Environment (Alpine)
         run: |
           echo "Detecting OS and installing tools..."
           apk update
+          # 安装必要的工具
           apk add git openjdk21 maven docker-cli
           
           echo "✅ Tools installed successfully!"
           java -version
           mvn -version
-          docker --version  # <--- 这里改了！加了一个短横线
+          docker --version
 
       # 2. 检出代码
       - name: Checkout Code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      # 3. 编译代码
+      # 3. 【关键修复】清理缓存并编译
       - name: Compile Code
         run: |
           cd movie-api
-          mvn compile -DskipTests
+          
+          echo "🧹 Cleaning corrupted Maven cache..."
+          # 强制删除本地仓库，解决 "zip file is empty" 报错
+          rm -rf ~/.m2/repository
+          
+          echo "🚀 Compiling..."
+          # -U 强制检查更新
+          mvn compile -DskipTests -U
 
-      # 4. 运行测试 & 生成 JaCoCo 报告
+      # 4. 运行测试
       - name: Run JUnit Tests & Coverage
         run: |
           cd movie-api
@@ -69,7 +77,5 @@ jobs:
       - name: Build Docker Image
         run: |
           cd movie-api
-          # 修正权限问题 (防止 Docker Socket 权限报错)
-          # 如果之前没报错可以不加，但加上更保险
           docker build -t movie-api:${{ gitea.sha }} .
           echo "✅ Docker image built successfully!"
