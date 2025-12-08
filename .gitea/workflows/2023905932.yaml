@@ -1,51 +1,42 @@
-name: System Admin Exam Pipeline
-
-on:
-  push:
-    branches: ["*"]
+name: Exam CI/CD Pipeline
+on: [push]
 
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-21
     steps:
-      - name: Checkout code
+      - name: Checkout
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      - name: Compile Java
-        run: |
-          cd movie-api
-          mvn compile -DskipTests
+      - name: Compile
+        run: mvn compile -DskipTests
 
   test:
     name: Test
     runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-21
     needs: build
     steps:
-      - name: Checkout code
+      - name: Checkout
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      - name: Run JUnit Tests
-        run: |
-          cd movie-api
-          mvn test
+      - name: Test
+        run: mvn test
 
   package:
     name: Package
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - name: Checkout code
+      - name: Checkout
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Build Docker Image
         run: |
-          cd movie-api
+          ls -la
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker Image build successful"
+          echo "Build successful"
