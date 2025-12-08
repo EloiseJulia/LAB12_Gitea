@@ -2,33 +2,56 @@ name: Movie API Final Exam Pipeline
 
 on:
   push:
-    branches: ["*"]  # 监听所有分支的推送
+    branches: ["*"]
 
 jobs:
   exam-pipeline:
     runs-on: self-hosted
     steps:
-      # 1. 检出代码 (使用 Gitea 原生方式，不依赖 GitHub)
+      # 1. 检出代码
       - name: Checkout Code
         run: |
-          echo "Cloning repository..."
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      # 2. 编译代码 (确保没有语法错误)
+      # 2. 【关键修复】安装 Java 21 和 Maven
+      # 因为 Runner 是空的，我们需要先装工具
+      - name: Setup Java 21 & Maven
+        run: |
+          echo "Installing prerequisites..."
+          apt-get update > /dev/null
+          apt-get install -y wget tar > /dev/null
+          
+          echo "Downloading Java 21..."
+          # 下载官方 OpenJDK 21
+          wget -q https://download.java.net/java/GA/jdk21/fd2272bbf8e04c3dbaee13770090416c/35/GPL/openjdk-21_linux-x64_bin.tar.gz
+          
+          echo "Extracting Java..."
+          mkdir -p /opt/jdk-21
+          tar -xzf openjdk-21_linux-x64_bin.tar.gz -C /opt/jdk-21 --strip-components=1
+          
+          echo "Configuring Environment..."
+          # 设置环境变量供后续步骤使用
+          echo "JAVA_HOME=/opt/jdk-21" >> $GITHUB_ENV
+          echo "PATH=/opt/jdk-21/bin:$PATH" >> $GITHUB_ENV
+          
+          echo "Installing Maven..."
+          apt-get install -y maven > /dev/null
+          
+          echo "✅ Environment Ready!"
+
+      # 3. 编译代码
       - name: Compile Code
         run: |
           cd movie-api
-          echo "Compiling..."
           mvn compile -DskipTests
 
-      # 3. 运行测试 & 生成 JaCoCo 报告 (Bonus 2 验证)
+      # 4. 运行测试 & 生成 JaCoCo 报告
       - name: Run JUnit Tests & Coverage
         run: |
           cd movie-api
-          echo "Running tests..."
           mvn test
 
-      # 4. 验证 JaCoCo 报告是否存在 (这是为了向老师证明流水线检测了覆盖率)
+      # 5. 验证 JaCoCo 报告 (Bonus)
       - name: Verify JaCoCo Report (Bonus)
         run: |
           cd movie-api
@@ -39,7 +62,7 @@ jobs:
             exit 1
           fi
 
-      # 5. 验证 Flyway 迁移文件是否存在 (Bonus 3 验证)
+      # 6. 验证 Flyway 文件 (Bonus)
       - name: Verify Flyway Migration (Bonus)
         run: |
           cd movie-api
@@ -50,17 +73,15 @@ jobs:
              exit 1
           fi
 
-      # 6. 打包 JAR 文件
+      # 7. 打包 JAR
       - name: Package JAR
         run: |
           cd movie-api
           mvn package -DskipTests
 
-      # 7. 构建 Docker 镜像 (验证 Dockerfile 是否正确)
+      # 8. 构建 Docker 镜像
       - name: Build Docker Image
         run: |
           cd movie-api
-          echo "Building Docker image..."
-          # 使用 Commit SHA 作为标签，确保每次构建唯一
           docker build -t movie-api:${{ gitea.sha }} .
           echo "✅ Docker image built successfully!"

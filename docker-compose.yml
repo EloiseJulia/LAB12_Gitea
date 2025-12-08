@@ -19,6 +19,31 @@ services:
       timeout: 5s
       retries: 5
 
+  # 在 services 下面添加这个部分：
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    restart: always
+    depends_on:
+      - gitea  # 确保这里写的名字和你上面 Gitea 的服务名一致(比如 gitea-app)
+    environment:
+      # ⚠️ 注意：这里的 http://gitea-app:3000 取决于你上面 Gitea 服务的名字
+      # 如果你的 Gitea 服务名叫 'gitea-app'，就用 gitea-app
+      # 如果叫 'server' 或 'gitea'，请相应修改！
+      GITEA_INSTANCE_URL: "http://gitea-app:3000"
+
+      # 👇👇👇 把下面这行换成你刚才网页上复制的 Token 👇👇👇
+      GITEA_RUNNER_REGISTRATION_TOKEN: "2hHaIwCW9CyWcSDvE5fVySTUWdCEO0cCEgWpn2KE" 
+
+      GITEA_RUNNER_NAME: "my-runner"
+      # ⚠️ 关键：必须包含 self-hosted 标签
+      GITEA_RUNNER_LABELS: "self-hosted,ubuntu-latest"
+    volumes:
+      - ./runner-data:/data
+      # 必须挂载 docker.sock，这样 Runner 才能创建其他容器来跑测试
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea_network  # ⚠️ 必须和你其他服务在同一个网络 (看文件最下面的 networks 叫什么)
   gitea:
     image: gitea/gitea:latest
     container_name: gitea-app
