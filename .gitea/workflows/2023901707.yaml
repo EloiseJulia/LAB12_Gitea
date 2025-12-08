@@ -1,0 +1,71 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    branches: ["*"]
+
+jobs:
+  # Stage 1: Build
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Check Java version
+        run: java -version
+
+      - name: Build with Maven
+        run: |
+          cd movie-api
+          mvn compile -DskipTests -B
+
+  # Stage 2: Test
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Run unit tests
+        run: |
+          cd movie-api
+          mvn test -B
+
+      - name: Generate JaCoCo coverage report
+        run: |
+          cd movie-api
+          mvn jacoco:report -B
+          echo "Test coverage report generated"
+
+  # Stage 3: Package (Docker Build)
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build Docker image
+        run: |
+          cd movie-api
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully"
+
+      - name: Display build info
+        run: |
+          echo "Build completed successfully!"
+          echo "Docker images created:"
+          echo "  - movie-api:latest"
+          echo "  - movie-api:${{ gitea.sha }}"
