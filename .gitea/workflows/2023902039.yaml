@@ -1,0 +1,69 @@
+name: Movie API CI/CD
+
+on:
+  push:
+    branches: 2023902039
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-21
+    steps:
+      - name: Checkout code
+        run: |
+          MY_IP=$(hostname -i | awk '{print $1}')
+          GATEWAY_IP=$(echo "$MY_IP" | sed 's/\.[0-9]*$/.1/')
+          
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://$GATEWAY_IP:3000/${{ gitea.repository }}.git .
+
+      - name: Compile Project
+        run: |
+          cd movies-api
+          mvn compile -DskipTests
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
+    container:
+      image: maven:3.9-eclipse-temurin-21
+    steps:
+      - name: Checkout code
+        run: |
+          MY_IP=$(hostname -i | awk '{print $1}')
+          GATEWAY_IP=$(echo "$MY_IP" | sed 's/\.[0-9]*$/.1/')
+          
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://$GATEWAY_IP:3000/${{ gitea.repository }}.git .
+
+      - name: Run JUnit Tests
+        run: |
+          cd movies-api
+          mvn test
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    needs: test
+    container:
+      image: docker:24-cli
+    steps:
+      - name: Checkout code
+        run: |
+          apk add --no-cache git
+          MY_IP=$(hostname -i | awk '{print $1}')
+          GATEWAY_IP=$(echo "$MY_IP" | sed 's/\.[0-9]*$/.1/')
+          
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://$GATEWAY_IP:3000/${{ gitea.repository }}.git .
+
+      - name: Build Docker Image
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
+        run: |
+          cd movies-api
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully"
