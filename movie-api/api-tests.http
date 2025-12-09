@@ -1,0 +1,22 @@
+### Get all movies
+GET http://localhost:8080/api/movies
+
+### Get movie details
+GET http://localhost:8080/api/movies/1
+
+### Add a rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Alice",
+    "stars": 5,
+    "comment": "Masterpiece!"
+}
+
+### Get ratings for movie
+GET http://localhost:8080/api/ratings/movie/1
+
+### Get average rating
+GET http://localhost:8080/api/movies/1/average
