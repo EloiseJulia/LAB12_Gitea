@@ -1,0 +1,82 @@
+name: Movie API CI/CD Pipeline
+run-name: ${{ gitea.actor }} is running CI for branch ${{ gitea.ref_name }}
+
+# Trigger on push to any branch (like your student ID branch)
+on: [push]
+
+jobs:
+  # =========================================================================
+  # Stage 1: BUILD - Compiles and packages the application
+  # =========================================================================
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 1. Checkout Code
+        uses: actions/checkout@v3
+
+      - name: 2. Set up JDK 17 Environment
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          # Cache Maven dependencies to speed up subsequent runs
+          cache: maven
+      
+      - name: 3. Maven Build & Package Artifact 📦
+        # 'package' goal runs compile, and then packages the JAR. 
+        # We skip tests here to run them in a separate dedicated stage.
+        run: mvn clean package -DskipTests
+        working-directory: ./movie-api
+        
+      # Upload the compiled JAR artifact for potential use in deployment stages
+      - name: 4. Upload Build Artifact (JAR)
+        uses: actions/upload-artifact@v3
+        with:
+          name: movie-api-jar
+          path: movie-api/target/*.jar
+
+  # =========================================================================
+  # Stage 2: TEST - Runs JUnit unit and integration tests
+  # =========================================================================
+  test:
+    # This stage only runs if the 'build' stage succeeded
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout Code
+        uses: actions/checkout@v3
+
+      - name: 2. Set up JDK 17 Environment
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: 3. Run All JUnit Tests 🧪
+        # Running the 'test' goal. Pipeline fails here if any test fails, 
+        # fulfilling the grading requirement.
+        run: mvn test
+        working-directory: ./movie-api
+
+  # =========================================================================
+  # Stage 3: PACKAGE/DOCKER - Verifies Docker Image build capability
+  # =========================================================================
+  docker_build:
+    # This stage only runs if BOTH 'build' and 'test' stages succeeded
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 1. Checkout Code
+        uses: actions/checkout@v3
+      
+      - name: 2. Build Docker Image 🐳
+        # Builds the image using the committed Dockerfile
+        run: docker build -t movie-api:${{ gitea.sha }} .
+        working-directory: ./movie-api
+
+      - name: 3. Final Verification
+        run: echo "CI/CD Pipeline passed. Docker image tagged with SHA ${{ gitea.sha }} built successfully."
