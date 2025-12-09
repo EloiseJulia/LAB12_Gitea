@@ -1,0 +1,67 @@
+name: Movie Rating API CI/CD
+
+on:
+  push:
+    branches:
+      - 2023900904
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-17
+    steps:
+      - name: Install Git
+        run: |
+          apt-get update && apt-get install -y git
+
+      - name: Checkout code
+        run: |
+          # Use sed for POSIX compliant string replacement
+          URL=$(echo "${{ gitea.server_url }}" | sed 's/gitea-app/172.17.0.1/')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            $URL/${{ gitea.repository }}.git .
+
+      - name: Compile with Maven
+        run: |
+          cd movie-rating-api
+          mvn clean compile
+
+  test:
+    name: Test
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-17
+    steps:
+      - name: Install Git
+        run: |
+          apt-get update && apt-get install -y git
+
+      - name: Checkout code
+        run: |
+          URL=$(echo "${{ gitea.server_url }}" | sed 's/gitea-app/172.17.0.1/')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            $URL/${{ gitea.repository }}.git .
+
+      - name: Run Tests
+        run: |
+          cd movie-rating-api
+          mvn test
+
+  package:
+    name: Package
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        run: |
+          URL=$(echo "${{ gitea.server_url }}" | sed 's/gitea-app/172.17.0.1/')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            $URL/${{ gitea.repository }}.git .
+
+      - name: Build Docker Image
+        run: |
+          cd movie-rating-api
+          docker build -t movie-rating-api:latest .
