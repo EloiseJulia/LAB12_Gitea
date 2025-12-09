@@ -13,7 +13,8 @@ and is containerized for production deployment.
 
 -   **Language:** Java 21
 -   **Framework:** Spring Boot 3.5.8
--   **Database:** \* **Development/Test:** H2 (In-Memory)
+-   **Database:** 
+    -   **Development/Test:** H2 (In-Memory)
     -   **Production:** PostgreSQL 15 (Docker Container)
 -   **Containerization:** Docker & Docker Compose
 -   **CI/CD:** Gitea Actions
