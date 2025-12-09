@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --network gitea-net
+      options: --add-host=gitea:host-gateway
     steps:
       - name: Checkout Code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
@@ -15,6 +15,7 @@ jobs:
       - name: Run JUnit Tests
         run: |
           cd movie-api
+          # 禁用 KeepAlive 防止连接断开
           mvn test -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
 
   package:
@@ -23,7 +24,7 @@ jobs:
     needs: test
     container:
       image: docker:cli
-      options: --network gitea-net
+      options: --add-host=gitea:host-gateway
     steps:
       - name: Checkout Code
         run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
