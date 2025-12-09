@@ -1,21 +1,17 @@
-# ---- 依赖缓存层 ----
 FROM eclipse-temurin:17-jdk-jammy AS cache
 WORKDIR /app
 COPY pom.xml mvnw ./
 COPY .mvn .mvn
 RUN ./mvnw dependency:go-offline -B
 
-# ---- 编译 ----
 FROM cache AS build
 WORKDIR /app
 COPY src ./src
 RUN ./mvnw clean package -DskipTests -B
 
-# ---- 运行 ----
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
-# 创建非 root 用户
 RUN groupadd -r app && useradd -r -g app app
 USER app:app
 
