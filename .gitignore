@@ -31,3 +31,4 @@ Thumbs.db
 
 gitea_data/
 postgres_data/
+runner-data/
