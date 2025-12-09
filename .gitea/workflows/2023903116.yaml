@@ -34,9 +34,9 @@ jobs:
         run: |
           pwd
           ls -la
-          APP_DIR="$(pwd)/movie-api"
-          docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B compile
+          REPO_DIR="$(pwd)"
+          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
+            maven:3.9-eclipse-temurin-21 mvn -B -f movie-api/pom.xml compile
 
   test:
     runs-on: self-hosted
@@ -64,9 +64,9 @@ jobs:
       - name: Maven test (Docker)
         working-directory: repo
         run: |
-          APP_DIR="$(pwd)/movie-api"
-          docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B test
+          REPO_DIR="$(pwd)"
+          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
+            maven:3.9-eclipse-temurin-21 mvn -B -f movie-api/pom.xml test
 
   package:
     runs-on: self-hosted
@@ -94,9 +94,9 @@ jobs:
       - name: Package jar (Docker)
         working-directory: repo
         run: |
-          APP_DIR="$(pwd)/movie-api"
-          docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B package -DskipTests
+          REPO_DIR="$(pwd)"
+          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
+            maven:3.9-eclipse-temurin-21 mvn -B -f movie-api/pom.xml package -DskipTests
 
       - name: Build Docker image
         working-directory: repo/movie-api
