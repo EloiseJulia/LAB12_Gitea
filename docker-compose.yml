@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # PostgreSQL Database
   db:
     image: postgres:15-alpine
     container_name: gitea_db
@@ -20,10 +19,9 @@ services:
       timeout: 5s
       retries: 5
 
-  # Gitea Application
   gitea:
     image: gitea/gitea:latest
-    container_name: gitea_app
+    container_name: gitea
     restart: always
     environment:
       - USER_UID=1000
@@ -64,9 +62,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - gitea-network
-    dns:
-      - 8.8.8.8
-      - 114.114.114.114
 
 volumes:
   gitea_data:
