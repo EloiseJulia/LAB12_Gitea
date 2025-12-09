@@ -31,3 +31,31 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Environment
+.env
+.env.local
+
+# Build
+target/
+bin/
+build/
+*.jar
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

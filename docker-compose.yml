@@ -1,39 +1,40 @@
-version: "3.8"
+
+
+version: '3.8'
 
 services:
   db:
-    image: postgres:15-alpine
+    image: postgres:15-alpine  # 使用更稳定的版本
     container_name: gitea-postgres
-    restart: unless-stopped
+    restart: always
     environment:
       POSTGRES_USER: gitea
-      POSTGRES_PASSWORD: gitea_password_123  # Use simple password for testing
+      POSTGRES_PASSWORD: gitea123  # 建议使用更强密码
       POSTGRES_DB: gitea
     volumes:
       - gitea-postgres-data:/var/lib/postgresql/data
     networks:
       - gitea-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gitea -d gitea || exit 1"]
-      interval: 15s
-      timeout: 15s
-      retries: 15
-      start_period: 90s  # Give it 90 seconds to start
+      test: ["CMD-SHELL", "pg_isready -U gitea"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s  # PostgreSQL 启动需要时间
 
   gitea:
     image: gitea/gitea:latest
     container_name: gitea
-    restart: unless-stopped
+    restart: always
     environment:
       - USER_UID=1000
       - USER_GID=1000
-      - GITEA__database__DB_TYPE=postgres
-      - GITEA__database__HOST=db:5432
-      - GITEA__database__NAME=gitea
-      - GITEA__database__USER=gitea
-      - GITEA__database__PASSWD=gitea_password_123
-      - GITEA__server__ROOT_URL=http://localhost:3000/
-      - GITEA__server__SSH_PORT=22
+      - DB_TYPE=postgres
+      - DB_HOST=db:5432
+      - DB_NAME=gitea
+      - DB_USER=gitea
+      - DB_PASSWD=gitea123  # 必须与上面设置的密码一致
+      - GITEA__database__SCHEMA=public
     volumes:
       - gitea-data:/data
       - /etc/timezone:/etc/timezone:ro
@@ -53,3 +54,4 @@ volumes:
 
 networks:
   gitea-network:
+    driver: bridge
