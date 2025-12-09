@@ -126,3 +126,23 @@ Environment Isolation: The application-prod.properties profile ensures no accide
 CI/CD Reliability: The workflow avoids external network calls, making it suitable for air-gapped or restricted environments.
 
 This project demonstrates a complete DevOps lifecycle: code → test → containerize → automate — ready for real-world deployment.
+
+## 🎁 Bonus Features Implemented
+
+#### ✅ Swagger/OpenAPI Integration
+
+Zero-code API documentation powered by springdoc-openapi.
+
+Interactive docs auto-generated at /swagger-ui.html.
+
+#### ✅ Test Coverage with JaCoCo
+
+Code coverage report generated during CI pipeline.
+
+Report location: target/site/jacoco/index.html.
+
+#### ✅ Database Migration with Flyway
+
+Schema managed via versioned SQL scripts (e.g., V1__Create_movies_and_ratings.sql).
+
+Replaces ddl-auto=create-drop with production-safe, repeatable migrations.

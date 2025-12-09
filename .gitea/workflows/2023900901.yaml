@@ -35,6 +35,8 @@ jobs:
       - name: Run tests
         run:  cd movie-api 
               mvn test
+              mvn jacoco:report
+              echo "Coverage report generated at target/site/jacoco/index.html"
 
   package:
     name: Package
