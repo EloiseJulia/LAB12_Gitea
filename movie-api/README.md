@@ -1,0 +1,367 @@
+# Movie API - Spring Boot REST Application
+
+A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, PostgreSQL, and Docker.
+
+## 📋 Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Quick Start](#quick-start)
+- [Running Tests](#running-tests)
+- [Docker Deployment](#docker-deployment)
+- [API Endpoints](#api-endpoints)
+- [CI/CD Pipeline](#cicd-pipeline)
+- [Architecture Decisions](#architecture-decisions)
+
+---
+
+## ✨ Features
+
+- **Movie Management**: Browse movies with ratings
+- **Rating System**: Add and view ratings (1-5 stars) for movies
+- **Average Ratings**: Automatic calculation of average ratings
+- **Data Validation**: Input validation with meaningful error messages
+- **Database Persistence**: PostgreSQL for production, H2 for testing
+- **Comprehensive Testing**: 27 JUnit 5 tests (unit + integration)
+- **Docker Support**: Complete containerization with Docker Compose
+- **CI/CD Pipeline**: Automated testing and deployment with Gitea Actions
+
+---
+
+## 🛠️ Tech Stack
+
+**Backend Framework:**
+- Spring Boot 3.5.8
+- Spring Data JPA
+- Spring Validation
+- Java 21
+
+**Database:**
+- PostgreSQL 15 (Production)
+- H2 Database (Testing)
+
+**Testing:**
+- JUnit 5
+- Mockito
+- MockMvc (Integration Tests)
+- AssertJ
+
+**DevOps:**
+- Docker & Docker Compose
+- Multi-stage Dockerfile
+- Gitea Actions CI/CD
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Java 21 or higher
+- Maven 3.9+
+- Docker & Docker Compose
+- Git
+
+### Local Development (with H2)
+
+```bash
+# Clone repository
+git clone <repository-url>
+cd movie-api
+
+# Run application (uses H2 in-memory database)
+./mvnw spring-boot:run
+
+# API will be available at http://localhost:8080
+```
+
+---
+
+## 🧪 Running Tests
+
+All 27 tests use H2 in-memory database for isolation and speed.
+
+```bash
+# Run all tests
+./mvnw test
+
+# Run specific test class
+./mvnw test -Dtest=MovieServiceTest
+
+# Run with verbose output
+./mvnw test -X
+```
+
+### Test Coverage
+
+- **MovieServiceTest** (6 tests): Unit tests for business logic
+- **RatingServiceTest** (7 tests): Unit tests for rating operations
+- **MovieControllerTest** (6 tests): Integration tests for REST endpoints
+- **ExceptionHandlingTest** (7 tests): Error handling validation
+- **MovieApiApplicationTests** (1 test): Context loading
+
+**All tests pass successfully ✓**
+
+---
+
+## 🐳 Docker Deployment
+
+### Production Setup with PostgreSQL
+
+```bash
+# 1. Create environment file
+cp .env.example .env
+
+# 2. Edit .env with secure passwords
+nano .env
+
+# 3. Start all services
+docker compose up --build -d
+
+# 4. Verify services are running
+docker compose ps
+
+# 5. Check application logs
+docker compose logs -f app
+
+# 6. Test API
+curl http://localhost:8080/api/movies
+```
+
+### Docker Services
+
+| Service | Container Name | Port | Description |
+|---------|---------------|------|-------------|
+| `app` | `movieapi_app` | 8080 | Spring Boot application |
+| `db` | `movieapi_db` | 5432 | PostgreSQL database |
+
+### Data Persistence
+
+Data is persisted in a Docker named volume `postgres_data`. Data survives container restarts:
+
+```bash
+# Stop containers (data preserved)
+docker compose down
+
+# Restart containers (data intact)
+docker compose up -d
+
+# Remove everything INCLUDING data
+docker compose down -v
+```
+
+---
+
+## 📡 API Endpoints
+
+### Movies
+
+#### Get All Movies
+```http
+GET /api/movies
+```
+
+**Response:**
+```json
+[
+  {
+    "id": 1,
+    "title": "Inception",
+    "director": "Christopher Nolan",
+    "releaseYear": 2010,
+    "genre": "Sci-Fi",
+    "averageRating": 4.5,
+    "totalRatings": 2
+  }
+]
+```
+
+#### Get Movie by ID
+```http
+GET /api/movies/{id}
+```
+
+**Response:** Single movie object or 404 if not found.
+
+#### Get Average Rating
+```http
+GET /api/movies/{id}/average
+```
+
+**Response:**
+```json
+4.5
+```
+
+### Ratings
+
+#### Add Rating
+```http
+POST /api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Alice",
+  "stars": 5,
+  "comment": "Amazing movie!"
+}
+```
+
+**Validation:**
+- `movieId`: Required, movie must exist
+- `userName`: Required, 2-50 characters
+- `stars`: Required, must be 1-5
+- `comment`: Optional, max 500 characters
+
+**Response:**
+```json
+{
+  "id": 1,
+  "userName": "Alice",
+  "stars": 5,
+  "comment": "Amazing movie!",
+  "createdAt": "2024-12-08T15:30:00"
+}
+```
+
+#### Get Ratings for Movie
+```http
+GET /api/ratings/movie/{movieId}
+```
+
+**Response:** Array of rating objects or 404 if movie not found.
+
+### Error Responses
+
+**404 Not Found:**
+```json
+{
+  "message": "Movie with id 999 not found",
+  "timestamp": "2024-12-08T15:30:00"
+}
+```
+
+**400 Bad Request:**
+```json
+{
+  "message": "stars: Rating must be at least 1 star",
+  "timestamp": "2024-12-08T15:30:00"
+}
+```
+
+---
+
+## 🔄 CI/CD Pipeline
+
+### Gitea Actions Workflow
+
+Located at `.gitea/workflows/2023900899.yaml`
+
+#### Pipeline Stages
+
+1. **Build Stage**
+   - Checks out code from Gitea
+   - Compiles Java code with Maven
+   - Verifies compilation success
+
+2. **Test Stage**
+   - Runs all 27 JUnit tests
+   - Generates test reports
+   - Fails pipeline if any test fails
+
+3. **Package Stage**
+   - Builds JAR file
+   - Creates Docker image tagged with commit SHA
+   - Creates Docker image tagged as `latest`
+   - Verifies image creation
+
+#### Trigger Conditions
+
+- Runs on every push to any branch
+- Runs on pull requests
+
+#### Key Features
+
+- **Gitea-native**: No external dependencies (GitHub Actions)
+- **Subdirectory aware**: Correctly navigates to `movie-api/`
+- **Self-hosted runner**: Runs on local infrastructure
+- **Reproducible builds**: Uses commit SHA for tagging
+
+---
+
+## 🏗️ Architecture Decisions
+
+### Why PostgreSQL?
+
+- **Production-ready**: Mature, reliable, ACID compliant
+- **JSON support**: Native JSON types for future extensibility
+- **Open source**: No licensing costs
+- **Docker-friendly**: Official Alpine image is lightweight
+
+### Why H2 for Testing?
+
+- **Speed**: In-memory database, no I/O overhead
+- **Isolation**: Each test gets fresh database
+- **No setup**: Works out of the box
+- **Development**: Useful for local dev without PostgreSQL
+
+### Why Multi-stage Dockerfile?
+
+- **Smaller images**: Runtime image only contains JRE (not Maven)
+- **Faster builds**: Build stage cached separately
+- **Security**: Fewer attack surfaces in production image
+- **Best practice**: Industry standard for Java applications
+
+### Why Separate application-prod.properties?
+
+- **Security**: Production config uses environment variables
+- **Flexibility**: Easy to switch between dev and prod
+- **12-Factor App**: Configuration through environment
+- **No secrets in code**: Passwords never committed
+
+### Database Schema Strategy
+
+- **Hibernate DDL**: `spring.jpa.hibernate.ddl-auto=update`
+- **Rationale**: Automatically creates tables, suitable for exams/demos
+- **Production alternative**: Would use Flyway/Liquibase for migrations
+
+---
+
+## 📝 Assumptions
+
+1. **Pre-seeded Data**: Application includes 3 sample movies (Amelie, Inception, The Godfather)
+2. **No Authentication**: API is open (would add Spring Security in production)
+3. **Single User Ratings**: No user management, just usernames as strings
+4. **English Only**: All error messages, documentation, and code in English
+5. **Local Deployment**: Designed for localhost deployment, not cloud-native (yet)
+
+---
+
+## 🤝 Development Guidelines
+
+- **Code Style**: Follow Spring Boot conventions
+- **Commit Messages**: Clear, descriptive, in English
+- **Testing**: All new features must have tests
+- **Documentation**: Keep README updated with changes
+
+---
+
+## 🎓 Academic Context
+
+This project is part of a System Administration final exam, demonstrating:
+- REST API design with Spring Boot
+- Database integration (dev vs prod)
+- Containerization with Docker
+- CI/CD pipeline implementation
+- Professional code quality standards
+
+**Student ID**: 2023900899  
+**Branch**: 2023900899  
+**Submission Date**: December 14, 2025
+
+---
+
+## 📄 License
+
+This project is for educational purposes. No license restrictions apply.
