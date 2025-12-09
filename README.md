@@ -2,138 +2,135 @@
 # Gitea Deployment
 
 **Student:** tom
-**Student ID:** 2023901699 
-**Date:** 2025年11月26日
+**Student ID:** 2023901699
+**Date:** 2025-11-26
 
-## Project Description
+## Project Overview
 
-This project deploys a self-hosted Gitea instance using Docker Compose. Gitea is a lightweight Git hosting solution with a web interface, SSH support, and repository management. The deployment includes a PostgreSQL database for metadata storage and ensures data persistence and secure access.
+This project demonstrates deploying a self-hosted Gitea instance using Docker Compose. Gitea is a lightweight Git hosting solution with a web UI, SSH support, and repository management. The deployment uses PostgreSQL for metadata storage and configures persistent volumes to keep data across restarts.
 
 ## Architecture
 
-- **Services:**
-  - Gitea (Web UI and Git operations)
-  - PostgreSQL (Database backend)
-- **Ports:**
-  - Gitea Web UI: Host `3000` → Container `3000`
-  - Gitea SSH: Host `2222` → Container `22`
-- **Volumes:**
-  - `gitea-data`: Stores repositories and configuration.
-  - `postgres-data`: Stores database metadata.
-- **Network:**
-  - Custom Docker network `gitea-network` for internal communication.
+- Services:
+   - Gitea (web interface and Git server)
+   - PostgreSQL (database backend)
+- Ports:
+   - Gitea web UI: host 3000 → container 3000
+   - Gitea SSH: host 2222 → container 22
+- Volumes:
+   - `gitea-data`: repository data and configuration
+   - `postgres-data`: database files
+- Network:
+   - Custom Docker network `gitea-network` for inter-service communication
 
-## Deployment Instructions
+## Prerequisites
 
-### Prerequisites
+- Docker and Docker Compose installed on the host
+- Basic familiarity with Docker and SSH
 
-- Docker and Docker Compose installed.
-- Basic knowledge of Docker and SSH.
+## Quick Start
 
-### Step 1: Clone and Setup
+1. Open a terminal and change to the project directory:
 
 ```bash
-# Clone the repository
 cd ~/桌面/lab12-2/lab12_-gitea
 ```
 
-### Step 2: Configuration
-
-1. Copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
-2. Edit `.env` to set strong passwords and adjust settings:
-   ```bash
-   nano .env
-   ```
-
-### Step 3: Deploy
-
-1. Start the services:
-   ```bash
-   docker compose up -d
-   ```
-2. Monitor logs:
-   ```bash
-   docker compose logs -f
-   ```
-
-### Step 4: Initial Setup
-
-1. Open the browser at [http://localhost:3000](http://localhost:3000).
-2. Configure the database connection (auto-filled from `.env`).
-3. Set the site title and create an admin account.
-4. Complete the installation.
-
-### Step 5: SSH Configuration
-
-1. Generate an SSH key:
-   ```bash
-   ssh-keygen -t rsa -b 4096 -C "your_email@example.com" -f ~/.ssh/id_rsa_gitea
-   ```
-2. Add the public key to your Gitea account.
-3. Test SSH authentication:
-   ```bash
-   ssh -T git@localhost -p 2222
-   ```
-4. Create a test repository, clone it, and push changes.
-
-## Testing
-
-### Test Web Access
+2. Copy the example environment file and edit it:
 
 ```bash
-curl -I http://localhost:3000
+cp .env.example .env
+nano .env
 ```
-Expected: HTTP 200 or 302
 
-### Test SSH Access
+3. Start the services in the background:
 
 ```bash
-nc -zv localhost 2222
+docker compose up -d
 ```
-Expected: Connection succeeded
 
-### Test Git Operations
+4. Follow the logs if needed:
 
 ```bash
-git clone ssh://git@localhost:2222/username/test.git
-cd test
+docker compose logs -f
+```
+
+5. Open the web UI at http://localhost:3000 and complete the initial setup (database, admin account).
+
+## SSH Setup and Testing
+
+1. Generate an SSH key for use with Gitea (if you don't already have one):
+
+```bash
+ssh-keygen -t rsa -b 4096 -C "your_email@example.com" -f ~/.ssh/id_rsa_gitea
+```
+
+2. Add the public key (`~/.ssh/id_rsa_gitea.pub`) to your Gitea user account.
+
+3. Test SSH access to the Gitea server:
+
+```bash
+ssh -T git@localhost -p 2222
+```
+
+4. Create a new repository via the web UI, then clone and push over SSH:
+
+```bash
+git clone ssh://git@localhost:2222/yourusername/yourrepo.git
+cd yourrepo
 echo "# Test" >> README.md
 git add README.md
 git commit -m "Test push"
 git push
 ```
 
+## Useful Tests
+
+- Test web access:
+
+```bash
+curl -I http://localhost:3000
+```
+
+Expected: HTTP 200 or 302
+
+- Test SSH port is open:
+
+```bash
+nc -zv localhost 2222
+```
+
+Expected: connection succeeded
+
 ## Troubleshooting
 
-### Problem 1: Gitea cannot connect to the database
+- Gitea cannot connect to the database
+   - Symptom: database connection errors in logs
+   - Cause: PostgreSQL not ready or misconfigured
+   - Fix: ensure the PostgreSQL container is healthy and environment variables in `.env` match the database settings
 
-**Symptom:** Database connection error in logs.  
-**Cause:** PostgreSQL service not ready.  
-**Solution:** Ensure PostgreSQL is healthy before starting Gitea.
+- SSH authentication fails
+   - Symptom: Permission denied when pushing
+   - Cause: wrong SSH key or wrong port
+   - Fix: confirm the public key is added to your Gitea account and use port 2222 for SSH
 
-### Problem 2: SSH authentication fails
+- Data is not persistent after restart
+   - Symptom: repositories or settings lost after container restart
+   - Cause: volumes not mounted
+   - Fix: ensure `gitea-data` and `postgres-data` volumes are defined and mounted in `docker-compose.yml`
 
-**Symptom:** Permission denied error.  
-**Cause:** Incorrect SSH key or port.  
-**Solution:** Verify the SSH key is added to Gitea and use port `2222`.
+## Security Notes
 
-### Problem 3: Data not persistent
+- Use strong passwords for Gitea and the PostgreSQL user
+- Restrict PostgreSQL access to the internal Docker network only
+- Use a non-standard SSH port (we use 2222 here) to avoid accidental conflicts
 
-**Symptom:** Data lost after container restart.  
-**Cause:** Volumes not configured.  
-**Solution:** Ensure `gitea-data` and `postgres-data` volumes are defined.
+## Notes and Lessons Learned
 
-## Security Considerations
+1. Docker networking and Compose are convenient for multi-service deployments.
+2. Environment files (`.env`) make it easy to manage configuration and secrets for local development.
+3. Deploying Gitea teaches how to configure Git hosting, SSH access, and persistent storage for services.
 
-- Used strong passwords for database and Gitea.
-- Restricted PostgreSQL access to internal network.
-- Configured SSH with a unique port to avoid conflicts.
+---
 
-## What I Learned
-
-1. **Docker Networking:** Learned how to configure custom Docker networks for secure inter-service communication.
-2. **Environment Variables:** Understood the importance of using `.env` files for managing secrets and configurations.
-3. **Gitea Setup:** Gained experience in deploying and configuring a self-hosted Git service, including SSH setup and repository management.
+If you want, I can also update `README.en.md` or add a short CONTRIBUTING or RUNNING section with example commands for Windows users.

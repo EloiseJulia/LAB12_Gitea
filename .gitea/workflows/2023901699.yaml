@@ -1,32 +1,66 @@
-name: CI
+name: Movie API CI/CD
 
-on: [push]
+on:
+  push:
+    branches: 2023901699
 
 jobs:
   build:
-    runs-on: [self-hosted, ubuntu-latest]
+    name: Build
+    runs-on: self-hosted
     steps:
-      - name: Prepare workspace
+      - name: Checkout code
+        shell: /bin/sh
         run: |
-          echo "Workspace: $(pwd)"
-          ls -la
-          echo "PATH=$PATH"
-          echo "which mvn: $(which mvn || true)"
-          echo "java version:"; java -version || true
+          # clone into a predictable directory 'repo'
+          git clone --depth 1 --branch "${{ gitea.ref_name }}" \
+            "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      - name: Build (module movie-api)
-        working-directory: movie-api
-        run: /usr/bin/mvn -B -DskipTests package
+      - name: Build with Maven
+        working-directory: repo/movie-api
+        shell: /bin/sh
+        run: /usr/bin/mvn -B compile -DskipTests
 
-      - name: Test (module movie-api)
-        working-directory: movie-api
+  test:
+    name: Test
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout code
+        shell: /bin/sh
+        run: |
+          git clone --depth 1 --branch "${{ gitea.ref_name }}" \
+            "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
+
+      - name: Run tests
+        working-directory: repo/movie-api
+        shell: /bin/sh
         run: /usr/bin/mvn -B test
 
-      - name: Package Docker image (optional)
-        working-directory: movie-api
+  package:
+    name: Package
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - name: Checkout code
+        shell: /bin/sh
+        run: |
+          git clone --depth 1 --branch "${{ gitea.ref_name }}" \
+            "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
+
+      - name: Build JAR
+        working-directory: repo/movie-api
+        shell: /bin/sh
+        run: /usr/bin/mvn -B package -DskipTests
+
+      - name: Build Docker image (optional)
+        working-directory: repo/movie-api
+        shell: /bin/sh
         run: |
           if command -v docker >/dev/null 2>&1; then
-            docker build -t movie-api:ci .
+            docker build -t movie-api:latest .
+            docker build -t movie-api:${{ gitea.sha }} .
+            echo "Docker image built successfully"
           else
             echo "docker not available on runner; skipping image build"
           fi
