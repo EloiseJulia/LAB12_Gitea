@@ -1,0 +1,60 @@
+name: Movie API CI/CD
+
+on:
+  push:
+    branches: 2023900901
+
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    container: maven:3.9-eclipse-temurin-17 
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://172.17.0.1:3000//${{ gitea.repository }}.git .
+
+      - name: Build with Maven
+        run: cd movie-api 
+            mvn compile -DskipTests
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    container: maven:3.9-eclipse-temurin-17 
+    needs: build
+    steps:
+      
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://172.17.0.1:3000//${{ gitea.repository }}.git .
+
+      - name: Run tests
+        run:  cd movie-api 
+              mvn test
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    needs: test
+    container: maven:3.9-eclipse-temurin-17 
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+             http://172.17.0.1:3000/${{ gitea.repository }}.git .
+
+      - name: Build JAR
+        run:  cd movie-api 
+                mvn package -DskipTests
+
+      - name: Build Docker image
+        run: |
+          apt-get update && apt-get install -y docker.io
+          cd movie-api 
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully"
