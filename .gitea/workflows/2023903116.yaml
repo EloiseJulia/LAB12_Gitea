@@ -158,8 +158,13 @@ jobs:
       - name: Docker compose up
         working-directory: repo/movie-api
         run: |
-          docker compose up -d --build
-          docker compose ps
+          if command -v docker-compose >/dev/null 2>&1; then
+            DC="docker-compose"
+          else
+            DC="docker compose"
+          fi
+          $DC up -d --build
+          $DC ps
 
       - name: Cleanup containers
         if: always()
