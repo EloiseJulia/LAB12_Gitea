@@ -1,0 +1,55 @@
+name: Movie API CI/CD
+
+on:
+  push:
+    branches: ["*"]
+
+jobs:
+  build:
+    name: Build Stage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Build with Maven
+        run: |
+          cd movie-api
+          mvn compile -DskipTests
+
+  test:
+    name: Test Stage
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Run JUnit Tests
+        run: |
+          cd movie-api
+          mvn test
+
+  package:
+    name: Package Stage
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Build JAR
+        run: |
+          cd movie-api
+          mvn package -DskipTests
+
+      - name: Build Docker Image
+        run: |
+          cd movie-api
+          docker build -t movie-api:${{ gitea.sha }} .
