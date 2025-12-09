@@ -36,7 +36,11 @@ jobs:
           ls -la
           REPO_DIR="$(pwd)"
           docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B -f movie-api/pom.xml compile
+            maven:3.9-eclipse-temurin-21 bash -c "\
+              ls -la /workspace && \
+              ls -la /workspace/movie-api || true && \
+              test -f /workspace/movie-api/pom.xml || { echo 'pom not found'; exit 1; } && \
+              mvn -B -f /workspace/movie-api/pom.xml compile"
 
   test:
     runs-on: self-hosted
@@ -66,7 +70,11 @@ jobs:
         run: |
           REPO_DIR="$(pwd)"
           docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B -f movie-api/pom.xml test
+            maven:3.9-eclipse-temurin-21 bash -c "\
+              ls -la /workspace && \
+              ls -la /workspace/movie-api || true && \
+              test -f /workspace/movie-api/pom.xml || { echo 'pom not found'; exit 1; } && \
+              mvn -B -f /workspace/movie-api/pom.xml test"
 
   package:
     runs-on: self-hosted
@@ -96,7 +104,11 @@ jobs:
         run: |
           REPO_DIR="$(pwd)"
           docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B -f movie-api/pom.xml package -DskipTests
+            maven:3.9-eclipse-temurin-21 bash -c "\
+              ls -la /workspace && \
+              ls -la /workspace/movie-api || true && \
+              test -f /workspace/movie-api/pom.xml || { echo 'pom not found'; exit 1; } && \
+              mvn -B -f /workspace/movie-api/pom.xml package -DskipTests"
 
       - name: Build Docker image
         working-directory: repo/movie-api
