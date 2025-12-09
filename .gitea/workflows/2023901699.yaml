@@ -4,27 +4,29 @@ on: [push]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: eclipse-temurin
+      - name: Prepare workspace
+        run: |
+          echo "Workspace: $(pwd)"
+          ls -la
+          echo "PATH=$PATH"
+          echo "which mvn: $(which mvn || true)"
+          echo "java version:"; java -version || true
 
       - name: Build (module movie-api)
         working-directory: movie-api
-        run: mvn -B -DskipTests package
+        run: /usr/bin/mvn -B -DskipTests package
 
       - name: Test (module movie-api)
         working-directory: movie-api
-        run: mvn -B test
+        run: /usr/bin/mvn -B test
 
-      - name: Package Docker image
+      - name: Package Docker image (optional)
         working-directory: movie-api
-        run: docker build -t movie-api:ci .
+        run: |
+          if command -v docker >/dev/null 2>&1; then
+            docker build -t movie-api:ci .
+          else
+            echo "docker not available on runner; skipping image build"
+          fi
