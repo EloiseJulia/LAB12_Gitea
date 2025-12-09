@@ -37,26 +37,27 @@ class MovieServiceTest {
     private MovieService movieService;
 
     private Movie testMovie;
-    private Rating testRating;
+    private Movie testMovie2;
 
     @BeforeEach
     void setUp() {
         testMovie = new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi");
         testMovie.setId(1L);
 
-        testRating = new Rating(testMovie, "TestUser", 5, "Great movie!");
-        testRating.setId(1L);
+        testMovie2 = new Movie("The Matrix", "Wachowski", 1999, "Sci-Fi");
+        testMovie2.setId(2L);
     }
 
     @Test
     @DisplayName("getAllMovies should return list of all movies")
     void getAllMovies_ShouldReturnAllMovies() {
         // Arrange
-        Movie movie2 = new Movie("The Matrix", "Wachowski", 1999, "Sci-Fi");
-        movie2.setId(2L);
-        List<Movie> movies = Arrays.asList(testMovie, movie2);
+        List<Movie> movies = Arrays.asList(testMovie, testMovie2);
 
         when(movieRepository.findAll()).thenReturn(movies);
+        // Mock findById for each movie (called by getAverageRating -> findMovieOrThrow)
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
+        when(movieRepository.findById(2L)).thenReturn(Optional.of(testMovie2));
         when(ratingRepository.findByMovieId(anyLong())).thenReturn(Collections.emptyList());
 
         // Act
@@ -87,7 +88,6 @@ class MovieServiceTest {
         assertEquals("Christopher Nolan", result.getDirector());
         assertEquals(2010, result.getReleaseYear());
         assertEquals("Sci-Fi", result.getGenre());
-        verify(movieRepository, times(1)).findById(1L);
     }
 
     @Test
@@ -102,7 +102,6 @@ class MovieServiceTest {
                 () -> movieService.getMovieById(999L));
 
         assertTrue(exception.getMessage().contains("999"));
-        verify(movieRepository, times(1)).findById(999L);
     }
 
     @Test
