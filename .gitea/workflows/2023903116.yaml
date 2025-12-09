@@ -34,8 +34,8 @@ jobs:
         run: |
           pwd
           ls -la
-          REPO_DIR="$(pwd)"
-          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace/movie-api \
+          APP_DIR="$(pwd)/movie-api"
+          docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
             maven:3.9-eclipse-temurin-21 mvn -B compile
 
   test:
@@ -64,8 +64,8 @@ jobs:
       - name: Maven test (Docker)
         working-directory: repo
         run: |
-          REPO_DIR="$(pwd)"
-          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace/movie-api \
+          APP_DIR="$(pwd)/movie-api"
+          docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
             maven:3.9-eclipse-temurin-21 mvn -B test
 
   package:
@@ -94,8 +94,8 @@ jobs:
       - name: Package jar (Docker)
         working-directory: repo
         run: |
-          REPO_DIR="$(pwd)"
-          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace/movie-api \
+          APP_DIR="$(pwd)/movie-api"
+          docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
             maven:3.9-eclipse-temurin-21 mvn -B package -DskipTests
 
       - name: Build Docker image
