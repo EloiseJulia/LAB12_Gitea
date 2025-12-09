@@ -1,30 +1,29 @@
 # ================================
 # Stage 1: Build
 # ================================
-FROM maven:3.9.0-eclipse-temurin-21 AS build
+FROM maven:3.9.0-jdk-21 AS build
 WORKDIR /app
 
-# 只先复制 pom.xml，用于下载依赖缓存，加快构建
+# 只先拷贝 pom.xml，加快依赖缓存
 COPY pom.xml .
-RUN mvn dependency:go-offline
+RUN mvn dependency:go-offline -B
 
-# 复制源码
+# 拷贝源代码
 COPY src ./src
 
-# 打包应用（跳过测试）
+# 构建 jar 包，跳过测试
 RUN mvn clean package -DskipTests
 
 # ================================
 # Stage 2: Run
 # ================================
-FROM eclipse-temurin:21
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# 拷贝 jar 文件（使用通配符，自动匹配版本号）
-COPY --from=build /app/target/*.jar app.jar
+# 拷贝构建好的 jar
+COPY --from=build /app/target/movie-api-0.0.1-SNAPSHOT.jar app.jar
 
-# 暴露端口
-EXPOSE 8080
-
-# 启动应用
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+# 运行命令
+ENTRYPOINT ["java","-jar","/app/app.jar"]
+# 使用 prod profile
+ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=prod", "app.jar"]
