@@ -29,18 +29,25 @@ jobs:
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      - name: Maven compile (Docker)
-        working-directory: repo
+      - name: Install JDK
+        shell: bash
         run: |
-          pwd
-          ls -la
-          REPO_DIR="$(pwd)"
-          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 bash -c "\
-              ls -la /workspace && \
-              ls -la /workspace/movie-api || true && \
-              test -f /workspace/movie-api/pom.xml || { echo 'pom not found'; exit 1; } && \
-              mvn -B -f /workspace/movie-api/pom.xml compile"
+          if command -v apk >/dev/null 2>&1; then
+            apk add --no-cache openjdk21-jdk
+          elif command -v apt-get >/dev/null 2>&1; then
+            apt-get update && apt-get install -y openjdk-21-jdk-headless
+          fi
+          JAVA_BIN=$(readlink -f "$(which java)")
+          JAVA_HOME=$(dirname "$(dirname "${JAVA_BIN}")")
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
+          java -version
+
+      - name: Maven compile
+        working-directory: repo/movie-api
+        run: |
+          chmod +x mvnw
+          ./mvnw -B compile
 
   test:
     runs-on: self-hosted
@@ -65,16 +72,25 @@ jobs:
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      - name: Maven test (Docker)
-        working-directory: repo
+      - name: Install JDK
+        shell: bash
         run: |
-          REPO_DIR="$(pwd)"
-          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 bash -c "\
-              ls -la /workspace && \
-              ls -la /workspace/movie-api || true && \
-              test -f /workspace/movie-api/pom.xml || { echo 'pom not found'; exit 1; } && \
-              mvn -B -f /workspace/movie-api/pom.xml test"
+          if command -v apk >/dev/null 2>&1; then
+            apk add --no-cache openjdk21-jdk
+          elif command -v apt-get >/dev/null 2>&1; then
+            apt-get update && apt-get install -y openjdk-21-jdk-headless
+          fi
+          JAVA_BIN=$(readlink -f "$(which java)")
+          JAVA_HOME=$(dirname "$(dirname "${JAVA_BIN}")")
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
+          java -version
+
+      - name: Maven test
+        working-directory: repo/movie-api
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
 
   package:
     runs-on: self-hosted
@@ -99,16 +115,25 @@ jobs:
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      - name: Package jar (Docker)
-        working-directory: repo
+      - name: Install JDK
+        shell: bash
         run: |
-          REPO_DIR="$(pwd)"
-          docker run --rm -v "${REPO_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 bash -c "\
-              ls -la /workspace && \
-              ls -la /workspace/movie-api || true && \
-              test -f /workspace/movie-api/pom.xml || { echo 'pom not found'; exit 1; } && \
-              mvn -B -f /workspace/movie-api/pom.xml package -DskipTests"
+          if command -v apk >/dev/null 2>&1; then
+            apk add --no-cache openjdk21-jdk
+          elif command -v apt-get >/dev/null 2>&1; then
+            apt-get update && apt-get install -y openjdk-21-jdk-headless
+          fi
+          JAVA_BIN=$(readlink -f "$(which java)")
+          JAVA_HOME=$(dirname "$(dirname "${JAVA_BIN}")")
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
+          java -version
+
+      - name: Package jar
+        working-directory: repo/movie-api
+        run: |
+          chmod +x mvnw
+          ./mvnw -B package -DskipTests
 
       - name: Build Docker image
         working-directory: repo/movie-api
