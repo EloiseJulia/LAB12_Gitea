@@ -56,3 +56,30 @@ jobs:
       - name: Build Docker image
         working-directory: repo/movie-api
         run: docker build -t movie-api:latest .
+
+  compose:
+    runs-on: self-hosted
+    needs: package
+    steps:
+      - name: Checkout
+        run: |
+          git clone --depth 1 --branch "${{ gitea.ref_name }}" \
+            "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
+
+      - name: Prepare env file
+        working-directory: repo/movie-api
+        run: |
+          if [ ! -f .env ]; then
+            cp .env.example .env
+          fi
+
+      - name: Docker compose up
+        working-directory: repo/movie-api
+        run: |
+          docker compose up -d --build
+          docker compose ps
+
+      - name: Cleanup containers
+        if: always()
+        working-directory: repo/movie-api
+        run: docker compose down
