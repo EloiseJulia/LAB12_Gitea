@@ -2,9 +2,25 @@ name: Exam CI/CD Pipeline
 on: [push]
 
 jobs:
-  test:
-    name: Unit and Integration Tests
+  build:
+    name: Build Stage
     runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-21
+      options: --add-host=gitea:host-gateway
+    steps:
+      - name: Checkout Code
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Compile Code
+        run: |
+          cd movie-api
+          mvn compile -DskipTests -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
+
+  test:
+    name: Test Stage
+    runs-on: ubuntu-latest
+    needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --add-host=gitea:host-gateway
@@ -15,11 +31,10 @@ jobs:
       - name: Run JUnit Tests
         run: |
           cd movie-api
-          # 禁用 KeepAlive 防止连接断开
           mvn test -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
 
   package:
-    name: Build Docker Image
+    name: Package Stage
     runs-on: ubuntu-latest
     needs: test
     container:
