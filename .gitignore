@@ -30,3 +30,15 @@ Thumbs.db
 
 
 
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Docker & Env
+.env
+.env.*
+!.env.example
