@@ -1,0 +1,28 @@
+version: '3.8' 
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env 
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db 
+      DB_PORT: 5432
+    depends_on:
+      db:
+        condition: service_started 
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data: 
