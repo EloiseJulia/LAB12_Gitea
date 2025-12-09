@@ -1,0 +1,90 @@
+### Movie Rating API Tests
+### 使用VS Code REST Client扩展或IntelliJ HTTP Client来运行这些测试
+
+### 1. 获取所有电影
+GET http://localhost:8080/api/movies
+
+### 2. 获取电影详情 (ID=1)
+GET http://localhost:8080/api/movies/1
+
+### 3. 获取不存在的电影 (应该返回404)
+GET http://localhost:8080/api/movies/999
+
+### 4. 添加评分
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+### 5. 添加另一个评分
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Jane Smith",
+    "stars": 4,
+    "comment": "Great film!"
+}
+
+### 6. 添加第三个评分
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Bob Wilson",
+    "stars": 3,
+    "comment": "Good but not great"
+}
+
+### 7. 测试验证错误 - 用户名太短
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 5,
+    "comment": "Test"
+}
+
+### 8. 测试验证错误 - 评分超出范围
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Test User",
+    "stars": 6,
+    "comment": "Test"
+}
+
+### 9. 获取电影1的所有评分
+GET http://localhost:8080/api/ratings/movie/1
+
+### 10. 获取电影1的平均评分
+GET http://localhost:8080/api/movies/1/average
+
+### 11. 为电影2添加评分
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 2,
+    "userName": "Alice Brown",
+    "stars": 5,
+    "comment": "Mind-blowing!"
+}
+
+### 12. 获取电影2的平均评分
+GET http://localhost:8080/api/movies/2/average
+
+### 13. 获取所有电影 (现在应该显示平均评分)
+GET http://localhost:8080/api/movies
+
