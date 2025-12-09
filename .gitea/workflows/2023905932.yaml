@@ -3,15 +3,14 @@ on: [push]
 
 jobs:
   test:
-    name: Unit Tests
+    name: Unit and Integration Tests
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --dns 223.5.5.5
     steps:
-      - name: Checkout
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
-
+      - name: Checkout Code
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
       - name: Run JUnit Tests
         run: |
           cd movie-api
@@ -25,10 +24,10 @@ jobs:
       image: docker:cli
       options: --dns 223.5.5.5
     steps:
-      - name: Checkout
-        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+      - name: Checkout Code
+        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      - name: Build Image
+      - name: Build Docker Image
         run: |
           cd movie-api
           docker build -t movie-api:${{ gitea.sha }} .
