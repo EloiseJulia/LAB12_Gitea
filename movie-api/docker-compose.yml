@@ -1,40 +1,42 @@
 version: '3.8'
 
 services:
-  # 应用服务
   app:
     build: .
     ports:
-      - "8080:8080"  # 映射主机8080端口到容器8080端口
+      - "8080:8080"
     depends_on:
-      - db  # 依赖数据库服务
+      db:
+        condition: service_healthy  # 等待数据库健康检查通过
     environment:
       - SPRING_PROFILES_ACTIVE=prod
       - DB_HOST=db
-      - DB_PORT=${DB_PORT}
-      - DB_NAME=${DB_NAME}
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-    restart: unless-stopped  # 容器退出时自动重启
-
-  # 数据库服务
-  db:
-    image: postgres:15-alpine  # 使用轻量的PostgreSQL镜像
-    volumes:
-      - postgres-data:/var/lib/postgresql/data  # 数据持久化卷
-    environment:
-      - POSTGRES_DB=${DB_NAME}
-      - POSTGRES_USER=${DB_USER}
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
-    ports:
-      - "5432:5432"  # 映射数据库端口
+      - DB_PORT=5432
+      - DB_NAME=moviedb
+      - DB_USER=movieuser
+      - DB_PASSWORD=SecurePass123!  # 生产环境使用强密码
+    restart: unless-stopped
     healthcheck:
-      # 健康检查：验证数据库是否可用
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/movies"]  # 检查API是否可用
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=moviedb
+      - POSTGRES_USER=movieuser
+      - POSTGRES_PASSWORD=SecurePass123!
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U movieuser -d moviedb"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-# 持久化卷（确保数据库数据不丢失）
 volumes:
   postgres-data:
