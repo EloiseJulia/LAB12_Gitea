@@ -44,7 +44,7 @@ Secrets Template: .env.example
 ## 🤖 CI/CD Pipeline (Gitea Actions)
 The pipeline runs on your self-hosted Gitea Act Runner (from Lab 12) and triggers on push to branch 2023900901.
 
-#### Pipeline Stages
+### Pipeline Stages
 Pipeline stages:
 ```
 
@@ -53,15 +53,25 @@ Pipeline stages:
 │  (compile)  │    │ (mvn test)  │    │(docker build)│
 └─────────────┘    └─────────────┘    └─────────────┘
 ```
-##### Build
-Compiles the app in a maven:3.9-eclipse-temurin-17 container (cd movie-api && mvn compile).
-##### Test
-Runs all JUnit tests with H2. Pipeline fails immediately if any test fails.
-Package
-Installs docker.io inside the container
-Navigates to movie-api/ and runs docker build to verify the image can be built
+The pipeline runs on your **self-hosted Gitea Act Runner** and triggers on every push to your student branch (`2023900901`). It consists of **three sequential stages** to ensure code quality and build reliability:
 
-## 💡 Key Design Decisions:
+1. **Build**  
+   - Compiles the Spring Boot application in a `maven:3.9-eclipse-temurin-17` container.
+   - Executes: `cd movie-api && mvn compile -DskipTests`
+   - **Purpose**: Verify that the code compiles without errors.
+
+2. **Test**  
+   - Runs all JUnit 5 unit and integration tests using H2 in-memory database.
+   - Executes: `cd movie-api && mvn test`
+   - **Purpose**: Ensure business logic is correct; pipeline **fails immediately** if any test fails.
+
+3. **Package**  
+   - Installs `docker.io` inside the container.
+   - Builds the Docker image to validate that the `Dockerfile` works.
+   - Executes: `cd movie-api && docker build -t movie-api:latest .`
+   - **Purpose**: Confirm the application can be containerized for production.
+
+### 💡 Key Design Decisions:
 
 No GitHub Actions dependency: We use git clone from the local Gitea server (http://172.17.0.1:3000) because the runner has no internet access. This makes the pipeline reliable in isolated networks.
 
