@@ -1,0 +1,7 @@
+.env
+target/
+logs/
+*.log
+mvnw
+mvnw.cmd
+.mvn
