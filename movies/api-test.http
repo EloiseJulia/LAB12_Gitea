@@ -1,0 +1,82 @@
+### Test 1: Get all movies
+GET http://localhost:8080/api/movies
+Accept: application/json
+
+### Test 2: Get movie by ID
+GET http://localhost:8080/api/movies/1
+Accept: application/json
+
+### Test 3: Get movie with invalid ID (test exception handling)
+GET http://localhost:8080/api/movies/999
+Accept: application/json
+
+### Test 4: Add a rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "John Doe",
+  "stars": 5,
+  "comment": "Amazing movie!"
+}
+
+### Test 5: Add invalid rating (test validation)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "A",
+  "stars": 6,
+  "comment": ""
+}
+
+### Test 6: Get ratings for a movie
+GET http://localhost:8080/api/ratings/movie/1
+Accept: application/json
+
+### Test 7: Get average rating
+GET http://localhost:8080/api/movies/1/average
+Accept: application/json
+
+### Test 8: Add more ratings to test average calculation
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Jane Smith",
+  "stars": 4,
+  "comment": "Good movie"
+}
+
+###
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Bob Wilson",
+  "stars": 3,
+  "comment": "Average movie"
+}
+
+###
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Alice Brown",
+  "stars": 5,
+  "comment": "Masterpiece"
+}
+
+### Check average again (should be (5+4+3+5)/4 = 4.25)
+GET http://localhost:8080/api/movies/1/average
+Accept: application/json
+
+### Test other movie's rating (should be null)
+GET http://localhost:8080/api/movies/2/average
+Accept: application/json

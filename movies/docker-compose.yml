@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=moviedb
+      - DB_USER=movieuser
+      - DB_PASSWORD=moviestrongpass
+    depends_on:
+      - db
+    volumes:
+      - ./logs:/app/logs
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: moviedb
+      POSTGRES_USER: movieuser
+      POSTGRES_PASSWORD: moviestrongpass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
