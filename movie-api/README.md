@@ -112,7 +112,7 @@ Explicit directory navigation: All mvn and docker build commands are prefixed wi
 
 ### 🛠 Assumptions & Design Decisions
 
-Java 17 Everywhere: Enforced in pom.xml for compatibility with Spring Boot 3.x and the CI/CD environment.
+Java 17 Everywhere: Enforced in pom.xml for compatibility with Spring Boot 3.x and the CI/CD environment.(despite i used Java 21 for windows)
 
 Database Strategy:
 Dev/Test: H2 (in-memory, fast, no setup)
