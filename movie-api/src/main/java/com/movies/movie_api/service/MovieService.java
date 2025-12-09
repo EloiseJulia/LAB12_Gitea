@@ -51,12 +51,13 @@ public class MovieService {
 
     private MovieResponse convertToResponse(Movie movie) {
         double avg = 0.0;
-        if (!movie.getRatings().isEmpty()) {
+        if (movie.getRatings() != null && !movie.getRatings().isEmpty()) {
             avg = movie.getRatings().stream()
                     .mapToInt(Rating::getStars)
                     .average()
                     .orElse(0.0);
         }
+
         return new MovieResponse(
                 movie.getId(),
                 movie.getTitle(),
@@ -64,6 +65,7 @@ public class MovieService {
                 movie.getReleaseYear(),
                 movie.getGenre(),
                 avg,
-                movie.getRatings().size());
+                movie.getRatings() != null ? movie.getRatings().size() : 0
+        );
     }
 }
