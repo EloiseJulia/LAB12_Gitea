@@ -11,11 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
+      options: --network host
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          # Replace localhost with host.docker.internal for container access
+          REPO_URL="${{ gitea.server_url }}/${{ gitea.repository }}.git"
+          REPO_URL=$(echo $REPO_URL | sed 's/localhost/host.docker.internal/g')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} $REPO_URL .
 
       - name: Build with Maven
         run: |
@@ -28,12 +31,14 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
+      options: --network host
     needs: build
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          REPO_URL="${{ gitea.server_url }}/${{ gitea.repository }}.git"
+          REPO_URL=$(echo $REPO_URL | sed 's/localhost/host.docker.internal/g')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} $REPO_URL .
 
       - name: Run tests with JaCoCo coverage
         run: |
@@ -44,7 +49,7 @@ jobs:
         run: |
           cd movies-api
           mvn jacoco:report -B
-          echo "JaCoCo coverage report generated at: movies-api/target/site/jacoco/index.html"
+          echo "JaCoCo coverage report generated"
 
   # Stage 3: Package
   package:
@@ -52,13 +57,14 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
-      options: --privileged
+      options: --network host
     needs: test
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          REPO_URL="${{ gitea.server_url }}/${{ gitea.repository }}.git"
+          REPO_URL=$(echo $REPO_URL | sed 's/localhost/host.docker.internal/g')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} $REPO_URL .
 
       - name: Build JAR package
         run: |
