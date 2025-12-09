@@ -189,14 +189,11 @@ jobs:
       - name: Docker compose up
         working-directory: repo/movie-api
         run: |
-          export COMPOSE_HTTP_TIMEOUT=120
-          timeout 180 ${DC} up -d --build
+          ${DC} up -d --build
           ${DC} ps
 
       - name: Cleanup containers
         if: always()
         working-directory: repo/movie-api
         run: |
-          if [ -n "${DC}" ]; then
-            ${DC} down || true
-          fi
+          ${DC} down
