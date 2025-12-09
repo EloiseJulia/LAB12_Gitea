@@ -43,10 +43,13 @@ jobs:
   package:
     name: Package
     runs-on: ubuntu-latest
+    container:
+      image: docker:cli
     needs: test
     steps:
       - name: Checkout code
         run: |
+          apk add git || true
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             http://host.docker.internal:3000/${{ gitea.repository }}.git .
 
