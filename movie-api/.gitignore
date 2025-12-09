@@ -1,0 +1,10 @@
+# Java and Maven
+target/
+.mvn/
+**/target/
+
+# env
+.env
+
+# logs
+*.log
