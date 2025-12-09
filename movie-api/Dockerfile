@@ -3,13 +3,13 @@ FROM eclipse-temurin:17-jdk-jammy AS cache
 WORKDIR /app
 COPY pom.xml mvnw ./
 COPY .mvn .mvn
-RUN --mount=type=cache,target=/root/.m2 ./mvnw dependency:go-offline -B
+RUN ./mvnw dependency:go-offline -B
 
 # ---- 编译 ----
 FROM cache AS build
 WORKDIR /app
 COPY src ./src
-RUN --mount=type=cache,target=/root/.m2 ./mvnw clean package -DskipTests -B
+RUN ./mvnw clean package -DskipTests -B
 
 # ---- 运行 ----
 FROM eclipse-temurin:17-jre-jammy
