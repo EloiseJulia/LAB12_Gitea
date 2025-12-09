@@ -9,17 +9,14 @@ jobs:
   build:
     runs-on: self-hosted
     steps:
-      - name: Ensure Java home
+      - name: Detect Java and set JAVA_HOME
+        shell: bash
         run: |
-          if [ -z "${JAVA_HOME}" ]; then
-            if [ -d "/usr/lib/jvm/java-21-openjdk" ]; then
-              export JAVA_HOME="/usr/lib/jvm/java-21-openjdk"
-            elif [ -d "/usr/lib/jvm/java-17-openjdk" ]; then
-              export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
-            fi
-          fi
-          echo "JAVA_HOME=${JAVA_HOME}" >> $GITHUB_ENV
-          echo "PATH=${JAVA_HOME}/bin:${PATH}" >> $GITHUB_ENV
+          JAVA_BIN=$(readlink -f "$(which java)")
+          JAVA_HOME=$(dirname "$(dirname "${JAVA_BIN}")")
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "PATH=${JAVA_HOME}/bin:${PATH}" >> "$GITHUB_ENV"
+          echo "Using JAVA_HOME=${JAVA_HOME}"
 
       - name: Checkout
         run: |
