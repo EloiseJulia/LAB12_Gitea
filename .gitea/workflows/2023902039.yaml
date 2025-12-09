@@ -21,7 +21,7 @@ jobs:
 
       - name: Compile Project
         run: |
-          cd movies-api
+          cd movie-api
           mvn compile -DskipTests
 
   test:
@@ -41,7 +41,7 @@ jobs:
 
       - name: Run JUnit Tests
         run: |
-          cd movies-api
+          cd movie-api
           mvn test
 
   package:
@@ -64,6 +64,6 @@ jobs:
         env:
           DOCKER_HOST: unix:///var/run/docker.sock
         run: |
-          cd movies-api
+          cd movie-api
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"

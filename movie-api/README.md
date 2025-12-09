@@ -28,7 +28,7 @@ This will start both the Java application and the PostgreSQL database in
 isolated containers.
 
 ``` bash
-cd movies-api
+cd movie-api
 docker compose up -d --build
 ```
 
@@ -41,7 +41,7 @@ Data is persisted in a Docker volume.
 To execute the JUnit unit and integration tests:
 
 ``` bash
-cd movies-api
+cd movie-api
 mvn test
 ```
 

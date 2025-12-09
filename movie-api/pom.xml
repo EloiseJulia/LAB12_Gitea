@@ -8,7 +8,7 @@
         <version>3.5.8</version>
         <relativePath/> </parent>
     <groupId>com.movies</groupId>
-    <artifactId>movies-api</artifactId>
+    <artifactId>movie-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>movies-api</name>
     <description>Demo project for Spring Boot</description>
