@@ -32,14 +32,13 @@ jobs:
   package:
     name: Package
     runs-on: ubuntu-latest
-    # 👇【核心修改】这里改用 Docker CLI 镜像，因为它才有 docker 命令！
     container:
       image: docker:cli
       options: --dns 8.8.8.8
     needs: test
     steps:
       - name: Checkout
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Build Docker Image
         run: cd movie-api && docker build -t movie-api:${{ gitea.sha }} . && echo "Build successful"
