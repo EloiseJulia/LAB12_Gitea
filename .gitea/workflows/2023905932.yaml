@@ -7,9 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
+      # 关键修改：加入 --network gitea-net，这样容器才能解析 http://gitea:3000
       options: --network gitea-net --dns 223.5.5.5
     steps:
       - name: Checkout Code
+        # 现在可以直接使用变量了，因为网络通了
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Run JUnit Tests
@@ -23,6 +25,7 @@ jobs:
     needs: test
     container:
       image: docker:cli
+      # 关键修改：这里也要加网络，否则 git clone 也会失败
       options: --network gitea-net --dns 223.5.5.5
     steps:
       - name: Checkout Code
