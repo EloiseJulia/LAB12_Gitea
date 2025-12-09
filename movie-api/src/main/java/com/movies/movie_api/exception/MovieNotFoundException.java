@@ -1,0 +1,7 @@
+package com.movies.movie_api.exception;
+
+public class MovieNotFoundException extends MovieException {
+    public MovieNotFoundException(Long id) {
+        super("Movie not found: " + id);
+    }
+}
