@@ -11,9 +11,8 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-      
+          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
       - name: Build with Maven
         run: |
           cd movie-api
@@ -26,9 +25,8 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-      
+          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
       - name: Run JUnit Tests
         run: |
           cd movie-api
@@ -41,13 +39,7 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-      
-      - name: Build JAR
-        run: |
-          cd movie-api
-          mvn package -DskipTests
+          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Build Docker Image
         run: |
