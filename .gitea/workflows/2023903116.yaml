@@ -9,12 +9,6 @@ jobs:
   build:
     runs-on: self-hosted
     steps:
-      - name: Runner info
-        run: |
-          hostname
-          pwd
-          mvn -version
-
       - name: Checkout
         run: |
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
@@ -22,7 +16,9 @@ jobs:
 
       - name: Maven compile
         working-directory: repo/movie-api
-        run: mvn compile
+        run: |
+          chmod +x mvnw
+          ./mvnw compile
 
   test:
     runs-on: self-hosted
@@ -35,15 +31,14 @@ jobs:
 
       - name: Maven test
         working-directory: repo/movie-api
-        run: mvn test
+        run: |
+          chmod +x mvnw
+          ./mvnw test
 
   package:
     runs-on: self-hosted
     needs: test
     steps:
-      - name: Docker info
-        run: docker version
-
       - name: Checkout
         run: |
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
@@ -51,7 +46,9 @@ jobs:
 
       - name: Package jar
         working-directory: repo/movie-api
-        run: mvn package -DskipTests
+        run: |
+          chmod +x mvnw
+          ./mvnw package -DskipTests
 
       - name: Build Docker image
         working-directory: repo/movie-api
