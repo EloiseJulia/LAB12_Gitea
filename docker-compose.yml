@@ -48,13 +48,30 @@ services:
     networks:
       - gitea-network
 
+  # Act Runner for CI/CD
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    restart: unless-stopped
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=uDw8igIhWVaHcC494opM5AYYI5scOHIe8sHWzkkw
+      - GITEA_RUNNER_NAME=main-runner
+    volumes:
+      - runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - gitea
+    networks:
+      - gitea-network
+
 # Define volumes
 volumes:
   postgres-data:
   gitea-data:
+  runner-data:
 
 # Define network
 networks:
   gitea-network:
     driver: bridge
-
