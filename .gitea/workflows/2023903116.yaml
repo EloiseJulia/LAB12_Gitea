@@ -9,14 +9,24 @@ jobs:
   build:
     runs-on: self-hosted
     steps:
-      - name: Detect Java and set JAVA_HOME
+      - name: Setup Java (log and ensure java available)
         shell: bash
         run: |
+          set -e
+          echo "Initial PATH=$PATH"
+          which java || true
+          java -version || true
+          if ! command -v java >/dev/null 2>&1; then
+            echo "Java not found, installing OpenJDK 21..."
+            sudo apt-get update
+            sudo apt-get install -y openjdk-21-jdk-headless
+          fi
           JAVA_BIN=$(readlink -f "$(which java)")
           JAVA_HOME=$(dirname "$(dirname "${JAVA_BIN}")")
           echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
-          echo "PATH=${JAVA_HOME}/bin:${PATH}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
           echo "Using JAVA_HOME=${JAVA_HOME}"
+          java -version
 
       - name: Checkout
         run: |
