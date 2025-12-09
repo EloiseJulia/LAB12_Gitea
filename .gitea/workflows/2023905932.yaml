@@ -7,10 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --dns 223.5.5.5
+      options: --network gitea-net --dns 223.5.5.5
     steps:
       - name: Checkout Code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
       - name: Run JUnit Tests
         run: |
           cd movie-api
@@ -22,7 +23,7 @@ jobs:
     needs: test
     container:
       image: docker:cli
-      options: --dns 223.5.5.5
+      options: --network gitea-net --dns 223.5.5.5
     steps:
       - name: Checkout Code
         run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
