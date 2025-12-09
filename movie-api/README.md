@@ -2,6 +2,37 @@
 
 A Spring Boot REST API for managing movies and user ratings, now fully containerized and automated with CI/CD.
 
+## project structure
+
+```
+lab12_-gitea/
+├── movie-api/                      
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/movies/...
+│   │   │   └── resources/
+│   │   │       ├── application.properties      ← Dev config (H2)
+│   │   │       └── application-prod.properties ← Prod config (uses env vars)
+│   │   └── test/
+│   │       └── java/com/movies/
+│   │           ├── service/
+│   │           │   ├── MovieServiceTest.java
+│   │           │   └── RatingServiceTest.java
+│   │           └── controller/
+│   │               └── MovieControllerTest.java
+│   ├── Dockerfile
+│   ├── docker-compose.yml       ← App + PostgreSQL
+│   ├── .env.example            
+│   ├── .gitignore             
+│   ├── pom.xml
+│   └── README.md
+├── .gitea/
+│   └── workflows/
+│       └── 2023900901.yaml      
+│
+└── (Lab 12 files remain here: docker-compose.yml, PLAN.md,.runner,  etc.)
+```
+
 ## 🧪 Run Tests Locally
 
 All business logic is covered by JUnit 5 tests (unit and integration). To run them:
