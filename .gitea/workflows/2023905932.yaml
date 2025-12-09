@@ -7,17 +7,19 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      # 关键修改：加入 --network gitea-net，这样容器才能解析 http://gitea:3000
-      options: --network gitea-net --dns 223.5.5.5
+      # ⚠️ 关键修改：去掉了 --dns，只保留网络设置
+      # 这样容器既能解析 'gitea'，也能通过宿主机解析外网
+      options: --network gitea-net
     steps:
       - name: Checkout Code
-        # 现在可以直接使用变量了，因为网络通了
+        # 使用标准变量，现在应该能解析 gitea 了
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Run JUnit Tests
         run: |
           cd movie-api
-          mvn test
+          # 这是一个小技巧：如果下载慢，可以尝试临时指定阿里源，或者直接跑
+          mvn test -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
 
   package:
     name: Build Docker Image
@@ -25,8 +27,8 @@ jobs:
     needs: test
     container:
       image: docker:cli
-      # 关键修改：这里也要加网络，否则 git clone 也会失败
-      options: --network gitea-net --dns 223.5.5.5
+      # ⚠️ 同样去掉 --dns，只保留网络
+      options: --network gitea-net
     steps:
       - name: Checkout Code
         run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
