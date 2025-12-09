@@ -1,5 +1,7 @@
 # Gitea Deployment
 
+![Pipeline Success](pipeline-success.png)
+
 **Student:** Alan  
 **Student ID:** 2023903690  
 **Date:** 2025-11-25
