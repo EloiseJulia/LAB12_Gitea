@@ -2,43 +2,34 @@ name: Exam CI/CD Pipeline
 on: [push]
 
 jobs:
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    container:
-      image: maven:3.9-eclipse-temurin-21
-      options: --dns 8.8.8.8
-    steps:
-      - name: Checkout
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
-
-      - name: Compile
-        run: cd movie-api && mvn compile -DskipTests || mvn compile -DskipTests || mvn compile -DskipTests
-
   test:
-    name: Test
+    name: Unit Tests
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --dns 8.8.8.8
-    needs: build
     steps:
       - name: Checkout
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git . # Using 172.17.0.1 to allow the runner container to access the host Gitea
 
-      - name: Test
-        run: cd movie-api && mvn test || mvn test || mvn test
+      - name: Run JUnit Tests
+        run: |
+          cd movie-api
+          mvn test
 
   package:
-    name: Package
+    name: Build Docker Image
     runs-on: ubuntu-latest
+    needs: test
     container:
       image: docker:cli
       options: --dns 8.8.8.8
-    needs: test
     steps:
       - name: Checkout
-        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git . # Using 172.17.0.1 to allow the runner container to access the host Gitea
 
-      - name: Build Docker Image
-        run: cd movie-api && docker build -t movie-api:${{ gitea.sha }} . && echo "Build successful"
+      - name: Build Image
+        run: |
+          cd movie-api
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully"
