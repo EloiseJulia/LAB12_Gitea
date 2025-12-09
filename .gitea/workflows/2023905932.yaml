@@ -7,10 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --dns 8.8.8.8
     steps:
       - name: Checkout
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git . # Using 172.17.0.1 to allow the runner container to access the host Gitea
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Run JUnit Tests
         run: |
@@ -23,10 +22,9 @@ jobs:
     needs: test
     container:
       image: docker:cli
-      options: --dns 8.8.8.8
     steps:
       - name: Checkout
-        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git . # Using 172.17.0.1 to allow the runner container to access the host Gitea
+        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
       - name: Build Image
         run: |
