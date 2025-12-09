@@ -1,5 +1,6 @@
 package com.movies.controller;
 
+import com.movies.model.Movie;
 import com.movies.dto.MovieResponse;
 import com.movies.service.MovieService;
 import org.springframework.http.ResponseEntity;
@@ -33,5 +34,11 @@ public class MovieController {
     public ResponseEntity<Double> getAverageRating(@PathVariable Long id) {
         Double averageRating = movieService.getAverageRating(id);
         return ResponseEntity.ok(averageRating);
+    }
+
+    @PostMapping
+    public ResponseEntity<Movie> createMovie(@RequestBody Movie movie) {
+    Movie savedMovie = movieService.saveMovie(movie); 
+    return ResponseEntity.status(201).body(savedMovie); 
     }
 }

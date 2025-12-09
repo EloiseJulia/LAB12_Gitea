@@ -60,6 +60,10 @@ public class MovieService {
                 .sum();
         return sum / ratings.size();
     }
+
+    public Movie saveMovie(Movie movie) {
+    return movieRepository.save(movie); 
+    }
     
     private MovieResponse convertToResponse(Movie movie) {
         Double averageRating = getAverageRating(movie.getId());

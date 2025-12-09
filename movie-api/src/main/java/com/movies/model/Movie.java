@@ -1,11 +1,14 @@
 package com.movies.model;
 
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "movies")
+@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class Movie {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,7 +21,7 @@ public class Movie {
     private String director;
     
     @Column(nullable = false)
-    private Integer releaseYear;
+    private Integer releaseYear; 
     
     @Column(nullable = false)
     private String genre;
