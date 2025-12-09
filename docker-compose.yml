@@ -59,6 +59,23 @@ services:
       db:
         condition: service_healthy
 
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea_runner
+    restart: always
+    depends_on:
+      - gitea
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=8wq6bfiJT3l7avnrSXhBpER6G4gXJWVrFBBnzVSx
+      - GITEA_RUNNER_NAME=docker-runner
+      - GITEA_RUNNER_LABELS=ubuntu-latest:docker://node:16-bullseye
+    volumes:
+      - ./runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea_net
+
 # Define Volumes and Networks
 volumes:
   postgres-data:
