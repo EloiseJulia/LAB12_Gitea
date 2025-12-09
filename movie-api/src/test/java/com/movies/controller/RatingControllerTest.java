@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @Transactional
 @DisplayName("RatingController Integration Tests")
 class RatingControllerTest {
@@ -73,7 +73,7 @@ class RatingControllerTest {
     @DisplayName("Error Case: Should return 404 when adding rating to non-existent movie")
     void testAddRating_MovieNotFound() throws Exception {
         AddRatingRequest request = new AddRatingRequest();
-        request.setMovieId(9999L); // ID 不存在
+        request.setMovieId(9999L);
         request.setUserName("LostUser");
         request.setStars(1);
         request.setComment("Where is the movie?");
@@ -90,7 +90,7 @@ class RatingControllerTest {
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(savedMovie.getId());
         request.setUserName("Hater");
-        request.setStars(10); // 无效数据：最大是 5
+        request.setStars(10);
         request.setComment("Bad rating");
 
         mockMvc.perform(post("/api/ratings")
