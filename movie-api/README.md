@@ -1,0 +1,69 @@
+# Movie Rating API — Production Ready
+
+A Spring Boot REST API for managing movies and user ratings, now fully containerized and automated with CI/CD.
+
+## 🧪 Run Tests Locally
+
+All business logic is covered by JUnit 5 tests (unit and integration). To run them:
+
+```bash
+cd movie-api
+mvn test
+```
+
+Tests use H2 in-memory database, so no external setup is needed.
+Includes validation, service logic, controller behavior, and error handling (e.g., MovieNotFoundException).
+### 💡 Note on Java Version:
+The project is explicitly configured for Java 17 in pom.xml. This avoids the release version 21 not supported error that occurs when the CI/CD environment or local JDK does not match the project's Java version.
+
+## 🐳 Run with Docker (Production Setup)
+The application runs with PostgreSQL (not H2) in production, with persistent data storage.
+
+Prerequisites
+Docker and Docker Compose installed
+
+Steps
+```bash
+cd movie-api
+cp .env.example .env          # Use default credentials (or customize)
+docker compose up --build
+```
+
+API is available at: http://localhost:8080
+Database data persists across container restarts (via Docker volume)
+Environment variables (from .env) configure the DB connection—no hardcoded secrets
+
+### ✅ Verification:
+After startup, visit http://localhost:8080/api/movies — you’ll see an empty list [], confirming the app connected to PostgreSQL successfully.
+
+Configuration Files
+Database: docker-compose.yml
+Production Profile: src/main/resources/application-prod.properties
+Secrets Template: .env.example
+
+## 🤖 CI/CD Pipeline (Gitea Actions)
+The pipeline runs on your self-hosted Gitea Act Runner (from Lab 12) and triggers on push to branch 2023900901.
+
+#### Pipeline Stages
+##### Build
+Compiles the app in a maven:3.9-eclipse-temurin-17 container (cd movie-api && mvn compile).
+##### Test
+Runs all JUnit tests with H2. Pipeline fails immediately if any test fails.
+Package
+Installs docker.io inside the container
+Navigates to movie-api/ and runs docker build to verify the image can be built
+
+## 💡 Key Design Decisions:
+
+No GitHub Actions dependency: We use git clone from the local Gitea server (http://172.17.0.1:3000) because the runner has no internet access. This makes the pipeline reliable in isolated networks.
+Single container per job: Each job runs in a clean maven:3.9-eclipse-temurin-17 container to ensure reproducibility.
+Explicit directory navigation: All mvn and docker build commands are prefixed with cd movie-api to avoid the Dockerfile not found or pom.xml not found errors.
+🛠 Assumptions & Design Decisions
+Java 17 Everywhere: Enforced in pom.xml for compatibility with Spring Boot 3.x and the CI/CD environment.
+Database Strategy:
+Dev/Test: H2 (in-memory, fast, no setup)
+Prod: PostgreSQL (via docker-compose.yml), with volume for data persistence
+Security: All credentials via .env—never hardcoded. .env is excluded from Git via .gitignore.
+Environment Isolation: The application-prod.properties profile ensures no accidental H2 usage in production.
+CI/CD Reliability: The workflow avoids external network calls, making it suitable for air-gapped or restricted environments.
+This project demonstrates a complete DevOps lifecycle: code → test → containerize → automate — ready for real-world deployment.
