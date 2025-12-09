@@ -4,6 +4,10 @@ on:
   push:
     branches: ["*"]
 
+env:
+  # Docker bridge gateway for gitea-network
+  GITEA_HOST: "172.18.0.1"
+
 jobs:
   # Stage 1: Build
   build:
@@ -11,14 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
-      options: --network host
     steps:
       - name: Checkout code
         run: |
-          # Replace localhost with host.docker.internal for container access
-          REPO_URL="${{ gitea.server_url }}/${{ gitea.repository }}.git"
-          REPO_URL=$(echo $REPO_URL | sed 's/localhost/host.docker.internal/g')
-          git clone --depth 1 --branch ${{ gitea.ref_name }} $REPO_URL .
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://${{ env.GITEA_HOST }}:3000/${{ gitea.repository }}.git .
 
       - name: Build with Maven
         run: |
@@ -31,14 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
-      options: --network host
     needs: build
     steps:
       - name: Checkout code
         run: |
-          REPO_URL="${{ gitea.server_url }}/${{ gitea.repository }}.git"
-          REPO_URL=$(echo $REPO_URL | sed 's/localhost/host.docker.internal/g')
-          git clone --depth 1 --branch ${{ gitea.ref_name }} $REPO_URL .
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://${{ env.GITEA_HOST }}:3000/${{ gitea.repository }}.git .
 
       - name: Run tests with JaCoCo coverage
         run: |
@@ -57,14 +56,12 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-17
-      options: --network host
     needs: test
     steps:
       - name: Checkout code
         run: |
-          REPO_URL="${{ gitea.server_url }}/${{ gitea.repository }}.git"
-          REPO_URL=$(echo $REPO_URL | sed 's/localhost/host.docker.internal/g')
-          git clone --depth 1 --branch ${{ gitea.ref_name }} $REPO_URL .
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://${{ env.GITEA_HOST }}:3000/${{ gitea.repository }}.git .
 
       - name: Build JAR package
         run: |
