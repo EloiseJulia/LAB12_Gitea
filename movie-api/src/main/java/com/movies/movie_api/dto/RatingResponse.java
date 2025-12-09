@@ -1,0 +1,24 @@
+package com.movies.movie_api.dto;
+
+
+import java.time.LocalDateTime;
+
+public class RatingResponse {
+    private Long id;
+    private String userName;
+    private Integer stars;
+    private String comment;
+    private LocalDateTime createdAt;
+
+    // Getters and Setters...
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
+    public Integer getStars() { return stars; }
+    public void setStars(Integer stars) { this.stars = stars; }
+    public String getComment() { return comment; }
+    public void setComment(String comment) { this.comment = comment; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+}
