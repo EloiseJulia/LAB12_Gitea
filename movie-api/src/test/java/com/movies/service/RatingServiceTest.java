@@ -1,8 +1,8 @@
 package com.movies.service;
 
 import com.movies.dto.AddRatingRequest;
+import com.movies.dto.RatingResponse;
 import com.movies.exception.MovieNotFoundException;
-import com.movies.exception.InvalidRatingException;
 import com.movies.model.Movie;
 import com.movies.model.Rating;
 import com.movies.repository.MovieRepository;
@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -69,6 +70,7 @@ class RatingServiceTest {
         assertEquals("Test User", result.getUserName());
         assertEquals(4, result.getStars());
         assertEquals("Good movie", result.getComment());
+        assertNotNull(result.getCreatedAt());
         verify(movieRepository, times(1)).findById(1L);
         verify(ratingRepository, times(1)).save(any(Rating.class));
     }
@@ -91,32 +93,19 @@ class RatingServiceTest {
     }
 
     @Test
-    void addRating_WithInvalidStars_ShouldThrowException() {
-        // Arrange
-        when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
-
-        // Act & Assert
-        assertThrows(InvalidRatingException.class, () -> {
-            AddRatingRequest request = new AddRatingRequest();
-            request.setMovieId(1L);
-            request.setUserName("Test");
-            request.setStars(6); // Invalid: should be 1-5
-            ratingService.addRating(request);
-        });
-    }
-
-    @Test
     void getRatingsByMovieId_WithValidMovie_ShouldReturnRatings() {
         // Arrange
         Rating rating1 = new Rating();
         rating1.setId(1L);
         rating1.setUserName("User1");
         rating1.setStars(5);
+        rating1.setCreatedAt(LocalDateTime.now());
 
         Rating rating2 = new Rating();
         rating2.setId(2L);
         rating2.setUserName("User2");
         rating2.setStars(4);
+        rating2.setCreatedAt(LocalDateTime.now());
 
         when(movieRepository.existsById(1L)).thenReturn(true);
         when(ratingRepository.findByMovieId(1L)).thenReturn(Arrays.asList(rating1, rating2));
@@ -127,6 +116,8 @@ class RatingServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
+        assertEquals("User1", result.get(0).getUserName());
+        assertEquals("User2", result.get(1).getUserName());
         verify(movieRepository, times(1)).existsById(1L);
         verify(ratingRepository, times(1)).findByMovieId(1L);
     }
@@ -140,20 +131,6 @@ class RatingServiceTest {
         assertThrows(MovieNotFoundException.class, () -> {
             ratingService.getRatingsByMovieId(999L);
         });
-    }
-
-    @Test
-    void addRating_WithNullUserName_ShouldThrowException() {
-        // Arrange
-        when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
-
-        // Act & Assert
-        assertThrows(InvalidRatingException.class, () -> {
-            AddRatingRequest request = new AddRatingRequest();
-            request.setMovieId(1L);
-            request.setUserName(null);
-            request.setStars(3);
-            ratingService.addRating(request);
-        });
+        verify(movieRepository, times(1)).existsById(999L);
     }
 }

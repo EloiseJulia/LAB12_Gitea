@@ -1,5 +1,6 @@
 package com.movies.service;
 
+import com.movies.dto.MovieResponse;
 import com.movies.exception.MovieNotFoundException;
 import com.movies.model.Movie;
 import com.movies.model.Rating;
@@ -79,6 +80,13 @@ class MovieServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
+
+        // 验证第一个电影
+        MovieResponse firstMovie = result.get(0);
+        assertEquals("Inception", firstMovie.getTitle());
+        assertEquals(4.5, firstMovie.getAverageRating());
+        assertEquals(2, firstMovie.getTotalRatings());
+
         verify(movieRepository, times(1)).findAll();
     }
 
@@ -86,7 +94,6 @@ class MovieServiceTest {
     void getMovieById_WithValidId_ShouldReturnMovie() {
         // Arrange
         when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
-        when(ratingRepository.findByMovieId(1L)).thenReturn(testMovie.getRatings());
 
         // Act
         var result = movieService.getMovieById(1L);

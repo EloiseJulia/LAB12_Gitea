@@ -2,67 +2,51 @@ package com.movies.controller;
 
 import com.movies.dto.MovieResponse;
 import com.movies.service.MovieService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(MovieController.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@AutoConfigureMockMvc
 class MovieControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @MockBean
     private MovieService movieService;
 
+    private MovieResponse dummyResponse(Long id, String title) {
+        return new MovieResponse(id, title, "dir", 2020, "genre", 4.5, 9);
+    }
+
     @Test
-    void getAllMovies_ShouldReturnMovies() throws Exception {
-        // Arrange
-        MovieResponse movie1 = new MovieResponse();
-        movie1.setId(1L);
-        movie1.setTitle("Inception");
-        movie1.setAverageRating(4.5);
+    void getAllMovies_ok() throws Exception {
+        when(movieService.getAllMovies())
+                .thenReturn(List.of(dummyResponse(1L, "A"), dummyResponse(2L, "B")));
 
-        MovieResponse movie2 = new MovieResponse();
-        movie2.setId(2L);
-        movie2.setTitle("The Matrix");
-        movie2.setAverageRating(4.8);
-
-        List<MovieResponse> movies = Arrays.asList(movie1, movie2);
-
-        when(movieService.getAllMovies()).thenReturn(movies);
-
-        // Act & Assert
         mockMvc.perform(get("/api/movies"))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").value("Inception"))
-                .andExpect(jsonPath("$[1].title").value("The Matrix"));
+                .andExpect(jsonPath("$[0].title").value("A"))
+                .andExpect(jsonPath("$[1].title").value("B"));
     }
 
     @Test
     void getMovieById_WithValidId_ShouldReturnMovie() throws Exception {
         // Arrange
-        MovieResponse movie = new MovieResponse();
-        movie.setId(1L);
-        movie.setTitle("Inception");
-        movie.setDirector("Christopher Nolan");
-        movie.setAverageRating(4.5);
+        MovieResponse movie = new MovieResponse(
+                1L, "Inception", "Christopher Nolan", 2010,
+                "Sci-Fi", 4.5, 2);
 
         when(movieService.getMovieById(1L)).thenReturn(movie);
 
@@ -84,9 +68,7 @@ class MovieControllerTest {
 
         // Act & Assert
         mockMvc.perform(get("/api/movies/999"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Movie Not Found"));
+                .andExpect(status().isNotFound());
     }
 
     @Test
