@@ -1,62 +1,129 @@
-### Test 1: Retrieve all movies (should return 3 movies, all with null averageRating)
-GET http://localhost:8080/api/movies
+### ========================================================================
+### 🎬 MOVIE API ULTIMATE TEST SUITE (Fully Automated)
+### Contains: Auto-Auth, Public Access, Protected Actions, Error Cases
+### ========================================================================
 
-### Test 2: Retrieve the movie with ID 1 (Amelie)
-GET http://localhost:8080/api/movies/1
+### 🌍 Global Variables
+@baseUrl = http://localhost:8080
+@movieId = 1
 
-### Test 3: Get a movie that does not exist (should throw a 404 error)
-GET http://localhost:8080/api/movies/999
+### ===================================
+### 1. AUTHENTICATION (🚀 Run These First!)
+### ===================================
 
-### Test 4: Add a 5-star rating to movie 1 (should return 201 Created)
-POST http://localhost:8080/api/ratings
+### 1.1 Register a New User
+# We create a user named "rock_star"(200 OK)
+POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
-    "movieId": 1,
-    "userName": "John Doe",
-    "stars": 5,
-    "comment": "Amazing movie!"
+  "username": "rock_star",
+  "password": "password123"
 }
 
-### Test 5: Add an invalid rating (should return 400 Bad Request)
-#Reason for error: The score is 6 (above the maximum of 5), and the name is only 1 letter long.
-POST http://localhost:8080/api/ratings
+### 1.2 Login & Capture Token (200 OK)
+# @name loginRequest
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-    "movieId": 1,
-    "userName": "A",
-    "stars": 6,
-    "comment": ""
+  "username": "rock_star",
+  "password": "password123"
 }
 
-### Test 6: View all ratings for movie 1 (should be able to see the review just made by John Doe)
-GET http://localhost:8080/api/ratings/movie/1
+### 💾 Save Token Automatically
+# logic: extract 'token' from the JSON response of 'loginRequest'
+@authToken = {{loginRequest.response.body.token}}
 
-### Test 7: Get the average rating for movie 1 (expected: 5.0 after adding a 5-star review)
-GET http://localhost:8080/api/movies/1/average
+### ===================================
+### 2. PUBLIC ENDPOINTS (No Token Needed)
+### ===================================
 
-### Test 8-1: Add another 3-star rating.
-POST http://localhost:8080/api/ratings
+### 2.1 Get All Movies(200 OK)
+GET {{baseUrl}}/api/movies
+
+### 2.2 Get Specific Movie Details(200 OK)
+GET {{baseUrl}}/api/movies/{{movieId}}
+
+### 2.3 Get Ratings for Movie 1 (Before adding new one)(200 OK)
+GET {{baseUrl}}/api/ratings/movie/{{movieId}}
+
+### ===================================
+### 3. PROTECTED: USER ACTIONS (Need Token)
+### ===================================
+
+### 3.1 Add a 5-Star Rating (Happy Path)
+# ✅ Uses the captured @authToken automatically(201 Created)
+POST {{baseUrl}}/api/ratings
+Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-    "movieId": 1,
-    "userName": "Alice",
-    "stars": 3,
-    "comment": "It was okay."
+  "movieId": {{movieId}},
+  "userName": "rock_star",
+  "stars": 5,
+  "comment": "Automated test rating! Amazing movie."
 }
 
-### Test 8-2: Add another 4-star rating.
-POST http://localhost:8080/api/ratings
+### 3.2 Add a 3-Star Rating (Another one)(201 Created)
+POST {{baseUrl}}/api/ratings
+Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-    "movieId": 1,
-    "userName": "Bob",
-    "stars": 4,
-    "comment": "Good acting."
+  "movieId": {{movieId}},
+  "userName": "rock_star",
+  "stars": 3,
+  "comment": "It was okay, not great."
 }
 
-### Test 8-3: View the average rating again (5+3+4)/3 = 4.0
-GET http://localhost:8080/api/movies/1/average
+### ===================================
+### 4. VERIFICATION (Check Results)
+### ===================================
+
+### 4.1 Check Average Rating Updated
+# Should be average of existing ratings + new ones (200 OK)
+GET {{baseUrl}}/api/movies/{{movieId}}/average
+
+### 4.2 Verify Ratings List contains new comments (200 OK)
+GET {{baseUrl}}/api/ratings/movie/{{movieId}}
+
+### ===================================
+### 5. ERROR SCENARIOS (Expect Failures)
+### ===================================
+
+### 5.1 Access Protected Endpoint WITHOUT Token (403 Forbidden)
+POST {{baseUrl}}/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": {{movieId}},
+  "userName": "hacker",
+  "stars": 1,
+  "comment": "I have no key!"
+}
+
+### 5.2 Invalid Rating Value (Validation Error - 400 Bad Request)
+# Stars > 5 should fail
+POST {{baseUrl}}/api/ratings
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "movieId": {{movieId}},
+  "userName": "rock_star",
+  "stars": 10,
+  "comment": "This is too much!"
+}
+
+### 5.3 Rate Non-Existent Movie (404 Not Found)
+POST {{baseUrl}}/api/ratings
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "movieId": 9999,
+  "userName": "rock_star",
+  "stars": 5,
+  "comment": "Ghost movie"
+}
