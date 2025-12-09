@@ -24,6 +24,11 @@ public class MovieService {
                 .collect(Collectors.toList());
     }
 
+    public MovieResponse addMovie(Movie movie) {
+        Movie savedMovie = movieRepository.save(movie);
+        return convertToResponse(savedMovie);
+    }
+
     public MovieResponse getMovieById(Long id) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() -> new MovieNotFoundException(id));
