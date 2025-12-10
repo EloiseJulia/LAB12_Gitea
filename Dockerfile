@@ -1,14 +1,21 @@
-# Build Stage (编译阶段)
-FROM maven:3.8.5-openjdk-17 AS build
-WORKDIR /app
-COPY pom.xml .
-COPY src ./src
-# 跳过测试进行打包，因为我们在 CI 阶段会跑测试
-RUN mvn clean package -DskipTests
+# syntax=docker/dockerfile:1.4
 
-# Run Stage (运行阶段)
-FROM openjdk:17-jdk-slim
+# Multi-stage build with Java 21 (matches pom)
+FROM maven:3.9.11-eclipse-temurin-21-alpine AS build
+WORKDIR /workspace
+
+# Copy pom first for dependency caching
+COPY movie-api/pom.xml ./pom.xml
+RUN mvn -B -DskipTests dependency:go-offline
+
+# Copy source and build
+COPY movie-api/src ./src
+RUN mvn -B -DskipTests package
+
+# Runtime stage (JRE 21)
+FROM eclipse-temurin:21-jre-jammy AS runtime
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-# 启动时激活 prod 配置文件
-ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=prod", "app.jar"]
+COPY --from=build /workspace/target/*.jar app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","/app/app.jar"]
