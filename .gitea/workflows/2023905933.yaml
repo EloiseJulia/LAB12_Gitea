@@ -2,7 +2,8 @@ name: Movie System CI/CD Workflow
 
 on:
   push:
-    branches: ['2023905933']
+    branches:
+      - "2023905933"
 
 jobs:
   build-phase:
@@ -15,15 +16,15 @@ jobs:
         run: |
           POD_IP=$(hostname -i | awk '{print $1}')
           HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
-          
-          echo "Connecting to Gitea at: $HOST_ADDR"
-          
+          echo "Connecting to Host: $HOST_ADDR"
           git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
       - name: Compile Artifacts
         run: |
           cd movie-api
           mvn -B compile -DskipTests
+
+  test-phase:
     name: Verification Phase
     runs-on: ubuntu-latest
     needs: build-phase
@@ -34,7 +35,6 @@ jobs:
         run: |
           POD_IP=$(hostname -i | awk '{print $1}')
           HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
-          
           git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
       - name: Execute JUnit Suite
@@ -54,7 +54,6 @@ jobs:
           apk add --no-cache git
           POD_IP=$(hostname -i | awk '{print $1}')
           HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
-          
           git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
       - name: Build Application Image
@@ -63,4 +62,4 @@ jobs:
         run: |
           cd movie-api
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Image build complete."
+          echo "Image build process completed successfully."
