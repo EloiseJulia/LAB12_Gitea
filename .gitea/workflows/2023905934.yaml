@@ -1,0 +1,48 @@
+name: Exam CI/CD Pipeline
+on: [push]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    container:
+      # 国内镜像源
+      image: docker.1panel.live/library/maven:3.9-eclipse-temurin-21
+      options: --dns 8.8.8.8
+    steps:
+      - name: Checkout
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+
+      - name: Compile
+        run: cd movie-api && mvn compile -DskipTests
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
+    container:
+      image: docker.1panel.live/library/maven:3.9-eclipse-temurin-21
+      options: --dns 8.8.8.8
+    steps:
+      - name: Checkout
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+
+      - name: Test
+        run: cd movie-api && mvn test
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    needs: test
+    container:
+      image: docker.1panel.live/library/docker:cli
+      # ❌ 删除了 volumes 模块，避免重复挂载
+      options: --dns 8.8.8.8
+    steps:
+      - name: Checkout
+        # 安装 git
+        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
+
+      - name: Build Docker Image
+        # Runner 会自动赋予我们 Docker 权限
+        run: cd movie-api && docker build -t movie-api:${{ gitea.sha }} . && echo "Build successful"
