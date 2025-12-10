@@ -1,16 +1,16 @@
-### 健康检查
+### Health Check
 GET http://localhost:8080/actuator/health
 Accept: application/json
 
-### 获取所有电影（正确的路径）
+### Get All Movies (Correct Path)
 GET http://localhost:8080/api/movies
 Accept: application/json
 
-### 获取电影详情
+### Get Movie Details
 GET http://localhost:8080/api/movies/1
 Accept: application/json
 
-### 添加评分
+### Add Rating
 POST http://localhost:8080/api/ratings
 Content-Type: application/json
 
@@ -21,10 +21,10 @@ Content-Type: application/json
   "comment": "Great movie!"
 }
 
-### 获取电影的所有评分
+### Get All Ratings for a Movie
 GET http://localhost:8080/api/ratings/movie/1
 Accept: application/json
 
-### 获取电影的平均评分
+### Get Average Rating for a Movie
 GET http://localhost:8080/api/movies/1/average
 Accept: application/json
