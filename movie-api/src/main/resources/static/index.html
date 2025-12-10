@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie App</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .movie-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px; }
+        .rating { color: gold; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>🍿 Movie Ratings</h1>
+        <div v-if="loading">Loading...</div>
+        <div v-else>
+            <div v-for="movie in movies" :key="movie.id" class="movie-card">
+                <h3>{{ movie.title }} ({{ movie.releaseYear }})</h3>
+                <p><strong>Director:</strong> {{ movie.director }} | <strong>Genre:</strong> {{ movie.genre }}</p>
+                <p>
+                    <strong>Rating:</strong>
+                    <span v-if="movie.averageRating">{{ movie.averageRating.toFixed(1) }} ⭐</span>
+                    <span v-else>No ratings yet</span>
+                    ({{ movie.totalRatings }} votes)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    movies: [],
+                    loading: true
+                }
+            },
+            mounted() {
+                fetch('/api/movies')
+                    .then(res => res.json())
+                    .then(data => {
+                        this.movies = data
+                        this.loading = false
+                    })
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
