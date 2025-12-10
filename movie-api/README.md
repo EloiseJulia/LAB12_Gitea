@@ -104,45 +104,46 @@ The pipeline runs on your **self-hosted Gitea Act Runner** and triggers on every
 
 ### 💡 Key Design Decisions:
 
-No GitHub Actions dependency: We use git clone from the local Gitea server (http://172.17.0.1:3000) because the runner has no internet access. This makes the pipeline reliable in isolated networks.
+- No GitHub Actions dependency: We use git clone from the local Gitea server (http://172.17.0.1:3000) because the runner has no internet access. This makes the pipeline reliable in isolated networks.
 
-Single container per job: Each job runs in a clean maven:3.9-eclipse-temurin-17 container to ensure reproducibility.
+- Single container per job: Each job runs in a clean maven:3.9-eclipse-temurin-17 container to ensure reproducibility.
 
-Explicit directory navigation: All mvn and docker build commands are prefixed with cd movie-api to avoid the Dockerfile not found or pom.xml not found errors.
+- Explicit directory navigation: All mvn and docker build commands are prefixed with cd movie-api to avoid the Dockerfile not found or pom.xml not found errors.
 
 ### 🛠 Assumptions & Design Decisions
 
-Java 17 Everywhere: Enforced in pom.xml for compatibility with Spring Boot 3.x and the CI/CD environment.(despite i used Java 21 for windows)
+- Java 17 Everywhere: Enforced in pom.xml for compatibility with Spring Boot 3.x and the CI/CD environment.(despite i used Java 21 for windows)
 
-Database Strategy:
-Dev/Test: H2 (in-memory, fast, no setup)
+- Database Strategy:
+- Dev/Test: H2 (in-memory, fast, no setup)
 
-Prod: PostgreSQL (via docker-compose.yml), with volume for data persistence
+- Prod: PostgreSQL (via docker-compose.yml), with volume for data persistence
 
-Security: All credentials via .env—never hardcoded. .env is excluded from Git via .gitignore.
+- Security: All credentials via .env—never hardcoded. .env is excluded from Git via .gitignore.
 
-Environment Isolation: The application-prod.properties profile ensures no accidental H2 usage in production.
-
-CI/CD Reliability: The workflow avoids external network calls, making it suitable for air-gapped or restricted environments.
-
-This project demonstrates a complete DevOps lifecycle: code → test → containerize → automate — ready for real-world deployment.
+- Environment Isolation: The application-prod.properties profile ensures no accidental H2 usage in production.
+- CI/CD Reliability: The workflow avoids external network calls, making it suitable for air-gapped or restricted environments.
+- This project demonstrates a complete DevOps lifecycle: code → test → containerize → automate — ready for real-world deployment.
 
 ## 🎁 Bonus Features Implemented
 
 #### ✅ Swagger/OpenAPI Integration
 
-Zero-code API documentation powered by springdoc-openapi.
-
-Interactive docs auto-generated at /swagger-ui.html.
+- Zero-code API documentation powered by springdoc-openapi.
+- Interactive docs auto-generated at /swagger-ui.html.
 
 #### ✅ Test Coverage with JaCoCo
 
-Code coverage report generated during CI pipeline.
-
-Report location: target/site/jacoco/index.html.
+- Code coverage report generated during CI pipeline.
+- Report location: target/site/jacoco/index.html.
 
 #### ✅ Database Migration with Flyway
 
-Schema managed via versioned SQL scripts (e.g., V1__Create_movies_and_ratings.sql).
+- Schema managed via versioned SQL scripts (e.g., V1__Create_movies_and_ratings.sql).
+- Replaces ddl-auto=create-drop with production-safe, repeatable migrations.
 
-Replaces ddl-auto=create-drop with production-safe, repeatable migrations.
+### ✅ JWT Authentication
+
+- Login endpoint: `POST /api/auth/login` (demo: any username + password)
+- Protected endpoint: `POST /api/ratings` requires `Authorization: Bearer <token>`
+- Uses `@PreAuthorize("hasRole('USER')")` for method-level security
