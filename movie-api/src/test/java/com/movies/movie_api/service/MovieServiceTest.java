@@ -1,6 +1,7 @@
 package com.movies.movie_api.service;
 
 import com.movies.movie_api.dto.MovieResponse;
+import com.movies.movie_api.exception.MovieNotFoundException;
 import com.movies.movie_api.model.Movie;
 import com.movies.movie_api.repository.MovieRepository;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,7 @@ public class MovieServiceTest {
     @Test
     void testGetMovieById_NotFound() {
         when(movieRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(RuntimeException.class, () -> movieService.getMovieById(99L));
+        assertThrows(MovieNotFoundException.class, () -> movieService.getMovieById(99L));
     }
 
     @Test
