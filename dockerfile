@@ -21,7 +21,6 @@ COPY --from=build /app/target/*.jar app.jar
 RUN addgroup --system --gid 1001 appgroup && \
     adduser --system --uid 1001 --ingroup appgroup appuser
 USER appuser
-
 # Expose port
 EXPOSE 8080
 

@@ -1,21 +1,22 @@
-# 多阶段构建
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM eclipse-temurin:21-jdk AS cache
 WORKDIR /app
+COPY pom.xml mvnw ./
+COPY .mvn .mvn
+RUN ./mvnw dependency:go-offline -B
 
-# 复制 Maven 配置文件
-COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-# 复制源代码
+FROM cache AS build
+WORKDIR /app
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN ./mvnw clean package -DskipTests -B
 
-# 运行阶段
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# 复制 jar 文件
-COPY --from=build /app/target/*.jar app.jar
+RUN groupadd -r app && useradd -r -g app app
+USER app:app
+
+ARG JAR_FILE=/app/target/*.jar
+COPY --from=build ${JAR_FILE} app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java","-jar","app.jar"]
