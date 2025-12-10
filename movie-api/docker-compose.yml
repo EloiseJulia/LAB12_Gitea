@@ -10,7 +10,7 @@ services:
       - .env
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-    restart: always
+    restart: unless-stopped
 
   db:
     image: postgres:15-alpine
@@ -25,7 +25,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    restart: always
+    restart: unless-stopped
 
   frontend:
     build: ../frontend
@@ -34,7 +34,7 @@ services:
       - "8081:80"
     depends_on:
       - app
-    restart: always
+    restart: unless-stopped
 
 volumes:
   postgres_data:

@@ -103,3 +103,43 @@ consists of three sequential stages:
     socket (`/var/run/docker.sock`) into the docker:24-cli container.
     This allows the runner to build images directly on the host system
     efficiently.
+
+---
+
+## 🌟 Bonus Features Implemented
+
+I have implemented **4 out of 5** optional bonus requirements to enhance the project quality.
+
+### 1. 🖥️ Frontend Application (Vue.js)
+A fully functional Single Page Application (SPA) built with **Vue.js 3** and served via **Nginx** in a separate Docker container.
+
+* **Access URL:** `http://localhost:8081`
+* **Key Features:**
+    * **Authentication:** Integrated Login/Logout with JWT storage.
+    * **Role-Based UI:**
+        * **Guest:** View movies list.
+        * **Admin:** Add new movies, Delete movies.
+        * **User:** Rate movies (1-5 stars).
+    * **Tech Stack:** Vue.js (CDN), CSS3, Nginx, Docker.
+
+### 2. 📚 API Documentation (Swagger/OpenAPI)
+Interactive API documentation integrated using `springdoc-openapi`.
+
+* **Access URL:** `http://localhost:8080/swagger-ui/index.html`
+* **Usage:** You can explore all endpoints and test them directly in the browser.
+    * Click **"Authorize"** button and paste the JWT token (e.g., `Bearer <token>`) to test protected endpoints.
+
+### 3. 🛡️ JWT Authentication
+Secured the API with **Stateless JWT Authentication**.
+* **Public Endpoints:** `GET /api/movies`, `/api/auth/**`
+* **Protected Endpoints:** `POST /api/movies`, `DELETE /api/movies/{id}`, `POST /api/ratings`
+* **Implementation:** Custom `JwtAuthenticationFilter`, `SecurityConfig`, and `JwtUtil`.
+
+### 4. 🧪 Test Coverage Report (JaCoCo)
+Integrated **JaCoCo** plugin for code coverage analysis.
+* **How to generate:**
+    ```bash
+    cd movie-api
+    mvn test jacoco:report
+    ```
+* **Report Location:** `target/site/jacoco/index.html`
