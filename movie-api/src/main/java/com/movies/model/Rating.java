@@ -36,7 +36,7 @@ public class Rating {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
     
-    // Constructors
+
     public Rating() {
         // Default constructor for JPA
     }
@@ -48,7 +48,7 @@ public class Rating {
         this.comment = comment;
     }
     
-    // Getters and Setters
+
     public Long getId() {
         return id;
     }

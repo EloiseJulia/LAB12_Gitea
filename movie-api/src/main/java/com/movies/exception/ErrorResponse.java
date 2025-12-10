@@ -13,7 +13,6 @@ public class ErrorResponse {
     private String message;
     private String path;
     
-    // Constructors
     public ErrorResponse() {
         this.timestamp = LocalDateTime.now();
     }
@@ -26,7 +25,6 @@ public class ErrorResponse {
         this.path = path;
     }
     
-    // Getters and Setters
     public LocalDateTime getTimestamp() {
         return timestamp;
     }

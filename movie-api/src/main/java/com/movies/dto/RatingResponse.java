@@ -13,7 +13,6 @@ public class RatingResponse {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
     
-    // Constructors
     public RatingResponse() {
     }
     
@@ -27,7 +26,6 @@ public class RatingResponse {
         this.createdAt = createdAt;
     }
     
-    // Builder pattern (static inner class)
     public static class Builder {
         private Long id;
         private Long movieId;
@@ -75,7 +73,6 @@ public class RatingResponse {
         return new Builder();
     }
     
-    // Getters and Setters
     public Long getId() {
         return id;
     }

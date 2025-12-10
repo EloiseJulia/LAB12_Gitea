@@ -19,7 +19,6 @@ public class AddRatingRequest {
     @Size(max = 500, message = "Comment must not exceed 500 characters")
     private String comment;
     
-    // Constructors
     public AddRatingRequest() {
     }
     
@@ -30,7 +29,6 @@ public class AddRatingRequest {
         this.comment = comment;
     }
     
-    // Getters and Setters
     public Long getMovieId() {
         return movieId;
     }

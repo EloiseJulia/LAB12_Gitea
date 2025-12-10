@@ -48,7 +48,7 @@ public class Movie {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
-    // Constructors
+
     public Movie() {
         // Default constructor for JPA
     }
@@ -60,7 +60,7 @@ public class Movie {
         this.genre = genre;
     }
     
-    // Helper method to calculate average rating
+ 
     public Double getAverageRating() {
         if (ratings == null || ratings.isEmpty()) {
             return null;
@@ -75,7 +75,7 @@ public class Movie {
         return ratings != null ? ratings.size() : 0;
     }
     
-    // Getters and Setters
+
     public Long getId() {
         return id;
     }

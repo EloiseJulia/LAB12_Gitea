@@ -12,7 +12,7 @@ public class CustomErrorAttributes extends DefaultErrorAttributes {
     public Map<String, Object> getErrorAttributes(WebRequest webRequest, ErrorAttributeOptions options) {
         Map<String, Object> errorAttributes = super.getErrorAttributes(webRequest, options);
         
-        // 移除敏感信息
+   
         errorAttributes.remove("trace");
         errorAttributes.remove("path");
         
