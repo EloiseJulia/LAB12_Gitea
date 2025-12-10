@@ -50,6 +50,30 @@ services:
       db:
         condition: service_healthy # Only start after db healthcheck passes
 
+  # ==============================================================
+  # 3. Gitea Act Runner Service
+  # ==============================================================
+  # Runs CI/CD workflows (GitHub Actions compatible)
+  act-runner:
+    image: gitea/act_runner:latest
+    container_name: gitea_runner
+    restart: always
+    environment:
+      # Runner configuration
+      GITEA_INSTANCE_URL: http://gitea:3000
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${RUNNER_TOKEN}
+      GITEA_RUNNER_NAME: default-runner
+      GITEA_RUNNER_LABELS: ubuntu-latest:docker://node:16-bullseye,ubuntu-22.04:docker://node:16-bullseye,self-hosted:docker://catthehacker/ubuntu:act-latest
+
+    volumes:
+      # Runner data persistence
+      - act_runner_data:/data
+      # Docker socket for running containers
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    depends_on:
+      - gitea
+
 # ==============================================================
 # Named Volumes Definition
 # ==============================================================
@@ -57,3 +81,4 @@ services:
 volumes:
   gitea_postgres_data: # PostgreSQL database files
   gitea_data: # Gitea repositories and configuration
+  act_runner_data: # Act Runner data and cache
