@@ -33,6 +33,15 @@ services:
       timeout: 5s
       retries: 5
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - app
+    networks:
+      - movie-net
+
 volumes:
   db_data:
 

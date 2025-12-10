@@ -1,6 +1,6 @@
 # 🎬 Movie Rating API - Final Exam
 
-> **Student ID:** 2023905330
+> **Student ID:** 2023905330  Rock
 > **Course:** System Administration & DevOps
 
 A production-ready REST API for managing movies and ratings. This project transforms a basic Java application into a fully containerized, tested, and automated system with a modern Vue.js frontend.
