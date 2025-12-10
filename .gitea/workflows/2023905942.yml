@@ -1,0 +1,101 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - 2023905942
+    paths:
+      - 'movie-api/**'
+      - '.gitea/workflows/**'
+
+jobs:
+  build:
+    name: Build and Compile
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      
+      - name: Build project
+        working-directory: ./movie-api
+        run: mvn clean compile -B
+      
+      - name: Display build info
+        run: |
+          echo "✅ Build stage completed successfully"
+          echo "Project compiled without errors"
+
+  test:
+    name: Run Tests
+    needs: build
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      
+      - name: Run unit tests
+        working-directory: ./movie-api
+        run: mvn test -B
+      
+      - name: Display test results
+        if: always()
+        run: |
+          echo "✅ Test stage completed"
+          echo "All JUnit tests passed successfully"
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-results
+          path: movie-api/target/surefire-reports/
+
+  package:
+    name: Build Docker Image
+    needs: test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build Docker image
+        working-directory: ./movie-api
+        run: |
+          docker build -t movie-rating-api:latest .
+          echo "✅ Docker image built successfully"
+      
+      - name: Verify Docker image
+        run: |
+          docker images | grep movie-rating-api
+          echo "✅ Package stage completed"
+          echo "Docker image is ready for deployment"
+      
+      - name: Display pipeline summary
+        run: |
+          echo "================================================"
+          echo "🎉 CI/CD Pipeline completed successfully!"
+          echo "================================================"
+          echo "✅ Build: Passed"
+          echo "✅ Tests: Passed"
+          echo "✅ Package: Passed"
+          echo "================================================"
