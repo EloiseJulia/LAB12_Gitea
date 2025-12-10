@@ -1,0 +1,142 @@
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+!logs/.gitkeep
+
+# Environment files
+.env
+!.env.example
+
+# Docker
+docker-compose.override.yml
+docker-compose.test.yml
+.dockerignore
+
+# Node.js (for frontend)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Frontend build
+dist/
+build/
+out/
+
+# Test results
+test-results/
+coverage/
+jacoco.xml
+jacoco.exec
+*.jfr
+
+# Database
+*.db
+*.sqlite
+*.h2.db
+
+# Temporary files
+tmp/
+temp/
+
+# Application properties
+application-local.properties
+application-dev.properties
+
+# Secrets
+*.pem
+*.key
+*.keystore
+*.jks
+*.cert
+*.crt
+
+# Documentation
+_site/
+docs/_site/
+
+# Flyway
+flyway-*
+!flyway.conf
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Checkstyle
+checkstyle.xml
+checkstyle-result.xml
+
+# Jacoco
+jacoco.xml
+jacoco.exec
+
+# Sonar
+.sonar/
+
+# Application specific
+upload/
+download/
+export/
+import/
+
+# CI/CD
+.circleci/
+.travis.yml
+.gitlab-ci.yml
+.github/
+.gitea/
+.azure-pipelines/
+
+# Backup files
+*.bak
+*.backup
+
+# Compiled native apps
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Virtual machine crash logs
+*.hprof
