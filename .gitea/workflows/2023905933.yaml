@@ -5,6 +5,9 @@ on:
     branches:
       - '2023905933'
 
+env:
+  GITEA_HOST_NAME: gitea_app
+
 jobs:
   build:
     name: Build Stage
@@ -14,7 +17,7 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://${{ env.GITEA_HOST_NAME }}:3000/${{ gitea.repository }}.git .
 
       - name: Build with Maven
         run: |
@@ -30,8 +33,7 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://${{ env.GITEA_HOST_NAME }}:3000/${{ gitea.repository }}.git .
       - name: Run JUnit Tests
         run: |
           cd movie-api
@@ -47,7 +49,7 @@ jobs:
       - name: Checkout code
         run: |
           apk add --no-cache git
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://${{ env.GITEA_HOST_NAME }}:3000/${{ gitea.repository }}.git .
 
       - name: Build Docker Image
         env:
