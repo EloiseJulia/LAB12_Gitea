@@ -12,8 +12,8 @@ services:
       - DB_PASSWORD=moviestrongpass
     depends_on:
       - db
-    volumes:
-      - ./logs:/app/logs
+    # volumes:
+    #   - ./logs:/app/logs
 
   db:
     image: postgres:15

@@ -16,7 +16,7 @@ Content-Type: application/json
 
 {
   "movieId": 1,
-  "userName": "John Doe",
+  "userName": "Jobs Doe",
   "stars": 5,
   "comment": "Amazing movie!"
 }
@@ -46,7 +46,7 @@ Content-Type: application/json
 
 {
   "movieId": 1,
-  "userName": "Jane Smith",
+  "userName": "John Smith",
   "stars": 4,
   "comment": "Good movie"
 }
