@@ -1,4 +1,4 @@
-name: Movie API CI/CD
+name: Movie API CI/CD Pipeline
 
 on:
   push:
