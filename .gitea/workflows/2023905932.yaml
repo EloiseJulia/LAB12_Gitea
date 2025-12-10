@@ -41,6 +41,9 @@ jobs:
     name: Package Stage
     runs-on: ubuntu-latest
     needs: test
+    container:
+      image: docker:cli
+      options: --add-host=gitea:host-gateway
     steps:
       - name: Checkout Code
         run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
