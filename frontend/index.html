@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Rating Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app" v-cloak>
+        <nav class="navbar">
+            <div class="brand">MoviePro</div>
+            <div class="nav-actions">
+                <span v-if="user" class="welcome-text">Hi, {{ user.username }} ({{ userRole }})</span>
+                
+                <button v-if="!user" @click="showLoginModal = true" class="btn btn-primary">Login</button>
+                <button v-if="user" @click="logout" class="btn btn-outline">Logout</button>
+            </div>
+        </nav>
+
+        <main class="container">
+            <div class="header-actions">
+                <h2>Explore Movies</h2>
+                <button v-if="isAdmin" @click="showAddModal = true" class="btn btn-success">+ Add Movie</button>
+            </div>
+
+            <div v-if="loading" class="loading">Loading amazing movies...</div>
+            <div v-else-if="movies.length === 0" class="empty-state">No movies found. Add one!</div>
+
+            <div class="movie-grid">
+                <div v-for="movie in movies" :key="movie.id" class="movie-card">
+                    <div class="card-header">
+                        <h3>{{ movie.title }}</h3>
+                        <span class="year">{{ movie.releaseYear }}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="director">{{ movie.director }}</p>
+                        <p class="genre">{{ movie.genre }}</p>
+                        <div class="rating-badge">
+                            {{ movie.averageRating ? movie.averageRating.toFixed(1) : 'N/A' }} 
+                            <span class="count">({{ movie.totalRatings || 0 }})</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button v-if="isAdmin" @click="deleteMovie(movie.id)" class="btn-icon delete" title="Delete Movie">🗑️</button>
+                        
+                        <div v-if="isUser" class="rate-action">
+                            <select v-model="movie.tempRating">
+                                <option value="" disabled selected>Rate</option>
+                                <option v-for="n in 5" :value="n">{{ n }}</option>
+                            </select>
+                            <button @click="submitRating(movie)" class="btn-sm">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div v-if="showLoginModal" class="modal-overlay">
+            <div class="modal">
+                <h3>Welcome Back</h3>
+                <form @submit.prevent="handleLogin">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" v-model="loginForm.username" required placeholder="admin or user">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" v-model="loginForm.password" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" @click="showLoginModal = false" class="btn btn-text">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="showAddModal" class="modal-overlay">
+            <div class="modal">
+                <h3>Add New Movie</h3>
+                <form @submit.prevent="handleAddMovie">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" v-model="newMovie.title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Director</label>
+                        <input type="text" v-model="newMovie.director" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="number" v-model="newMovie.releaseYear" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <input type="text" v-model="newMovie.genre" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" @click="showAddModal = false" class="btn btn-text">Cancel</button>
+                        <button type="submit" class="btn btn-success">Save Movie</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

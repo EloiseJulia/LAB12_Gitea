@@ -27,5 +27,14 @@ services:
       - postgres_data:/var/lib/postgresql/data
     restart: always
 
+  frontend:
+    build: ../frontend
+    container_name: movie-api-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - app
+    restart: always
+
 volumes:
   postgres_data:
