@@ -3,12 +3,12 @@ name: CI Pipeline - 2023905931
 on:
   push:
     branches:
-      - "*"
+      - "**"          
 
 jobs:
   build:
     name: Build (Compile)
-    runs-on: ubuntu-latest  
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -18,16 +18,13 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven' 
 
-     
       - name: Build project
-        working-directory: movie-api
-        run: mvn -B -ntp compile
+        run: mvn -B -ntp -f movie-api/pom.xml compile  
 
   test:
     name: Test (JUnit)
-    runs-on: ubuntu-latest 
+    runs-on: ubuntu-latest
     needs: build
     steps:
       - name: Checkout repository
@@ -38,22 +35,16 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'maven'
 
-      
       - name: Run tests
-        working-directory: movie-api
-        run: mvn -B -ntp test
-
+        run: mvn -B -ntp -f movie-api/pom.xml test   
   package:
     name: Package (Docker Build)
-    runs-on: ubuntu-latest 
+    runs-on: ubuntu-latest
     needs: test
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-     
       - name: Build Docker image
-        working-directory: movie-api
-        run: docker build -t movie-api:latest .
+        run: docker build -t movie-api:latest movie-api   
