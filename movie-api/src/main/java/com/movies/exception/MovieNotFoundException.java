@@ -1,4 +1,4 @@
-package com.movies.exception;
+package com.movies.movie.exception;
 
 public class MovieNotFoundException extends MovieException {
     public MovieNotFoundException(Long id) {

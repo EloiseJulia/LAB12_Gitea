@@ -1,24 +1,58 @@
-package com.movies.controller;
+package com.movies.movie.controller;
 
+import com.movies.movie.model.Movie;
+import com.movies.movie.repository.MovieRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestTemplate;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-public class MovieControllerTest {
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class MovieControllerIntegrationTest {
+
+    @LocalServerPort
+    private int port;
+
+    private RestTemplate restTemplate = new RestTemplate();
 
     @Autowired
-    private MockMvc mockMvc;
+    private MovieRepository movieRepository;
+
+    @BeforeEach
+    void setup() {
+        movieRepository.deleteAll();
+    }
 
     @Test
-    void testGetAllMovies() throws Exception {
-        // 修复：路径改为 /api/movies
-        mockMvc.perform(get("/api/movies"))
-                .andExpect(status().isOk());
+    void getAllMovies_returnsOk() {
+        Movie movie = new Movie("Zootopia2", "Byron Howard", 2025, "Animation");
+        movieRepository.save(movie);
+
+        ResponseEntity<Movie[]> response = restTemplate.getForEntity("http://localhost:" + port + "/api/movies",
+                Movie[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        Movie[] body = response.getBody();
+        assertNotNull(body);
+        assertTrue(body.length >= 1);
+    }
+
+    @Test
+    void getMovieById_returnsMovie() {
+        Movie movie = new Movie("Zootopia", "Byron Howard", 2016, "Animation");
+        Movie saved = movieRepository.save(movie);
+
+        ResponseEntity<Movie> response = restTemplate
+                .getForEntity("http://localhost:" + port + "/api/movies/" + saved.getId(), Movie.class);
+
+        assertEquals(200, response.getStatusCode().value());
+        Movie body = response.getBody();
+        assertNotNull(body);
+        assertEquals("Zootopia", body.getTitle());
     }
 }

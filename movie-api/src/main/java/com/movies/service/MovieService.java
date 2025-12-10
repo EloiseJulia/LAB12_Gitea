@@ -1,74 +1,76 @@
-package com.movies.service;
+package com.movies.movie.service;
 
-import com.movies.dto.MovieResponse;
-import com.movies.exception.MovieNotFoundException;
-import com.movies.model.Movie;
-import com.movies.model.Rating;
-import com.movies.repository.MovieRepository;
-import lombok.RequiredArgsConstructor; // Lombok: 自动生成包含 final 字段的构造函数
-import org.springframework.lang.NonNull;
+import com.movies.movie.dto.MovieResponse;
+import com.movies.movie.exception.MovieNotFoundException;
+import com.movies.movie.model.Movie;
+import com.movies.movie.model.Rating;
+import com.movies.movie.repository.MovieRepository;
+import com.movies.movie.repository.RatingRepository;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.OptionalDouble;
 
 @Service
-@RequiredArgsConstructor // 推荐: 构造函数注入 (替代 @Autowired)
 public class MovieService {
 
-    private final MovieRepository movieRepository;
+    private MovieRepository movieRepository;
+    private RatingRepository ratingRepository;
 
-    // 1. 获取所有电影
+    public MovieService(MovieRepository movieRepository, RatingRepository ratingRepository) {
+        this.movieRepository = movieRepository;
+        this.ratingRepository = ratingRepository;
+    }
+
     public List<MovieResponse> getAllMovies() {
         return movieRepository.findAll().stream()
-                .map(this::convertToResponse) // 把每个 Entity 转成 DTO
+                .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }
 
-    // 2. 根据 ID 获取电影
-    public MovieResponse getMovieById(@NonNull Long id) {
-        Movie movie = movieRepository.findById(id)
-                .orElseThrow(() -> new MovieNotFoundException(id));
+    public MovieResponse getMovieById(Long id) {
+        Movie movie = findMovieByIdOrThrow(id);
         return convertToResponse(movie);
     }
 
-    // 3. 获取平均分 (单独的接口逻辑)
-    public Double getAverageRating(@NonNull Long movieId) {
-        // 先检查电影是否存在
-        Movie movie = movieRepository.findById(movieId)
-                .orElseThrow(() -> new MovieNotFoundException(movieId));
+    public Double getAverageRating(Long movieId) {
 
-        return calculateAverage(movie.getRatings());
-    }
+        List<Rating> ratings = ratingRepository.findByMovieId(movieId);
 
-    // --- 辅助方法 (Private Methods) ---
-
-    // 实体 -> DTO 转换器
-    private MovieResponse convertToResponse(Movie movie) {
-        MovieResponse response = new MovieResponse();
-        response.setId(movie.getId());
-        response.setTitle(movie.getTitle());
-        response.setDirector(movie.getDirector());
-        response.setReleaseYear(movie.getReleaseYear());
-        response.setGenre(movie.getGenre());
-
-        // 计算衍生字段
-        List<Rating> ratings = movie.getRatings();
-        response.setTotalRatings(ratings.size());
-        response.setAverageRating(calculateAverage(ratings));
-
-        return response;
-    }
-
-    // 计算平均分逻辑
-    private Double calculateAverage(List<Rating> ratings) {
-        if (ratings == null || ratings.isEmpty()) {
-            return null; // 没有评分时返回 null
+        if (ratings.isEmpty()) {
+            return null;
         }
-        // 使用 Stream API 计算平均值
-        return ratings.stream()
-                .mapToInt(Rating::getStars)
-                .average()
-                .orElse(0.0);
+
+        OptionalDouble average = ratings.stream()
+                .mapToDouble(Rating::getStars)
+                .average();
+
+        return average.isPresent() ? average.getAsDouble() : null;
+    }
+
+    private Movie findMovieByIdOrThrow(Long id) {
+        return movieRepository.findById(id)
+                .orElseThrow(() -> new MovieNotFoundException(id));
+    }
+
+    public MovieResponse convertToResponse(Movie movie) {
+        List<Rating> ratings = movie.getRatings() != null ? movie.getRatings() : List.of();
+        Double averageRating = null;
+
+        if (!ratings.isEmpty()) {
+            OptionalDouble average = ratings.stream()
+                    .mapToDouble(Rating::getStars)
+                    .average();
+            averageRating = average.isPresent() ? average.getAsDouble() : null;
+        }
+
+        return new MovieResponse(
+                movie.getId(),
+                movie.getTitle(),
+                movie.getDirector(),
+                movie.getReleaseYear(),
+                movie.getGenre(),
+                averageRating,
+                ratings.size());
     }
 }

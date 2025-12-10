@@ -1,31 +1,25 @@
-package com.movies;
+package com.movies.movie;
 
-import com.movies.model.Movie;
-import com.movies.repository.MovieRepository;
+import com.movies.movie.model.Movie;
+import com.movies.movie.repository.MovieRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-public class MovieApiApplication { // 类名可能跟我不一样，保持你的原样即可
+public class MovieApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(MovieApiApplication.class, args);
+		SpringApplication.run(MovieApplication.class, args);
 	}
 
-	// --- 新增的代码 ---
-	// 这个 Bean 会在 Spring Boot 启动完成后自动执行
 	@Bean
-	public CommandLineRunner initData(MovieRepository movieRepository) {
+	CommandLineRunner initDatabase(MovieRepository movieRepo) {
 		return args -> {
-			// 只有当数据库为空时才添加，防止重启重复添加 (虽然 create-drop 模式每次都会清空)
-			if (movieRepository.count() == 0) {
-				movieRepository.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
-				movieRepository.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
-				movieRepository.save(new Movie("Toy Story", "John Lasseter", 1995, "Animation"));
-				System.out.println("✅ Test data initialized!");
-			}
+			movieRepo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
+			movieRepo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
+			movieRepo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
 		};
 	}
 }

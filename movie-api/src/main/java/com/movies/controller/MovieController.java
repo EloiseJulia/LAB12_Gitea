@@ -1,20 +1,22 @@
-package com.movies.controller;
+package com.movies.movie.controller;
 
-import com.movies.dto.MovieResponse;
-import com.movies.service.MovieService;
-import lombok.RequiredArgsConstructor;
+import com.movies.movie.dto.MovieResponse;
+import com.movies.movie.service.MovieService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.lang.NonNull;
-import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/movies")
-@RequiredArgsConstructor
 public class MovieController {
+    private MovieService movieService;
 
-    private final MovieService movieService;
+    public MovieController(MovieService movieService) {
+        this.movieService = movieService;
+    }
 
     @GetMapping
     public ResponseEntity<List<MovieResponse>> getAllMovies() {
@@ -22,12 +24,12 @@ public class MovieController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MovieResponse> getMovieById(@PathVariable @NonNull Long id) {
+    public ResponseEntity<MovieResponse> getMovieById(@PathVariable Long id) {
         return ResponseEntity.ok(movieService.getMovieById(id));
     }
 
     @GetMapping("/{id}/average")
-    public ResponseEntity<Double> getAverageRating(@PathVariable @NonNull Long id) {
+    public ResponseEntity<Double> getAverageRating(@PathVariable Long id) {
         return ResponseEntity.ok(movieService.getAverageRating(id));
     }
 }
