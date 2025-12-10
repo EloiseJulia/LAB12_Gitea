@@ -28,14 +28,14 @@ services:
       - GITEA__database__USER=${GITEA_DB_USER:-postgres}
       - GITEA__database__PASSWD=${GITEA_DB_PASSWORD:-123}
       - GITEA__server__ROOT_URL=${GITEA__server__ROOT_URL:-http://localhost:3000/}
-      - GITEA__server__SSH_PORT=${GITEA__server__SSH_PORT:-2222}
+      - GITEA__server__SSH_PORT=${GITEA__server__SSH_PORT:-2223}
     volumes:
       - gitea-data:/data
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     ports:
       - "3000:3000"
-      - "2222:22"
+      - "2223:22"
     depends_on:
       db:
         condition: service_healthy
