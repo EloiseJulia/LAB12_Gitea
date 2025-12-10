@@ -7,13 +7,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: say hello
-        run: echo "Hello from Windows runner"
-      - name: ping api
-        run: |
-          try {
-            Invoke-WebRequest -Uri http://localhost:8080/api/test/ping -UseBasicParsing
-            echo "API is up"
-          } catch {
-            echo "API not ready"
-          }
+      - name: checkout
+        uses: actions/checkout@v3
+      - name: set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: cache Maven
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+      - name: build & test
+        run: mvn -B clean package -DskipTests=false
+      - name: verify Docker image
+        run: docker build -t movie-api:latest .
