@@ -51,6 +51,7 @@ services:
       - gitea-network
 
   # Gitea Actions Runner
+# Gitea Actions Runner (修正后的配置)
   act_runner:
     image: gitea/act_runner:latest
     container_name: gitea-act-runner
@@ -59,15 +60,15 @@ services:
       gitea:
         condition: service_started
     environment:
-      GITEA_INSTANCE_URL: http://gitea:3000
-      GITEA_RUNNER_REGISTRATION_TOKEN: 1mLH4COlYBcinpyBQnjYacvfeueoIRSYuwhGdu6A  # 实际令牌
+      # 🌟 修正 1：使用官方变量名 RUNNER_TOKEN 和 GITEA_URL
+      RUNNER_TOKEN: PfIqo7QbqKty0MHhulRapfsSuw6Flrgp2zKRaqVW
+      GITEA_URL: http://gitea:3000
     volumes:
       - act-runner-data:/data
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - gitea-network
-    extra_hosts:
-      - "gitea:172.20.0.4"
+    # ⚠️ 移除 extra_hosts，因为网络内部服务名可以直接解析
     command: ["daemon"]
 
 volumes:
