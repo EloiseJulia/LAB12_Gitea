@@ -28,8 +28,17 @@ jobs:
       # ----------------------------------------
       - name: 2. Install JDK 21 and Maven
         run: |
-          sudo apt update
-          sudo apt install -y openjdk-21-jdk maven docker.io docker-compose
+          # Detect if 'sudo' is available and usable
+          if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+            USE_SUDO="sudo"
+          else
+            USE_SUDO=""
+          fi
+
+          # Update and install packages
+          $USE_SUDO apt update
+          $USE_SUDO apt install -y openjdk-21-jdk maven docker.io docker-compose
+
           java -version
           mvn -v
           docker --version
