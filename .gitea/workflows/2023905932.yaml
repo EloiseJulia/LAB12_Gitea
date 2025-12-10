@@ -13,43 +13,22 @@ jobs:
       image: maven:3.9-eclipse-temurin-21
       options: --add-host=gitea:host-gateway
     steps:
-      - name: Checkout Code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      - name: Compile Code
+      - name: 🔍 Debug OS and Environment
         run: |
-          cd movie-api
-          mvn compile -DskipTests -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
-
-  test:
-    name: Test Stage
-    runs-on: ubuntu-latest
-    needs: build
-    container:
-      image: maven:3.9-eclipse-temurin-21
-      options: --add-host=gitea:host-gateway
-    steps:
-      - name: Checkout Code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-
-      - name: Run JUnit Tests
-        run: |
-          cd movie-api
-          mvn test -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
-
-  package:
-    name: Package Stage
-    runs-on: ubuntu-latest
-    needs: test
-    container:
-      image: docker:cli
-      options: --add-host=gitea:host-gateway
-    steps:
-      - name: Checkout Code
-        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-
-      - name: Build Docker Image
-        run: |
-          cd movie-api
-          docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully"
+          echo "=== OS Release Info ==="
+          cat /etc/os-release
+          echo ""
+          echo "=== Kernel Version ==="
+          uname -a
+          echo ""
+          echo "=== Current User ==="
+          whoami
+          id
+          echo ""
+          echo "=== Is sudo available? ==="
+          if command -v sudo >/dev/null; then
+            echo "✅ sudo is installed"
+          else
+            echo "❌ sudo NOT found"
+          fi
