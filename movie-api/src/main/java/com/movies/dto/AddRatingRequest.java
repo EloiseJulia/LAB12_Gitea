@@ -4,7 +4,6 @@ import jakarta.validation.constraints.*;
 
 public class AddRatingRequest {
 
-    // --- Constants (No Magic Numbers!) ---
     private static final int MIN_STARS = 1;
     private static final int MAX_STARS = 5;
     private static final int MIN_USERNAME_LEN = 2;
@@ -27,7 +26,6 @@ public class AddRatingRequest {
     @Size(max = MAX_COMMENT_LEN, message = "Comment cannot exceed 500 characters")
     private String comment;
 
-    // --- Getters and Setters ---
     public Long getMovieId() { return movieId; }
     public void setMovieId(Long movieId) { this.movieId = movieId; }
 

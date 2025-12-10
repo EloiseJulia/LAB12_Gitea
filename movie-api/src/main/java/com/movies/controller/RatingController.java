@@ -3,7 +3,7 @@ package com.movies.controller;
 import com.movies.dto.AddRatingRequest;
 import com.movies.dto.RatingResponse;
 import com.movies.service.RatingService;
-import jakarta.validation.Valid; //I use Spring Boot 3 ,so I must use jakarta
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

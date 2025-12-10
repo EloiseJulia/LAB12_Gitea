@@ -24,7 +24,6 @@ public class RatingService {
         this.movieRepository = movieRepository;
     }
 
-    // 1
     public RatingResponse addRating(AddRatingRequest request) {
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() -> new MovieNotFoundException(request.getMovieId()));
@@ -41,7 +40,6 @@ public class RatingService {
         return convertToResponse(savedRating);
     }
 
-    // 2
     public List<RatingResponse> getRatingsByMovieId(Long movieId) {
         if (!movieRepository.existsById(movieId)) {
             throw new MovieNotFoundException(movieId);

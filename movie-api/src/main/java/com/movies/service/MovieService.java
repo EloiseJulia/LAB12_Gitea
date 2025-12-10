@@ -20,21 +20,18 @@ public class MovieService {
         this.movieRepository = movieRepository;
     }
 
-    // 1
     public List<MovieResponse> getAllMovies() {
         return movieRepository.findAll().stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }
 
-    // 2
     public MovieResponse getMovieById(Long id) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() -> new MovieNotFoundException(id));
         return convertToResponse(movie);
     }
 
-    // 3
     public Double getAverageRating(Long movieId) {
         Movie movie = movieRepository.findById(movieId)
                 .orElseThrow(() -> new MovieNotFoundException(movieId));
