@@ -1,0 +1,17 @@
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/MovieApplication.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/controller/MovieController.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/controller/RatingController.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/dto/AddRatingRequest.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/dto/ErrorResponse.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/dto/MovieResponse.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/dto/RatingResponse.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/exception/GlobalExceptionHandler.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/exception/InvalidRatingException.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/exception/MovieException.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/exception/MovieNotFoundException.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/model/Movie.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/model/Rating.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/repository/MovieRepository.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/repository/RatingRepository.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/service/MovieService.java
+/Users/cmh/Documents/系统管理/lab12-exercise2-gitea/movie-api/src/main/java/com/movies/service/RatingService.java
