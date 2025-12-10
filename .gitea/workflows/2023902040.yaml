@@ -1,0 +1,39 @@
+name: Movie API CI/CD
+run-name: ${{ gitea.actor }} is deploying Movie API 
+
+on: [push]
+
+jobs:
+  build-test-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # Stage 1: Build (Compile)
+      - name:  Build (Compile)
+        run: |
+          cd movie-api
+          mvn clean compile
+
+      # Stage 2: Test (Run JUnit tests)
+      - name:  Test (Run JUnit tests)
+        run: |
+          cd movie-api
+          mvn test
+
+      # Stage 3: Package (Build Docker image)
+      # 这一步验证 Docker 镜像能否构建成功，模拟生产环境构建
+      - name:  Package (Build Docker image)
+        run: |
+          cd movie-api
+          # 使用 git commit hash 作为 tag，确保唯一性
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo " Docker image built successfully!"
