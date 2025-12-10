@@ -1,78 +1,58 @@
-# LAB12_Gitea
+# LAB12 Gitea Deployment
 
-**Student:** Charles
+**Student:** Charles  
 **Student ID:** 2023900902
 
-#### Description
-This project deploys a production-ready Git service (Gitea) using Docker Compose. It includes a PostgreSQL database backend, persistent storage, and custom SSH port configuration to run alongside the host system.
+## Overview
+Docker Compose deployment of Gitea with PostgreSQL, persistent volumes, and custom SSH/web ports. Demonstrates infrastructure-as-code for a multi-container service.
 
-The goal is to demonstrate infrastructure-as-code skills by deploying a multi-container application with complex networking requirements.
+## Architecture
+- **Services**
+  1) `gitea-app`: Gitea web & git server  
+  2) `gitea-db`: PostgreSQL backend
+- **Networking**
+  - Network: `gitea-net` (bridge)
+  - Web: host `3000` -> container `3000`
+  - SSH: host `2222` -> container `22` (avoids host SSH conflict)
+- **Persistence**
+  - `postgres-data` (DB)
+  - `gitea-data` (repos & config)
 
-#### Software Architecture
-
-**Services:**
-1.  **Gitea (`gitea-app`)**: The main web application and Git server.
-2.  **PostgreSQL (`gitea-db`)**: Stores user data, repositories metadata, and configurations.
-
-**Networking:**
-*   **Network**: `gitea-net` (Bridge driver).
-*   **Web Port**: Host `3000` -> Container `3000`.
-*   **SSH Port**: Host `2222` -> Container `22`. (Mapped to avoid conflict with host SSH).
-
-**Persistence:**
-*   `postgres-data`: Persists database files.
-*   `gitea-data`: Persists git repositories and custom configuration.
-
-#### Installation
-
-1.  **Clone the repository**
-    ```bash
-    git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
-    cd lab12_-gitea
-    ```
-
-2.  **Configure Environment**
-    Create the `.env` file from the template:
-    ```bash
-    cp .env.example .env
-    # Note: .env contains secrets and is ignored by git
-    ```
-
-3.  **Start Services**
-    ```bash
-    docker compose up -d
-    ```
-
-#### Instructions
-
-**1. Initial Setup**
-*   Open browser to `http://localhost:3000`.
-*   Click **"Install Gitea"**.
-    *   *Note: Database configuration is automatically loaded from environment variables.*
-*   Register the first user (`admin`) which becomes the system administrator.
-
-**2. SSH Configuration**
-*   Generate SSH key on host: `ssh-keygen -t ed25519`.
-*   Add public key (`cat ~/.ssh/id_ed25519.pub`) to Gitea: **Settings -> SSH / GPG Keys**.
-
-**3. Cloning Repositories**
-*   **HTTP**: `git clone http://localhost:3000/admin/test-repo.git`
-*   **SSH**: `git clone ssh://git@localhost:2222/admin/test-repo.git`
-
-#### Testing Results
-
-**Web Connectivity:**
+## Setup
+1) Clone
 ```bash
-$ curl -I http://localhost:3000
-HTTP/1.1 200 OK
-SSH Connectivity:
+git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
+cd lab12_-gitea
+```
+2) Environment
+```bash
+cp .env.example .env   # .env is git-ignored; fill in secrets
+```
+3) Start
+```bash
+docker compose up -d
+```
 
-code
-Bash
-$ ssh -T git@localhost -p 2222
-Hi there, admin! You've successfully authenticated, but Gitea does not provide shell access.
-Troubleshooting
-Issue 1: Gitea Container Crash Loop (Address already in use)
-Symptom: The container kept restarting, logs showed listen tcp :22: bind: address already in use.
-Cause: Conflict between the container's built-in OpenSSH server and Gitea's internal SSH server both trying to bind port 22 inside the container.
-Solution: Modified docker-compose.yml environment variables to set GITEA__server__START_SSH_SERVER=false. This forces Gitea to use the existing system SSH server inside the container.
+## Initial Configuration
+1) Open `http://localhost:3000`  
+2) Click **Install Gitea** (DB settings come from env)  
+3) Create first admin user (`admin`)
+
+## SSH Access
+```bash
+ssh-keygen -t ed25519
+# add ~/.ssh/id_ed25519.pub to Gitea: Settings -> SSH / GPG Keys
+```
+
+## Clone Examples
+- HTTP: `git clone http://localhost:3000/admin/test-repo.git`
+- SSH:  `git clone ssh://git@localhost:2222/admin/test-repo.git`
+
+## Connectivity Check
+```bash
+curl -I http://localhost:3000
+ssh -T git@localhost -p 2222
+```
+
+## Known Fix
+If container crash-looped on SSH port conflict: set `GITEA__server__START_SSH_SERVER=false` in `docker-compose.yml` to use the existing SSH server inside the container.
