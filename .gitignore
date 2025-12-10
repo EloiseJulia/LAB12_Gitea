@@ -1,0 +1,9 @@
+# Environment files
+.env
+# Volume data directories
+postgres-data/
+gitea-data/
+# Logs (if any are generated outside volume)
+*.log
+# System files
+.DS_Store
