@@ -85,19 +85,23 @@ jobs:
             git clone http://localhost:3000/michellez321/LAB-12-gitea.git repo && cp -r repo/* .
           )
       
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
-          name: mybuilder
-          driver: docker-container
-          use: true
-          keep-state: true
-          cleanup: false
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
       
-      - name: Build Docker image
+      - name: Build JAR on runner (Maven package)
         working-directory: ./movie-api
         run: |
-          docker build -t movie-rating-api:latest .
+          mvn -DskipTests package -B
+          echo "✅ JAR built successfully on runner"
+      
+      - name: Build Docker image with DOCKER_BUILDKIT disabled
+        working-directory: ./movie-api
+        run: |
+          DOCKER_BUILDKIT=0 docker build -t movie-rating-api:latest -f Dockerfile.local .
           echo "✅ Docker image built successfully"
       
       - name: Verify Docker image
