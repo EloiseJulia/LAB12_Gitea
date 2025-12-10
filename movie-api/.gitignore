@@ -1,0 +1,8 @@
+# Java / Maven
+target/
+*.log
+.env
+
+# IDEs
+.vscode/
+.idea/
