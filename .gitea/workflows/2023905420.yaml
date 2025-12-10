@@ -12,7 +12,7 @@ jobs:
       - name: Clone & Build
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo
+          cd repo\movie-api
           mvn compile -DskipTests
 
   test:
@@ -23,7 +23,7 @@ jobs:
       - name: Clone & Test
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo
+          cd repo\movie-api
           mvn test
 
   package:
@@ -34,7 +34,7 @@ jobs:
       - name: Clone & Package
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo
+          cd repo\movie-api
           mvn package -DskipTests
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
