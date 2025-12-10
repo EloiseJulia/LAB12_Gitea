@@ -10,4 +10,10 @@ jobs:
       - name: say hello
         run: echo "Hello from Windows runner"
       - name: ping api
-        run: curl -f http://localhost:8080/api/test/ping || echo "API not ready"
+        run: |
+          try {
+            Invoke-WebRequest -Uri http://localhost:8080/api/test/ping -UseBasicParsing
+            echo "API is up"
+          } catch {
+            echo "API not ready"
+          }
