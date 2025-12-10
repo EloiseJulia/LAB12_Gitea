@@ -36,33 +36,33 @@ mvn test
 mvn verify
 ```
 
-Test Coverage
-The project includes comprehensive tests for:
+## Test Coverage
+ The project includes comprehensive tests for:
 
-MovieService (3+ unit tests)
-RatingService (3+ unit tests)
-MovieController (2+ integration tests)
-Error scenarios (2+ tests)
-🐳 Running with Docker
+- MovieService (3+ unit tests)
+- RatingService (3+ unit tests)
+- MovieController (2+ integration tests)
+- Error scenarios (2+ tests)
+## 🐳 Running with Docker
 1. Set up environment variables
 cp .env.example .env
 # Edit .env with your database credentials
 2. Build and run with Docker Compose
 docker-compose up --build
 3. Access the application
-API: http://localhost:8080
-API Endpoints:
-GET /api/movies - List all movies
-POST /api/movies - Create a movie
-GET /api/movies/{id} - Get movie by ID
-PUT /api/movies/{id} - Update movie
-DELETE /api/movies/{id} - Delete movie
-GET /api/movies/search?title={title} - Search movies
-GET /api/movies/{movieId}/ratings - Get movie ratings
-POST /api/movies/{movieId}/ratings - Add rating to movie
-GET /api/ratings/{id} - Get rating by ID
-PUT /api/ratings/{id} - Update rating
-DELETE /api/ratings/{id} - Delete rating
+- API: http://localhost:8080
+- API Endpoints:
+- GET /api/movies - List all movies
+- POST /api/movies - Create a movie
+- GET /api/movies/{id} - Get movie by ID
+- PUT /api/movies/{id} - Update movie
+- DELETE /api/movies/{id} - Delete movie
+- GET /api/movies/search?title={title} - Search movies
+- GET /api/movies/{movieId}/ratings - Get movie ratings
+- POST /api/movies/{movieId}/ratings - Add rating to movie
+- GET /api/ratings/{id} - Get rating by ID
+- PUT /api/ratings/{id} - Update rating
+- DELETE /api/ratings/{id} - Delete rating
 4. Stop the application
 docker-compose down
 🔄 CI/CD Pipeline
@@ -103,7 +103,7 @@ DB_PORT: Database port (default: 5432)
 DB_NAME: Database name (default: moviedb)
 DB_USER: Database user
 DB_PASSWORD: Database password
-🗄️ Database Schema
+## 🗄️ Database Schema
 Movies Table
 CREATE TABLE movies (
     id BIGSERIAL PRIMARY KEY,
@@ -120,7 +120,7 @@ CREATE TABLE ratings (
     movie_id BIGINT NOT NULL,
     FOREIGN KEY (movie_id) REFERENCES movies(id) ON DELETE CASCADE
 );
-🧹 Code Quality
+## 🧹 Code Quality
 Coding Standards
 Meaningful class, method, and variable names
 Consistent formatting (4-space indentation)
@@ -132,7 +132,7 @@ Clear, descriptive commit messages
 Atomic commits (one logical change per commit)
 Regular commits showing progression
 No secrets committed to repository
-🎯 API Examples
+## 🎯 API Examples
 Create a Movie
 curl -X POST http://localhost:8080/api/movies \
   -H "Content-Type: application/json" \
