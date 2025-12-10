@@ -42,16 +42,15 @@ services:
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     ports:
-      - "3000:3000"  # Web UI
-      - "2222:22"    # SSH
+      - "3000:3000" 
+      - "2222:22"  
     depends_on:
       db:
         condition: service_healthy
     networks:
       - gitea-network
 
-  # Gitea Actions Runner
-# Gitea Actions Runner (修正后的配置)
+# Gitea Actions Runner (重新包含 extra_hosts)
   act_runner:
     image: gitea/act_runner:latest
     container_name: gitea-act-runner
@@ -60,15 +59,16 @@ services:
       gitea:
         condition: service_started
     environment:
-      # 🌟 修正 1：使用官方变量名 RUNNER_TOKEN 和 GITEA_URL
-      RUNNER_TOKEN: PfIqo7QbqKty0MHhulRapfsSuw6Flrgp2zKRaqVW
-      GITEA_URL: http://gitea:3000
+      # 重新使用官方变量名 GITEA_RUNNER_REGISTRATION_TOKEN
+      GITEA_RUNNER_REGISTRATION_TOKEN: 9QLjhSdQvHjTN7qpeSczNoaMf9A6VGm6j4xLh6iU
+      GITEA_INSTANCE_URL: http://gitea:3000 # 这个用于注册，可以保留 gitea
     volumes:
       - act-runner-data:/data
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - gitea-network
-    # ⚠️ 移除 extra_hosts，因为网络内部服务名可以直接解析
+    extra_hosts: # 重新添加这个，以防万一
+      - "gitea:172.20.0.4"
     command: ["daemon"]
 
 volumes:
