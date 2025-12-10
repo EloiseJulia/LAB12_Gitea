@@ -1,4 +1,3 @@
-```markdown
 📚 **README: Movie API & Gitea Deployment**  
 **Student:** Danny  
 **Student ID:** 2023905333  
