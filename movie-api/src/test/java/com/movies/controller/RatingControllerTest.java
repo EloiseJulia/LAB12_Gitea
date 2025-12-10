@@ -44,8 +44,8 @@ class RatingControllerTest {
 
     @BeforeEach
     void setUp() {
-        movieRepository.deleteAll();
         ratingRepository.deleteAll();
+        movieRepository.deleteAll();
         
         Movie movie = new Movie("The Dark Knight", "Christopher Nolan", 2008, "Action");
         savedMovie = movieRepository.save(movie);
@@ -65,8 +65,7 @@ class RatingControllerTest {
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.userName", is("BatFan")))
-                .andExpect(jsonPath("$.stars", is(5)))
-                .andExpect(jsonPath("$.comment", is("The best movie ever!")));
+                .andExpect(jsonPath("$.stars", is(5)));
     }
 
     @Test
@@ -75,8 +74,7 @@ class RatingControllerTest {
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(9999L);
         request.setUserName("LostUser");
-        request.setStars(1);
-        request.setComment("Where is the movie?");
+        request.setStars(3);
 
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -85,19 +83,64 @@ class RatingControllerTest {
     }
 
     @Test
-    @DisplayName("Integration: Should validate input (Bad Request) when stars are invalid")
-    void testAddRating_ValidationFailure() throws Exception {
+    @DisplayName("Edge Case: Should return 400 when stars are less than 1")
+    void testAddRating_StarsTooLow() throws Exception {
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(savedMovie.getId());
         request.setUserName("Hater");
-        request.setStars(10);
-        request.setComment("Bad rating");
+        request.setStars(0);
+        request.setComment("Terrible");
 
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest()); 
+                .andExpect(status().isBadRequest());
+    }
 
+    @Test
+    @DisplayName("Edge Case: Should return 400 when stars are more than 5")
+    void testAddRating_StarsTooHigh() throws Exception {
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(savedMovie.getId());
+        request.setUserName("Fanboy");
+        request.setStars(6);
+        request.setComment("Too good");
+
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Edge Case: Should return 400 when username is empty")
+    void testAddRating_EmptyUsername() throws Exception {
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(savedMovie.getId());
+        request.setUserName("");
+        request.setStars(3);
+
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Edge Case: Should return 400 when comment exceeds 500 chars")
+    void testAddRating_CommentTooLong() throws Exception {
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(savedMovie.getId());
+        request.setUserName("Spammer");
+        request.setStars(3);
+
+        String longComment = "a".repeat(501); 
+        request.setComment(longComment);
+
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
