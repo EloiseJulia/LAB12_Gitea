@@ -1,0 +1,116 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "2023903694" ]
+    paths:
+      - 'movie-api/**'
+      - '.gitea/workflows/**'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      # ----------------------------------------
+      # 1. Clone the repository
+      # ----------------------------------------
+      - name: Checkout repository
+        run: |
+          echo "📦 Cloning repository from Gitea..."
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "✅ Repository cloned successfully!"
+
+      # ----------------------------------------
+      # 2. Install Java JDK 21 and Maven
+      # ----------------------------------------
+      - name: Install Java JDK 21 and Maven
+        run: |
+          echo "🔧 Installing Adoptium JDK 21 and Maven..."
+          apt update
+          apt install -y wget gnupg ca-certificates
+          wget -O - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor > /usr/share/keyrings/adoptium.gpg
+          OS_CODENAME=$(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release)
+          echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb ${OS_CODENAME} main" > /etc/apt/sources.list.d/adoptium.list
+          apt update
+          apt install -y temurin-21-jdk maven
+          java -version
+          mvn -v
+
+      # ----------------------------------------
+      # 3. Install Docker (for Docker image building)
+      # ----------------------------------------
+      - name: Install Docker
+        run: |
+          echo "🐳 Installing Docker..."
+          apt update
+          apt install -y docker.io
+          docker --version
+
+      # ----------------------------------------
+      # 4. Build stage - compile the project
+      # ----------------------------------------
+      - name: Build project
+        run: |
+          echo "🔨 Building project..."
+          
+          if [ -d "movie-api" ]; then
+            cd movie-api
+            echo "📂 Entered the movie-api directory"
+          fi
+          
+          echo "🧹 Cleaning project..."
+          mvn clean
+          
+          echo "🔨 Compiling project..."
+          mvn compile
+
+      # ----------------------------------------
+      # 5. Test stage - run all JUnit tests
+      # ----------------------------------------
+      - name: Run tests
+        run: |
+          echo "🧪 Running tests..."
+          
+          if [ -d "movie-api" ]; then
+            cd movie-api
+          fi
+          
+          mvn test  
+
+      # ----------------------------------------
+      # 6. Package stage - build Docker image
+      # ----------------------------------------
+      - name: Package and build Docker image
+        run: |
+          echo "📦 Packaging project and building Docker image..."
+          
+          if [ -d "movie-api" ]; then
+            cd movie-api
+          fi
+          
+          echo "📦 Creating JAR package..."
+          mvn package -DskipTests
+          
+          echo "🐳 Building Docker image..."
+
+          if [ -f "Dockerfile" ]; then
+            docker build -t movie-api:${{ gitea.sha }} .
+            echo "✅ Docker image built successfully!"
+          else
+            echo "❌ Dockerfile not found in $(pwd)"
+            echo "📁 Available files:"
+            ls -la
+            exit 1  
+          fi
+
+      # ----------------------------------------
+      # 7. Completion
+      # ----------------------------------------
+      - name: Completion
+        run: |
+          echo "🎉 Pipeline execution completed successfully!"
+          echo "📊 Status:"
+          echo "  Branch: ${{ gitea.ref_name }}"
+          echo "  Commit: ${{ gitea.sha }}"
+          echo "  Docker image tag: movie-api:${{ gitea.sha }}"
