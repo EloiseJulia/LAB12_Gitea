@@ -101,7 +101,7 @@ jobs:
       - name: Build Docker image with DOCKER_BUILDKIT disabled
         working-directory: ./movie-api
         run: |
-          DOCKER_BUILDKIT=0 docker build -t movie-rating-api:latest -f Dockerfile.local .
+          DOCKER_BUILDKIT=0 docker build -t movie-rating-api:latest .
           echo "✅ Docker image built successfully"
       
       - name: Verify Docker image

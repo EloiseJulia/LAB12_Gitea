@@ -1,21 +1,12 @@
-# Stage 1: Build with JDK 21 (Debian base, more stable to pull)
-FROM maven:3.9.6-eclipse-temurin-21 AS build
-WORKDIR /app
-
-COPY pom.xml .
-# RUN mvn dependency:go-offline -B  # removed to avoid CI SSL failure
-
-COPY src ./src
-RUN mvn clean package -DskipTests
-
-# Stage 2: Runtime
+# Runtime stage only
+# (JAR is pre-built on runner via mvn package, then copied here)
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 RUN addgroup --system spring && adduser --system --ingroup spring spring
 USER spring
 
-COPY --from=build /app/target/*.jar app.jar
+COPY target/*.jar app.jar
 
 EXPOSE 8080
 
