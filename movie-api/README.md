@@ -19,6 +19,26 @@ This project includes several advanced features beyond the basic requirements:
 * **🛡️ Security**: BCrypt password hashing and CORS configuration for frontend integration.
 
 ---
+## 🛠️ Tech Stack
+
+**Backend:**
+* Java 21
+* Spring Boot 3
+* Spring Security + JWT (io.jsonwebtoken)
+* Spring Data JPA
+* PostgreSQL (Production) / H2 (Testing)
+
+**Frontend:**
+* Vue.js 3 (Composition API)
+* Vite
+* Nginx (Production Server)
+
+**DevOps:**
+* Docker & Docker Compose
+* Gitea Actions (CI/CD)
+* Maven Multi-stage Build
+
+---
 
 ## 🚀 How to Run the Application (Docker)
 
