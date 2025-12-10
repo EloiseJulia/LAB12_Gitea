@@ -13,13 +13,11 @@ jobs:
     steps:
       - name: Fetch Source Code
         run: |
-          # Calculate Host IP dynamically
           POD_IP=$(hostname -i | awk '{print $1}')
-          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')  # 5. 修改了变量名 (GATEWAY_IP -> HOST_ADDR)
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
           
           echo "Connecting to Gitea at: $HOST_ADDR"
           
-          # Clone repository using calculated IP
           git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
       - name: Compile Artifacts
