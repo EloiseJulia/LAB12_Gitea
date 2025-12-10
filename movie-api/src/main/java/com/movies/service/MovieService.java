@@ -4,6 +4,8 @@ import com.movies.model.Movie;
 import com.movies.repository.MovieRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class MovieService {
     private final MovieRepository repo;
@@ -19,5 +21,9 @@ public class MovieService {
 
     public Movie saveMovie(Movie movie) {
         return repo.save(movie);
+    }
+
+    public List<Movie> findAll() {
+        return repo.findAll();
     }
 }
