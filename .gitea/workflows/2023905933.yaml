@@ -40,7 +40,15 @@ jobs:
       - name: Execute JUnit Suite
         run: |
           cd movie-api
-          mvn -B test
+          mvn -B test jacoco:report
+          
+          echo "Checking for coverage report..."
+          if [ -f "target/site/jacoco/index.html" ]; then
+            echo "JaCoCo Report generated successfully at target/site/jacoco/index.html"
+          else
+            echo "Failed to generate JaCoCo Report"
+            exit 1
+          fi
 
   package-phase:
     name: Container Packaging
