@@ -61,4 +61,16 @@ class MovieServiceTest {
         assertThat(movies).hasSize(2);
         assertThat(movies).extracting("title").containsExactly("A", "B");
     }
+    
+    @Test
+    void shouldReturnNullWhenNoRatingsForAverage() {
+        Movie movie = new Movie("Test Movie", "Test Director", 2020, "Test");
+        movie.setId(1L);
+        given(movieRepository.findById(1L)).willReturn(Optional.of(movie));
+        given(ratingRepository.findByMovieId(1L)).willReturn(List.of());
+
+        Double averageRating = movieService.getAverageRating(1L);
+
+        assertThat(averageRating).isNull();
+    }
 }
