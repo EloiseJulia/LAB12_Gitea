@@ -81,8 +81,8 @@ The pipeline consists of three distinct phases:
 **Decision:** Instead of relying on static DNS names (which failed in the isolated container environment), I implemented a dynamic gateway discovery mechanism (`hostname -i`). This ensures the pipeline automatically detects the correct host address for Git operations, regardless of the underlying network infrastructure.
 
 ### 2. Database Environment Strategy
-**Assumption:** Development speed requires fast feedback, while production requires data persistence.
-**Decision:** I adopted a dual-database strategy:
+**Assumption:** Development speed requires fast feedback, while production requires data persistence.  
+**Decision:** I adopted a dual-database strategy:  
 * **Testing:** Utilizes **H2 (In-Memory)** to ensure unit tests are transient, fast, and dependency-free.
 * **Production:** Utilizes **PostgreSQL** via Docker Compose to guarantee data persistence and reliability in the deployment environment.
 
