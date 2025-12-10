@@ -4,22 +4,18 @@ on:
   push:
     branches:
       - main
-      - 2023905317
+      - 2023905317 # 确保这是您推送的分支名
 
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # 必须与 Runner 标签匹配
 
     steps:
-      # 1. 检出代码 (Build Stage)
+      # 1. 检出代码 (Build Stage) - 修正：删除所有自定义参数
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          # 🚀 关键修复：强制使用 IP 地址和正确的仓库路径，彻底解决 DNS 解析问题
-          repository: Jacob/lab12-gitea          # 请确保 Jacob 是您的实际用户名
-          server-url: http://172.20.0.4:3000   # 👈 必须使用 Gitea 容器 IP
-          path: movie-api
+        # Gitea Actions 会自动使用内置 Token 拉取代码，不需要 with 参数
 
       # 2. 设置 Java 环境 (Build Stage)
       - name: Set up Java 17
@@ -30,13 +26,11 @@ jobs:
           cache: 'maven'
 
       # 3. Maven Build & Test (Test Stage)
-      #    运行 mvn clean verify，强制使用 H2 数据库进行测试，并确保测试失败时流水线中止。
       - name: Run Maven Build and Unit Tests
         run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: ./movie-api
+        working-directory: ./movie-api # 假设您的 pom.xml 位于 movie-api 文件夹内
         
       # 4. 🌟 关键：Package Stage - 构建 Docker 镜像
-      #    这验证了您的 Dockerfile 是可用的，并且 JAR 文件已正确生成。
       - name: Build Docker Image
         run: docker build -t movie-api:latest .
         working-directory: ./movie-api
