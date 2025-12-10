@@ -50,7 +50,7 @@ services:
     networks:
       - gitea-network
 
-# Gitea Actions Runner (重新包含 extra_hosts)
+# Gitea Actions Runner (最终稳定版本)
   act_runner:
     image: gitea/act_runner:latest
     container_name: gitea-act-runner
@@ -59,17 +59,19 @@ services:
       gitea:
         condition: service_started
     environment:
-      # 重新使用官方变量名 GITEA_RUNNER_REGISTRATION_TOKEN
-      GITEA_RUNNER_REGISTRATION_TOKEN: 9QLjhSdQvHjTN7qpeSczNoaMf9A6VGm6j4xLh6iU
-      GITEA_INSTANCE_URL: http://gitea:3000 # 这个用于注册，可以保留 gitea
+      RUNNER_TOKEN: ZF3iOMcTTnezNhII3tD5vYnSFAXGNulaEchztT3k
+      GITEA_URL: http://gitea:3000
+      RUNNER_NAME: Gitea-Lab12-Runner-Jacob 
     volumes:
       - act-runner-data:/data
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - gitea-network
-    extra_hosts: # 重新添加这个，以防万一
-      - "gitea:172.20.0.4"
-    command: ["daemon"]
+    # 🌟 关键修正：强制设置工作目录为数据卷路径
+    working_dir: /data 
+    # 🌟 关键修正：只运行 daemon，它现在会在 /data 中找到配置文件
+    command: ["/usr/local/bin/act_runner", "daemon"]
+
 
 volumes:
   gitea-postgres-data:
