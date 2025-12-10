@@ -1,0 +1,94 @@
+name: Movie Rating API - Build, Test & Package
+
+on:
+  push:
+    branches:
+      - 2023902038
+
+jobs:
+  build-test-package:
+    name: Build, Test, and Package
+    runs-on: ubuntu-latest
+
+    env:
+      MAVEN_OPTS: "-Dfile.encoding=UTF-8"
+      WORK_DIR: movie-api
+
+    steps:
+      # ----------------------------------------
+      # 1. Checkout Code
+      # ----------------------------------------
+      - name: 1. Checkout Code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      # ----------------------------------------
+      # 2. Set up JDK 21 and Maven
+      # ----------------------------------------
+      - name: 2. Install JDK 21 and Maven
+        run: |
+          sudo apt update
+          sudo apt install -y openjdk-21-jdk maven docker.io docker-compose
+          java -version
+          mvn -v
+          docker --version
+          docker-compose --version
+
+      # ----------------------------------------
+      # 3. Run Unit and Integration Tests
+      # ----------------------------------------
+      - name: 3. Run JUnit Tests
+        run: |
+          cd ${{ env.WORK_DIR }}
+          mvn test
+          # Ensure tests actually ran
+          if [ ! -d target/surefire-reports ]; then
+            echo "❌ No test reports found – tests may have been skipped!"
+            exit 1
+          fi
+
+      # ----------------------------------------
+      # 4. Build Docker Image and Test with Docker Compose
+      # ----------------------------------------
+      - name: 4. Build and Test with Docker Compose
+        run: |
+          cd ${{ env.WORK_DIR }}
+
+          # Build the JAR (skip tests to avoid re-running)
+          mvn package -DskipTests
+
+          # Build Docker image
+          docker build -t movie-api:test .
+
+          # Create .env from template for CI
+          cp .env.example .env
+
+          # Start services in detached mode
+          docker compose up -d
+
+          # Wait for application to initialize (adjust if needed)
+          sleep 20
+
+          # Check if both containers are running
+          if ! docker compose ps | grep -q "Up"; then
+            echo "❌ One or more containers failed to start"
+            docker compose logs
+            exit 1
+          fi
+
+          # Optional: Verify the app is responding (requires /actuator/health or a known endpoint)
+          # If you don't have actuator, use a simple endpoint like /movies
+          if curl -s http://localhost:8080/movies | grep -q '"content"'; then
+            echo "✅ Application is responding and likely connected to DB"
+          elif curl -s http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
+            echo "✅ Application health check passed"
+          else
+            echo "⚠️ Could not confirm app health – checking logs..."
+            docker compose logs app
+            # Don't fail immediately if you don't have a public health endpoint
+            # But if you do, this should be strict
+          fi
+
+          # Clean up
+          docker compose down -v
