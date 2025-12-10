@@ -12,7 +12,9 @@ jobs:
       - name: Checkout code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.repository }}
       - name: Build with Maven
-        run: cd ${{ gitea.repository }} && mvn compile -DskipTests
+        run: |
+          cd ${{ gitea.repository }}
+          mvn compile -DskipTests
 
   test:
     name: Test
@@ -22,7 +24,9 @@ jobs:
       - name: Checkout code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.repository }}
       - name: Run tests
-        run: cd ${{ gitea.repository }} && mvn test
+        run: |
+          cd ${{ gitea.repository }}
+          mvn test
 
   package:
     name: Package
@@ -32,7 +36,9 @@ jobs:
       - name: Checkout code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.repository }}
       - name: Build JAR
-        run: cd ${{ gitea.repository }} && mvn package -DskipTests
+        run: |
+          cd ${{ gitea.repository }}
+          mvn package -DskipTests
       - name: Build Docker image
         run: |
           cd ${{ gitea.repository }}
