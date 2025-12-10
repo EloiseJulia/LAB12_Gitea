@@ -2,7 +2,8 @@ name: Movie API CI/CD
 
 on:
   push:
-    branches: 2023900902
+    branches:
+      - 2023900902
 
 jobs:
   build:
@@ -16,7 +17,7 @@ jobs:
 
       - name: Build with Maven
         run: |
-          cd movie_api
+          cd movie-api
           mvn compile -DskipTests
 
   test:
@@ -31,7 +32,7 @@ jobs:
 
       - name: Run tests
         run: |
-          cd movie_api
+          cd movie-api
           mvn test
 
   package:
@@ -46,12 +47,12 @@ jobs:
 
       - name: Build JAR
         run: |
-          cd movie_api
+          cd movie-api
           mvn package -DskipTests
 
       - name: Build Docker image
         run: |
-          cd movie_api
-          docker build -t movie_api:latest .
-          docker build -t movie_api:${{ gitea.sha }} .
+          cd movie-api
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
