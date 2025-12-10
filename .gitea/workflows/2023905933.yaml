@@ -1,60 +1,68 @@
-name: Movie API CI/CD Pipeline
+name: Movie System CI/CD Workflow
 
 on:
   push:
-    branches:
-      - '2023905933'
-
-env:
-  GITEA_HOST_NAME: gitea_app
+    branches: ['2023905933']
 
 jobs:
-  build:
-    name: Build Stage
+  build-phase:
+    name: Compilation Phase
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
     steps:
-      - name: Checkout code
+      - name: Fetch Source Code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://${{ env.GITEA_HOST_NAME }}:3000/${{ gitea.repository }}.git .
+          # Calculate Host IP dynamically
+          POD_IP=$(hostname -i | awk '{print $1}')
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')  # 5. 修改了变量名 (GATEWAY_IP -> HOST_ADDR)
+          
+          echo "Connecting to Gitea at: $HOST_ADDR"
+          
+          # Clone repository using calculated IP
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
-      - name: Build with Maven
+      - name: Compile Artifacts
         run: |
           cd movie-api
-          mvn compile -DskipTests
-
-  test:
-    name: Test Stage
+          mvn -B compile -DskipTests
+    name: Verification Phase
     runs-on: ubuntu-latest
-    needs: build
+    needs: build-phase
     container:
       image: maven:3.9-eclipse-temurin-21
     steps:
-      - name: Checkout code
+      - name: Fetch Source Code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://${{ env.GITEA_HOST_NAME }}:3000/${{ gitea.repository }}.git .
-      - name: Run JUnit Tests
+          POD_IP=$(hostname -i | awk '{print $1}')
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
+          
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
+
+      - name: Execute JUnit Suite
         run: |
           cd movie-api
-          mvn test
+          mvn -B test
 
-  package:
-    name: Package Stage
+  package-phase:
+    name: Container Packaging
     runs-on: ubuntu-latest
-    needs: test
+    needs: test-phase
     container:
       image: docker:24-cli
     steps:
-      - name: Checkout code
+      - name: Fetch Source Code
         run: |
           apk add --no-cache git
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://${{ env.GITEA_HOST_NAME }}:3000/${{ gitea.repository }}.git .
+          POD_IP=$(hostname -i | awk '{print $1}')
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
+          
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
-      - name: Build Docker Image
+      - name: Build Application Image
         env:
           DOCKER_HOST: unix:///var/run/docker.sock
         run: |
           cd movie-api
           docker build -t movie-api:${{ gitea.sha }} .
-          echo " Docker image built successfully!"
+          echo "Image build complete."
