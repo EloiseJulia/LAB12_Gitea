@@ -21,3 +21,12 @@ Thumbs.db
 
 # Docker related
 docker-compose.override.yml
+
+.runner
+act_runner
+config.yaml
+
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
