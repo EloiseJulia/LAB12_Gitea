@@ -1,7 +1,6 @@
 package com.movies.service;
 
 import com.movies.dto.AddRatingRequest;
-import com.movies.dto.RatingResponse;
 import com.movies.exception.MovieNotFoundException;
 import com.movies.model.Movie;
 import com.movies.model.Rating;
@@ -16,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
