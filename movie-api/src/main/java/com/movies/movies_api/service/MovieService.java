@@ -19,6 +19,11 @@ public class MovieService {
         this.movieRepository = movieRepository;
     }
 
+    public MovieResponse addMovie(Movie movie) {
+        Movie savedMovie = movieRepository.save(movie);
+        return convertToResponse(savedMovie);
+    }
+
     public List<MovieResponse> getAllMovies() {
         return movieRepository.findAll()
                 .stream()
