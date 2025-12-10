@@ -1,39 +1,19 @@
-# Java
-target/
-*.jar
-*.war
-*.ear
-*.class
-.mvn/
-mvnw
-mvnw.cmd
-
-# IDE
-.idea/
-*.iml
-.vscode/
-*.swp
-*.swo
-.project
-.classpath
-.settings/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Environment
+# Environment files
 .env
-*.log
-logs/
+*.env.local
 
-# Docker
+# Docker Compose
 docker-compose.override.yml
 
-# Database
-*.db
-*.sqlite
+# Logs
+*.log
 
-# Test
-coverage/
-test-results/
+# IDE files
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+
+# Temporary files
+tmp/
