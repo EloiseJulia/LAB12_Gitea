@@ -1,15 +1,23 @@
-version: '3.9'
-
 services:
   db:
     image: postgres:16
     container_name: movie-db
+    # 1. Use environment variables, do not hardcode
     environment:
-      POSTGRES_DB: moviedb
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
+    # 2. Add volume for persistence
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # Healthcheck to ensure DB is ready before API starts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   movie-api:
     build: .
@@ -19,4 +27,9 @@ services:
     env_file:
       - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy # Wait for DB to be healthy
+
+# Define the volume
+volumes:
+  db_data:
