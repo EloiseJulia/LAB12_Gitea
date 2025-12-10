@@ -17,7 +17,8 @@ This project includes several advanced features beyond the basic requirements:
 * **💻 Frontend Application**: A responsive **Vue.js** SPA served via Nginx to browse movies and submit ratings.
 * **🐘 Production Database**: Uses **PostgreSQL** in Docker (persists data via volumes), while keeping **H2** for fast local unit testing.
 * **🛡️ Security**: BCrypt password hashing and CORS configuration for frontend integration.
-
+* **✅ Test Coverage Report**: Integrated `JaCoCo` plugin to generate code coverage reports during the `test` stage. The report is uploaded as a pipeline artifact.
+* **📖 API Documentation**: Integrated **Swagger/OpenAPI** (SpringDoc) for interactive API testing and documentation.
 ---
 ## 🛠️ Tech Stack
 
@@ -58,8 +59,10 @@ docker compose up --build
 ```
 
 ### 3. Access the Application
-* **ontend UI: http://localhost:5173 (Use this!)**
-* **Backend API: http://localhost:8080/api/movies**
+### 3. Access the Application
+* **Frontend UI**: [http://localhost:5173](http://localhost:5173) (Use this!)
+* **Backend API**: [http://localhost:8080/api/movies](http://localhost:8080/api/movies)
+* **Swagger UI**: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) (Interactive Docs)
 
 ### Test Credentials:
 * **You can register a new user via the UI, or use:**
@@ -134,6 +137,17 @@ The Gitea Actions workflow (`.gitea/workflows/2023905330.yaml`) automates the fo
 - **Environment-Based Configuration**:
   - For Docker: Secrets are managed via the `.env` file.
   - For the Spring Boot `prod` profile: Configuration is handled via `application-prod.properties`, with values injected through environment variables.
+
+---
+## 📖 Interactive API Documentation (Swagger)
+
+This project integrates **SpringDoc OpenAPI**. You can test APIs directly in the browser without Postman.
+
+**How to authenticate in Swagger:**
+1. Call `POST /api/auth/login` to get a token.
+2. Click the green **Authorize** button at the top.
+3. Paste the token into the value box (no "Bearer" prefix needed) and click **Authorize**.
+4. Now you can test protected endpoints like `POST /api/ratings`.
 
 ---
 ## 📚 API Endpoints (Quick Reference)
