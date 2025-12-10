@@ -46,9 +46,32 @@ services:
     networks:
       - gitea-network
 
+  runner:
+    image: gitea/act_runner:nightly
+    container_name: gitea-runner
+    restart: unless-stopped
+    depends_on:
+      - gitea
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - runner-data:/data
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=${GITEA_RUNNER_TOKEN}
+      - GITEA_RUNNER_NAME=exam-runner
+      - GITEA_RUNNER_LABELS=self-hosted:docker://node:20-bullseye
+    networks:
+      - gitea-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://gitea:3000"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres-data:
   gitea-data:
+  runner-data:
 
 networks:
   gitea-network:
