@@ -1,53 +1,59 @@
-package com.movies.movie_api.controller;
+package com.movies.movie_api.controller; // ⚠️ 注意：如果你的包名不同，请保留你原本的 package 声明
 
-import com.movies.movie_api.model.Movie;
+import com.movies.movie_api.model.Movie; // ⚠️ 请确认 import 路径与你的项目结构一致
 import com.movies.movie_api.repository.MovieRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// 启动真实环境，但不强制监听 Web 端口，减少依赖报错的概率
 @SpringBootTest
-// 每次测试后清理环境
+@AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+// 🔥 核心修改：强制使用 H2 内存数据库，覆盖所有外部配置
+@TestPropertySource(properties = {
+    "spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1",
+    "spring.datasource.driver-class-name=org.h2.Driver",
+    "spring.datasource.username=sa",
+    "spring.datasource.password=",
+    "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+    "spring.jpa.hibernate.ddl-auto=create-drop"
+})
 class MovieControllerIntegrationTest {
 
-    // 注入 Controller，如果 Spring 启动失败，这里会报错
     @Autowired
-    private MovieController movieController;
+    private MockMvc mockMvc;
 
-    // 注入 Repository，用于测试数据库集成
     @Autowired
     private MovieRepository movieRepository;
 
-    // --- 测试 1: 验证上下文加载 (Context Load) ---
-    // 只要这个测试通过，说明 App、H2 数据库、Bean 配置都没问题
-    @Test
-    @DisplayName("Integration: Application Context and Controller should load")
-    void contextLoads() {
-        // 断言 controller 不为空，说明被 Spring 成功管理了
-        assertNotNull(movieController, "MovieController should be injected");
+    @BeforeEach
+    void setUp() {
+        movieRepository.deleteAll();
+        // 插入测试数据
+        Movie movie1 = new Movie("The Shawshank Redemption", "Frank Darabont", 1994, "Drama");
+        Movie movie2 = new Movie("The Godfather", "Coppola", 1972, "Crime");
+        movieRepository.save(movie1);
+        movieRepository.save(movie2);
     }
 
-@Test
-    @DisplayName("Integration: Should save and retrieve data from database")
-    void shouldPersistToDatabase() {
-        // Arrange
-        Movie movie = new Movie("Test Movie", "Director", 2024, "Action");
-        
-        // Act
-        // 1. save 方法会返回保存后的对象（包含生成的 ID）
-        Movie savedMovie = movieRepository.save(movie);
-        
-        // 2. 根据刚才生成的 ID 去查，而不是简单粗暴地取 get(0)
-        Movie found = movieRepository.findById(savedMovie.getId()).orElse(null);
-
-        // Assert
-        assertNotNull(found);
-        assertEquals("Test Movie", found.getTitle());
+    @Test
+    @DisplayName("Integration: Should return all movies via GET /api/movies")
+    void shouldReturnAllMovies() throws Exception {
+        mockMvc.perform(get("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].title", is("The Shawshank Redemption")));
     }
 }
