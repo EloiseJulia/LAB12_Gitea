@@ -10,9 +10,9 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.repository }}
       - name: Build with Maven
-        run: mvn compile -DskipTests
+        run: cd ${{ gitea.repository }} && mvn compile -DskipTests
 
   test:
     name: Test
@@ -20,9 +20,9 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.repository }}
       - name: Run tests
-        run: mvn test
+        run: cd ${{ gitea.repository }} && mvn test
 
   package:
     name: Package
@@ -30,11 +30,12 @@ jobs:
     needs: test
     steps:
       - name: Checkout code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.repository }}
       - name: Build JAR
-        run: mvn package -DskipTests
+        run: cd ${{ gitea.repository }} && mvn package -DskipTests
       - name: Build Docker image
         run: |
+          cd ${{ gitea.repository }}
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
