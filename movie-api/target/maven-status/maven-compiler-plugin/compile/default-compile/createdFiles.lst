@@ -1,0 +1,10 @@
+com/movies/service/MovieService.class
+com/movies/controller/MovieController.class
+com/movies/repository/MovieRepository.class
+com/movies/entity/Rating.class
+com/movies/repository/RatingRepository.class
+com/movies/MovieApiApplication.class
+com/movies/entity/Movie.class
+com/movies/exception/MovieNotFoundException.class
+com/movies/service/RatingService.class
+com/movies/exception/RatingNotFoundException.class
