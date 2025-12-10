@@ -6,27 +6,30 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-        with:
-          path: movie-api
-
-      - name: Setup JDK 17
-        uses: actions/setup-java@v3
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Repo info
+        run: |
+          echo "Workspace: $(pwd)"
+          echo "Listing files:"; ls -la
 
       - name: Build (compile)
-        working-directory: movie-api
-        run: mvn -B -DskipTests package
+        run: |
+          set -e
+          cd movie-api
+          echo "Running mvn -B -DskipTests package"
+          mvn -B -DskipTests package
 
       - name: Test (mvn test)
-        working-directory: movie-api
-        run: mvn -B test
+        run: |
+          set -e
+          cd movie-api
+          echo "Running mvn -B test"
+          mvn -B test
 
       - name: Package Docker image
-        working-directory: movie-api
-        run: docker build -t movie-api:ci .
+        run: |
+          set -e
+          cd movie-api
+          echo "Building docker image movie-api:ci"
+          docker build -t movie-api:ci .
