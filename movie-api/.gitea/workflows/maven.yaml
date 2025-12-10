@@ -1,0 +1,23 @@
+name: Build and Test Movie API
+run-name: ${{ gitea.actor }} is testing the code 🚀
+
+on: [push]
+
+jobs:
+  build-movie-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: mvn clean package -DskipTests
+
+      - name: Verify Jar file
+        run: ls -l target/*.jar
