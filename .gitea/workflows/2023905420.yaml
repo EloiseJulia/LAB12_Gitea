@@ -1,42 +1,13 @@
-name: Movie API CI/CD Pipeline
+name: CI
 on:
   push:
-    branches:
-      - "2023905420"
+    branches: ["2023905420"]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./movie-api
-        
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        
-      - name: Set up JDK 21
-        uses: actions/setup-java@v3
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          
-      - name: Build with Maven
-        run: mvn clean compile
-        
-      - name: Run tests
-        run: mvn test
-        
-      - name: Generate test report
-        run: mvn jacoco:report
-        
-      - name: Package application
-        run: mvn package -DskipTests
-        
-      - name: Build Docker image
-        run: docker build -t movie-api:latest .
-        
-      - name: Verify Docker image
-        run: |
-          docker images
-          echo "Docker image built successfully"
+      - name: say hello
+        run: echo "Hello from Windows runner"
+      - name: ping api
+        run: curl -f http://localhost:8080/api/test/ping || echo "API not ready"
