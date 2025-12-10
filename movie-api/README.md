@@ -3,24 +3,26 @@
 ## Run tests (no Docker)
 ```bash
 ./mvnw test
+# Windows: mvnw.cmd test
 ```
-Windows 可用 `mvnw.cmd test`。
 
-## 启动应用（带 PostgreSQL，Docker Compose）
+## Run with PostgreSQL (Docker Compose)
 ```bash
-cp .env.example .env   # 首次准备环境变量
+cp .env.example .env   # first-time env setup
 docker compose up --build
 ```
-应用默认在 http://localhost:8080，数据保存在卷 `db-data`。
+App: http://localhost:8080  
+Data is persisted in volume `db-data`.
 
-## 配置文件
-- 开发环境：`src/main/resources/application.properties`（H2 内存库）。
-- 生产配置：`src/main/resources/application-prod.properties`，从环境变量 `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD` 读取。
+## Configuration
+- Dev: `src/main/resources/application.properties` (H2 in-memory)
+- Prod: `src/main/resources/application-prod.properties` using env vars `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD`
 
-## CI 流程
-- 触发：push 到 `2023903116` 分支。
-- 阶段：Build (`./mvnw compile`) → Test (`./mvnw test`) → Package (`./mvnw package -DskipTests` + `docker build`) → Compose 验证（`docker compose up -d --build` 然后 down）。
+## CI Pipeline
+- Trigger: push to branch `2023903116`
+- Stages: Build (`./mvnw compile`) → Test (`./mvnw test`) → Package (`./mvnw package -DskipTests` + `docker build`) → Compose verification (`docker compose up -d --build` then down)
 
-## 注意
-- `.env` 不提交，模板参考 `.env.example`。
-- 本地如未安装 Docker，可直接用 `./mvnw spring-boot:run`（使用 H2）。
+## Notes
+- Do not commit `.env`; use `.env.example` as the template.
+- If Docker is unavailable, you can run dev locally: `./mvnw spring-boot:run` (uses H2).
+- Assumptions/decisions: prod database is PostgreSQL via `docker-compose` (no seed data by default); dev profile uses H2 in-memory.
