@@ -11,7 +11,7 @@ on:
 jobs:
   build:
     name: Build and Compile
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     
     steps:
       - name: Checkout code
@@ -36,7 +36,7 @@ jobs:
   test:
     name: Run Tests
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     
     steps:
       - name: Checkout code
@@ -69,7 +69,7 @@ jobs:
   package:
     name: Build Docker Image
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     
     steps:
       - name: Checkout code
