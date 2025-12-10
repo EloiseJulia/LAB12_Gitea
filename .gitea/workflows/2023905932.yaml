@@ -1,5 +1,9 @@
 name: Exam CI/CD Pipeline
-on: [push]
+
+on:
+  push:
+    branches:
+      - '2023905932'
 
 jobs:
   build:
