@@ -2,6 +2,10 @@
 
 A production-ready movie rating API built with Spring Boot, Docker, and CI/CD.
 
+## Author
+    Name:Noah
+    Student_ID:2023901706
+
 ## How to run
 
 ### Local development
@@ -31,5 +35,4 @@ The pipeline includes:
 2. Test - Run all JUnit tests
 3. Package - Build Docker image
 
-## Author
-[Your Name] - [Your Student ID]
+
