@@ -21,7 +21,6 @@ jobs:
       - name: Checkout code
         run: |
           echo "📥 Checking out code..."
-          # 简单直接的方式
           git clone --depth 1 http://localhost:3000/$GITEA_REPOSITORY .
           ls -la
           
