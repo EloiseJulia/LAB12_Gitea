@@ -108,6 +108,35 @@
 - Pipeline triggers on every push to branch 2023905420.
 - Runs on self-hosted Act Runner (Lab 12).
 
+### CI/CD 故障与解决
+
+**问题**：`docker build` 阶段报  
+`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.`  
+
+**根因**：Windows 宿主机上 Act Runner 无法访问 Docker Desktop 命名管道。  
+
+**解决**：采用「容器化 Runner」最佳实践，将 Act Runner 本身跑在 Docker 容器内，通过挂载宿主 `docker.sock` 实现无缝构建。  
+
+**命令**：
+```bash
+docker run -d --restart=always --name gitea-runner \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e GITEA_INSTANCE_URL=http://192.168.1.100:3000 \
+  -e GITEA_RUNNER_TOKEN=****** \
+  -e LABELS=ubuntu-latest:docker \
+  gitea/act_runner:nightly
+
+PS C:\WINDOWS\system32> docker run -d --restart=always `
+>>   --name gitea-runner `
+>>   -e DOCKER_HOST=tcp://host.docker.internal:2375 `
+>>   -e GITEA_INSTANCE_URL=http://host.docker.internal:3000 `
+>>   -e GITEA_RUNNER_TOKEN=IKQNAf8GDopd2nHlHDAsJgMmQFBtm0yOEkXzkuNT `
+>>   -e LABELS=ubuntu-latest:docker `
+>>   gitea/act_runner:nightly
+docker: error during connect: Head "http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/_ping": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+
+Run 'docker run --help' for more information
+
 ## 🔧 Environment Variables
 - See .env.example for template.
 - Never commit .env file.
