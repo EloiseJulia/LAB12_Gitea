@@ -92,3 +92,4 @@ export const getRatingsByMovie = async (movieId) => {
 };
 
 export default api;
+

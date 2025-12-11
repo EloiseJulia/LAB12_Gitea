@@ -105,3 +105,4 @@ const RatingList = ({ movieId }) => {
 };
 
 export default RatingList;
+

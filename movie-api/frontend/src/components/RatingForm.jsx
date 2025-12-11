@@ -109,3 +109,4 @@ const RatingForm = ({ movieId, onRatingAdded }) => {
 };
 
 export default RatingForm;
+
