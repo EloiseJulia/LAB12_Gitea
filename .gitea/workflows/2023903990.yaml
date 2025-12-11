@@ -11,15 +11,31 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --add-host=gitea:host-gateway
+      options: --add-host=gitea:host-gateway --network host
     steps:
+      - name: Use China Maven Mirror
+        run: |
+          mkdir -p /root/.m2
+          cat > /root/.m2/settings.xml <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>aliyun</id>
+                <mirrorOf>*</mirrorOf>
+                <name>Aliyun Maven</name>
+                <url>https://maven.aliyun.com/repository/public</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+
       - name: Checkout Code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Compile Code
         run: |
           cd movie-api
-          mvn compile -DskipTests -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
+          mvn compile -DskipTests
 
   test:
     name: Test Stage
@@ -27,15 +43,31 @@ jobs:
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --add-host=gitea:host-gateway
+      options: --add-host=gitea:host-gateway --network host
     steps:
+      - name: Use China Maven Mirror
+        run: |
+          mkdir -p /root/.m2
+          cat > /root/.m2/settings.xml <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>aliyun</id>
+                <mirrorOf>*</mirrorOf>
+                <name>Aliyun Maven</name>
+                <url>https://maven.aliyun.com/repository/public</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+
       - name: Checkout Code
         run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Run JUnit Tests
         run: |
           cd movie-api
-          mvn test -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
+          mvn test
 
   package:
     name: Package Stage
@@ -43,13 +75,7 @@ jobs:
     needs: test
     container:
       image: docker:cli
-      options: --add-host=gitea:host-gateway
+      options: --add-host=gitea:host-gateway --network host
     steps:
       - name: Checkout Code
-        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-
-      - name: Build Docker Image
-        run: |
-          cd movie-api
-          docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully"
+        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_
