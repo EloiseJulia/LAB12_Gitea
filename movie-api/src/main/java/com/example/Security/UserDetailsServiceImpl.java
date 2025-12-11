@@ -1,4 +1,4 @@
-package com.example.Movie.security;
+package com.example.Security;
 
 import com.example.Movie.model.User;
 import com.example.Movie.repository.UserRepository;

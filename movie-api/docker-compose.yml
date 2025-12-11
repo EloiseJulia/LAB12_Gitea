@@ -70,6 +70,7 @@ services:
       SPRING_CONFIG_IMPORT: "optional:file:/app/config/application-prod.properties"
     ports:
       - "${APP_PORT:-8080}:8080"
+      - "8082:8080"   # ← 新增 H2 控制台映射
     volumes:
       - ./logs:/app/logs
       - ./config:/app/config        # 保留空目录，方便后续

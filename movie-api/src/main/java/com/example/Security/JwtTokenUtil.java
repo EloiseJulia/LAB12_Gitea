@@ -1,4 +1,4 @@
-package com.example.Movie.security;
+package com.example.Security;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;

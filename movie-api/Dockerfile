@@ -1,52 +1,43 @@
-# ---------------- 阶段1：构建 ----------------
-FROM maven:3.8.4-openjdk-17-slim AS build
+# 多阶段构建：构建阶段
+FROM maven:3.9.3-eclipse-temurin-17 AS build
+
+# 设置工作目录
 WORKDIR /app
 
-# 阿里云镜像
-RUN mkdir -p /usr/share/maven/ref && \
-  echo '<?xml version="1.0" encoding="UTF-8"?>\n\
-<settings>\n\
-  <mirrors>\n\
-    <mirror>\n\
-      <id>aliyun</id>\n\
-      <mirrorOf>*</mirrorOf>\n\
-      <name>阿里云公共仓库</name>\n\
-      <url>https://maven.aliyun.com/repository/public</url>\n\
-    </mirror>\n\
-  </mirrors>\n\
-</settings>' > /usr/share/maven/ref/settings-docker.xml
-ENV MAVEN_CONFIG="/usr/share/maven/ref/settings-docker.xml"
-
+# 复制 pom.xml 和源码
 COPY pom.xml .
-RUN mvn -s $MAVEN_CONFIG dependency:go-offline -B
 COPY src ./src
-RUN mvn -s $MAVEN_CONFIG clean package -DskipTests
 
-# ---------------- 阶段2：运行 ----------------
-FROM openjdk:17-jdk-slim
+# 构建项目（跳过测试，测试已在 CI 中运行）
+RUN mvn clean package -DskipTests
+
+# 运行阶段：轻量级 JRE
+FROM eclipse-temurin:17-jre-jammy
+
+# 安装 curl 用于健康检查（可选）
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+# 设置非 root 用户（安全最佳实践）
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+
+# 设置工作目录
 WORKDIR /app
 
-# curl 用于健康检查
-COPY --from=build /usr/bin/curl /usr/local/bin/curl
-RUN chmod +x /usr/local/bin/curl
-
-# 复制 jar
+# 从构建阶段复制 jar 包
 COPY --from=build /app/target/*.jar app.jar
 
-# 非 root 用户
-RUN groupadd -r spring && useradd -r -g spring spring
-RUN mkdir -p /app/config /app/logs
-USER spring:spring
+# 更改权限
+RUN chown appuser:appuser app.jar
 
-# 日志 & 配置外挂点
-VOLUME ["/app/logs", "/app/config"]
+# 切换到非 root 用户
+USER appuser
+
+# 暴露端口
 EXPOSE 8080
 
-ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:MaxMetaspaceSize=256m -XX:+UseG1GC -XX:+UseStringDeduplication -Djava.security.egd=file:/dev/./urandom -Dspring.profiles.active=prod"
-
-# 健康检查（HTTP）
-HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
+# 健康检查（可选）
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \
   CMD curl -f http://localhost:8080/actuator/health || exit 1
 
-# 启动命令：不再强制加载外挂配置
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+# 启动命令
+ENTRYPOINT ["java", "-jar", "app.jar"]

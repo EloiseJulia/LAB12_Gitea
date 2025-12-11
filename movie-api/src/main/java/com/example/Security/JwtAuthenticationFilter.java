@@ -1,4 +1,4 @@
-package com.example.Movie.security;
+package com.example.Security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

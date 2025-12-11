@@ -1,13 +1,14 @@
 package com.example.Movie.service;
 
+import com.example.Security.UserDetailsImpl;
 import com.example.Movie.dto.*;
 import com.example.Movie.model.ERole;
 import com.example.Movie.model.Role;
 import com.example.Movie.model.User;
 import com.example.Movie.repository.RoleRepository;
 import com.example.Movie.repository.UserRepository;
-import com.example.Movie.security.JwtTokenUtil;
-import com.example.Movie.security.UserDetailsImpl; // 添加这一行导入
+import com.example.Security.JwtTokenUtil;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -52,13 +53,13 @@ public class AuthService {
                         loginRequest.getPassword()));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        
+
         // Update last login time
         User user = userRepository.findByUsername(loginRequest.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
-        
+
         // Generate JWT token
         String jwt = jwtTokenUtil.generateToken(authentication);
 
@@ -68,7 +69,7 @@ public class AuthService {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
-        return new JwtResponse(jwt, 
+        return new JwtResponse(jwt,
                 userDetails.getId(),
                 userDetails.getUsername(),
                 userDetails.getEmail(),
@@ -131,7 +132,7 @@ public class AuthService {
     public UserInfoResponse getCurrentUserInfo() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        
+
         User user = userRepository.findByUsernameAndDeletedFalse(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -146,14 +147,13 @@ public class AuthService {
                 roles,
                 user.getCreatedAt(),
                 user.getLastLogin(),
-                user.getEnabled()
-        );
+                user.getEnabled());
     }
 
     public MessageResponse updatePassword(String oldPassword, String newPassword) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        
+
         User user = userRepository.findByUsernameAndDeletedFalse(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -172,7 +172,7 @@ public class AuthService {
     public MessageResponse deactivateAccount() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        
+
         User user = userRepository.findByUsernameAndDeletedFalse(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 

@@ -1,5 +1,6 @@
 package com.example.Movie.security;
 
+import com.example.Security.UserDetailsImpl;
 import com.example.Movie.dto.JwtResponse;
 import com.example.Movie.dto.LoginRequest;
 import com.example.Movie.dto.SignupRequest;
@@ -8,7 +9,7 @@ import com.example.Movie.model.Role;
 import com.example.Movie.model.User;
 import com.example.Movie.repository.RoleRepository;
 import com.example.Movie.repository.UserRepository;
-import com.example.Movie.security.JwtTokenUtil;
+import com.example.Security.JwtTokenUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -106,9 +107,11 @@ public class AuthServiceTest {
     @Test
     void testAuthenticateUser_Success() {
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_USER"));
-        UserDetailsImpl userDetails = new UserDetailsImpl(1L, "testuser", "test@example.com", "encodedPassword", authorities);
+        UserDetailsImpl userDetails = new UserDetailsImpl(1L, "testuser", "test@example.com", "encodedPassword",
+                authorities);
 
-        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(authentication);
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(authentication);
         when(authentication.getPrincipal()).thenReturn(userDetails);
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
         when(userRepository.save(any(User.class))).thenReturn(testUser);
@@ -414,12 +417,10 @@ public class AuthServiceTest {
     void testAuthenticateUser_MultipleRoles() {
         List<GrantedAuthority> authorities = Arrays.asList(
                 new SimpleGrantedAuthority("ROLE_USER"),
-                new SimpleGrantedAuthority("ROLE_ADMIN")
-        );
+                new SimpleGrantedAuthority("ROLE_ADMIN"));
 
         UserDetailsImpl userDetails = new UserDetailsImpl(
-                1L, "testuser", "test@example.com", "encodedPassword", authorities
-        );
+                1L, "testuser", "test@example.com", "encodedPassword", authorities);
 
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authentication);
