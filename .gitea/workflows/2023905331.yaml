@@ -1,4 +1,5 @@
 name: Movie API CI/CD Pipeline
+
 on:
   push:
     branches: ["2023905331"]
@@ -10,21 +11,23 @@ jobs:
     name: Build & Test
     runs-on: self-hosted
     steps:
-      # 1. 先克隆（无 working-directory）
+      # 1. 检出代码（PowerShell 续行用反引号）
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+          git clone --depth 1 --branch ${{ gitea.ref_name }} `
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      # 2. 后面步骤再进子目录
+      # 2. 编译
       - name: Build project
-        working-directory: movie-api   # 此时目录已存在
+        working-directory: movie-api
         run: mvn clean compile -B
 
+      # 3. 单元测试
       - name: Run unit tests
         working-directory: movie-api
         run: mvn test -B
 
+      # 4. 打包
       - name: Package application
         working-directory: movie-api
         run: mvn package -DskipTests -B
@@ -34,12 +37,13 @@ jobs:
     runs-on: self-hosted
     needs: build-and-test
     steps:
+      # 1. 检出代码
       - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+          git clone --depth 1 --branch ${{ gitea.ref_name }} `
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      
+      # 2. 构建镜像
       - name: Build Docker image
         working-directory: movie-api
         run: |
