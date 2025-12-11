@@ -25,6 +25,11 @@ public class MovieController {
         return ResponseEntity.ok(movieService.getAllMovies());
     }
 
+    @PostMapping
+    public ResponseEntity<Movie> addMovie(@RequestBody Movie movie) {
+        return ResponseEntity.ok(movieService.addMovie(movie));
+    }
+
     @PostMapping("/{id}/ratings")
     public ResponseEntity<Rating> addRating(@PathVariable Long id, @RequestBody Rating rating) {
         return ResponseEntity.ok(ratingService.addRating(id, rating));

@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -37,6 +38,35 @@ public class MovieControllerTest {
     @Test
     public void shouldReturnOkWhenGettingMovies() throws Exception {
         mockMvc.perform(get("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void shouldReturnOkWhenAddingMovie() throws Exception {
+        Movie movie = new Movie();
+        movie.setTitle("Inception");
+        movie.setDirector("Nolan");
+        movie.setYear(2010);
+        movie.setGenre("Sci-Fi");
+
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.title").value("Inception"));
+    }
+
+    @Test
+    public void shouldReturnOkWhenGettingRatings() throws Exception {
+        // Arrange
+        Movie movie = new Movie();
+        movie.setTitle("The Matrix");
+        movieRepository.save(movie);
+
+        // Act & Assert
+        mockMvc.perform(get("/api/movies/" + movie.getId() + "/ratings")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());
     }
