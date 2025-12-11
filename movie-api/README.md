@@ -114,6 +114,13 @@ I have implemented **4 out of 5** optional bonus requirements to enhance the pro
 A fully functional Single Page Application (SPA) built with **Vue.js 3** and served via **Nginx** in a separate Docker container.
 
 * **Access URL:** `http://localhost:8081`
+* **Default Credentials:**
+
+| Role | Username | Password | Permission |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin123` | Add/Delete Movies |
+| **User** | `testuser` | `password` | Rate Movies (1-5 ⭐) |
+
 * **Key Features:**
     * **Authentication:** Integrated Login/Logout with JWT storage.
     * **Role-Based UI:**
