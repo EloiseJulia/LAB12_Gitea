@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: self-hosted
+    runs-on: self...:host
     defaults:
       run:
         working-directory: movie-api
