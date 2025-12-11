@@ -22,6 +22,8 @@ A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, Pos
 - **Average Ratings**: Automatic calculation of average ratings
 - **Data Validation**: Input validation with meaningful error messages
 - **Interactive API Documentation**: Swagger UI for API exploration and testing 🎉 (Bonus Feature)
+- **Code Coverage Reporting**: JaCoCo integration with 80% coverage 🎉 (Bonus Feature)
+- **Database Migration Management**: Flyway version-controlled schema evolution 🎉 (Bonus Feature)
 - **Database Persistence**: PostgreSQL for production, H2 for testing
 - **Comprehensive Testing**: 27 JUnit 5 tests (unit + integration)
 - **Docker Support**: Complete containerization with Docker Compose
@@ -41,11 +43,17 @@ A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, Pos
 - PostgreSQL 15 (Production)
 - H2 Database (Testing)
 
+**Database:**
+- PostgreSQL 15 (Production)
+- H2 Database (Testing)
+- Flyway Migration Tool
+
 **Testing:**
 - JUnit 5
 - Mockito
 - MockMvc (Integration Tests)
 - AssertJ
+- JaCoCo (Code Coverage)
 
 **DevOps:**
 - Docker & Docker Compose
@@ -374,9 +382,42 @@ Located at `.gitea/workflows/2023900899.yaml`
 
 ### Database Schema Strategy
 
-- **Hibernate DDL**: `spring.jpa.hibernate.ddl-auto=update`
-- **Rationale**: Automatically creates tables, suitable for exams/demos
-- **Production alternative**: Would use Flyway/Liquibase for migrations
+- **Development/Testing**: Uses Hibernate DDL auto-generation with H2 (`create-drop` mode)
+- **Production**: Uses Flyway database migrations for version-controlled schema management
+- **Migration Files**: Located in `src/main/resources/db/migration/`
+  - `V1__init_schema.sql`: Initial schema creation with indexes and sample data
+- **Flyway Features**:
+  - Baseline on migrate enabled for existing databases
+  - Validation on migrate ensures schema consistency
+  - Clean disabled in production for safety
+- **Benefits**: Repeatable deployments, version control for schema, audit trail of changes
+
+#### Flyway Configuration
+
+Production mode (`application-prod.properties`) uses Flyway to manage PostgreSQL schema:
+
+```properties
+spring.jpa.hibernate.ddl-auto=validate  # Hibernate validates, Flyway manages
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
+spring.flyway.baseline-on-migrate=true
+```
+
+Testing mode (`application.properties`) disables Flyway and uses Hibernate auto-DDL:
+
+```properties
+spring.flyway.enabled=false  # H2 tests use JPA create-drop
+```
+
+To view Flyway migration history:
+
+```sql
+-- Connect to PostgreSQL
+docker compose exec db psql -U movieuser -d moviedb
+
+-- Check migration history
+SELECT * FROM flyway_schema_history;
+```
 
 ---
 
