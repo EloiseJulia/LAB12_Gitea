@@ -9,10 +9,14 @@ jobs:
     name: Build
     runs-on: self-hosted
     steps:
-      - name: Clone & Build
+      - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo\movie-api
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build with Maven
+        run: |
+          cd movie-apiZ
           mvn compile -DskipTests
 
   test:
@@ -20,10 +24,14 @@ jobs:
     runs-on: self-hosted
     needs: build
     steps:
-      - name: Clone & Test
+      - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo\movie-api
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Run tests
+        run: |
+          cd movie-api
           mvn test
 
   package:
@@ -31,11 +39,14 @@ jobs:
     runs-on: self-hosted
     needs: test
     steps:
-      - name: Clone & Package
+      - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo\movie-api
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build JAR and Docker Image
+        run: |
+          cd movie-api
           mvn package -DskipTests
-          docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
