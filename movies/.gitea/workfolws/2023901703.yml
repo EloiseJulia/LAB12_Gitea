@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - 2023901703
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+  defaults:
+      run:
+        working-directory: movies
+        
+    steps:
+      # 1️⃣ Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2️⃣ Setup JDK 21
+      - name: Setup JDK 21
+        uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # 3️⃣ Build Maven project
+      - name: Build with Maven
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -DskipTests package || mvn -B -DskipTests package
+
+      # 4️⃣ Run tests
+      - name: Run API tests
+        run: |
+          # 使用 VSCode REST Client 或 REST Client CLI
+          if [ -f tests.http ]; then
+            npx rest-client tests.http
+          fi
+
+      # 5️⃣ Build Docker image
+      - name: Build Docker image
+        run: |
+          docker build -t gitea.local/movies/movie-api:latest .
+
+      # 6️⃣ Push Docker image to Gitea registry
+      - name: Login to Gitea Docker Registry
+        run: |
+          echo "${{ secrets.GITEA_DOCKER_PASSWORD }}" | docker login gitea.local:3000 -u "${{ secrets.GITEA_DOCKER_USERNAME }}" --password-stdin
+
+      - name: Push Docker image
+        run: |
+          docker push gitea.local/movies/movie-api:latest
