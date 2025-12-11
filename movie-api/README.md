@@ -24,6 +24,7 @@ A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, Pos
 - **Interactive API Documentation**: Swagger UI for API exploration and testing 🎉 (Bonus Feature)
 - **Code Coverage Reporting**: JaCoCo integration with 80% coverage 🎉 (Bonus Feature)
 - **Database Migration Management**: Flyway version-controlled schema evolution 🎉 (Bonus Feature)
+- **JWT Authentication**: Secure API endpoints with token-based authentication 🎉 (Bonus Feature)
 - **Database Persistence**: PostgreSQL for production, H2 for testing
 - **Comprehensive Testing**: 27 JUnit 5 tests (unit + integration)
 - **Docker Support**: Complete containerization with Docker Compose
@@ -37,11 +38,8 @@ A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, Pos
 - Spring Boot 3.3.6
 - Spring Data JPA
 - Spring Validation
+- Spring Security (JWT Authentication)
 - Java 21
-
-**Database:**
-- PostgreSQL 15 (Production)
-- H2 Database (Testing)
 
 **Database:**
 - PostgreSQL 15 (Production)
@@ -130,6 +128,80 @@ open target/site/jacoco/index.html
 - **Instruction Coverage**: 80% ✅ (exceeds 60% minimum requirement)
 - **Branch Coverage**: 100% ✅
 - **Line Coverage**: 76%
+
+---
+
+## 🔒 JWT Authentication
+
+The API uses **JWT (JSON Web Token)** for authentication. Protected endpoints require a valid token.
+
+### Authentication Endpoints
+
+#### Login
+```bash
+POST /auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+```
+
+**Response:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "username": "admin",
+  "message": "Login successful"
+}
+```
+
+#### Get Demo Users
+```bash
+GET /auth/demo-users
+```
+
+**Available Demo Users:**
+- `admin` / `admin123` (admin role)
+- `user` / `user123` (user role)
+- `demo` / `demo123` (demo role)
+
+### Using JWT Tokens
+
+**Protected Endpoints** (require authentication):
+- `POST /api/ratings` - Add a new rating
+
+**Public Endpoints** (no authentication required):
+- `GET /api/movies/**` - Browse movies
+- `GET /api/ratings/**` - View ratings
+- All other GET endpoints
+
+**Example: Add a rating with JWT:**
+```bash
+# 1. Login to get token
+TOKEN=$(curl -s -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}' | jq -r '.token')
+
+# 2. Use token to add rating
+curl -X POST http://localhost:8080/api/ratings \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "movieId": 1,
+    "score": 5,
+    "comment": "Great movie!"
+  }'
+```
+
+**Token Configuration:**
+- **Expiration**: 24 hours (configurable in `application.properties`)
+- **Algorithm**: HMAC-SHA256
+- **Secret Key**: Configurable via `jwt.secret` property
+
+> ⚠️ **Security Note**: In production, change the JWT secret key and use environment variables!
+
 - **Method Coverage**: 73%
 - **Class Coverage**: 94% (15/16 classes)
 
