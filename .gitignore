@@ -1,4 +1,43 @@
+# ==========================
+# Java / Maven / Spring Boot
+# ==========================
+
+# Maven target directory
+/target/
+
+# logs
+*.log
+
+# Spring Boot temp files
+*.tmp
+*.out
+*.pid
+
+# ==========================
+# System files
+# ==========================
+.DS_Store
+Thumbs.db
+
+# ==========================
+# IDE
+# ==========================
+.vscode/
+.idea/
+*.iml
+
+# ==========================
+# Docker volume data (never commit)
+# ==========================
+postgres_data/
+gitea_data/
+
+# Gitea docker internal directory (very important)
+.gitea/
+
+# ==========================
 # Secrets and environment
+# ==========================
 .env
 *.pem
 *.key
@@ -7,16 +46,8 @@
 *.pfx
 *.cer
 
-# Volume data (never commit)
-postgres_data/
-gitea_data/
-
-# System and logs
-.DS_Store
-Thumbs.db
-*.log
-*.tmp
-
-# IDE
-.vscode/
-.idea/
+# ==========================
+# Node / Python accidental folders
+# ==========================
+node_modules/
+__pycache__/
