@@ -44,5 +44,5 @@ jobs:
 
       # Step 6: Build Docker image
       - name: Build Docker Image
-        run: cd movie-api && docker build -t movie-api .
-
+        run: docker build -t movie-api .
+        working-directory: movie-api
