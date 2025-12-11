@@ -64,3 +64,17 @@ It runs automatically on push and performs:
 1.  **Build**: Compiles the code.
 2.  **Test**: Runs JUnit tests.
 3.  **Package**: Builds the Docker image.
+## 5. Test Result
+![CI/CD Success](image.png)
+
+## 6. Bonus Features
+
+### API Documentation (Swagger/OpenAPI)
+The API documentation is available via Swagger UI.
+*   **URL**: `http://localhost:8080/swagger-ui/index.html`
+*   Provides interactive testing for all endpoints.
+
+### Test Coverage Report (JaCoCo)
+Code coverage reports are generated automatically during the build.
+*   **Generate Report**: `mvn clean test`
+*   **View Report**: Open `target/site/jacoco/index.html` in a browser.
