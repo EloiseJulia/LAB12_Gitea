@@ -27,7 +27,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Gitea 应用服务
   gitea:
     image: gitea/gitea:latest
     container_name: gitea_app
@@ -48,11 +47,11 @@ services:
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     ports:
-      - "3000:3000" # Web 界面
-      - "2222:22"   # SSH 操作
+      - "3000:3000"
+      - "2222:22"
     networks:
       - gitea-net
-    # 关键依赖：必须等 db 变健康了再启动
+
     depends_on:
       db:
         condition: service_healthy
