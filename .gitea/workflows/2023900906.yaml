@@ -1,0 +1,95 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    branches: ['2023900906']  
+    paths: ['movie-api/**']
+
+jobs:
+  build-test-package:
+    name: Build, Test and Package
+    runs-on: self-hosted
+    
+    steps:
+      - name: Setup environment
+        run: |
+          echo "🔧 Setting up environment..."
+          echo "Runner: $(hostname)"
+          echo "Date: $(date)"
+          echo "Current dir: $(pwd)"
+          
+      - name: Checkout code
+        run: |
+          echo "📥 Checking out code..."
+          # 简单直接的方式
+          git clone --depth 1 http://localhost:3000/$GITEA_REPOSITORY .
+          ls -la
+          
+      - name: Navigate to project
+        run: |
+          echo "📁 Entering project directory..."
+          if [ -d "movie-api" ]; then
+            cd movie-api
+            echo "Project structure:"
+            ls -la
+          else
+            echo "❌ ERROR: movie-api directory not found!"
+            exit 1
+          fi
+
+      - name: Check available tools
+        run: |
+          echo "🛠️ Checking tools..."
+          which java && java -version 2>&1 || echo "Java not found"
+          which mvn && mvn --version 2>&1 || echo "Maven not found"
+          which docker && docker --version 2>&1 || echo "Docker not found"
+
+      - name: Build application
+        run: |
+          echo "🏗️ Building application..."
+          mvn clean compile -DskipTests
+          echo "✅ Build successful"
+
+      - name: Run tests
+        run: |
+          echo "🧪 Running tests..."
+          mvn test
+          echo "✅ Tests passed"
+ 
+      - name: Package JAR
+        run: |
+          echo "📦 Packaging JAR..."
+          mvn clean package -DskipTests
+          ls -la target/*.jar
+          echo "✅ JAR package created"
+
+      - name: Build Docker image
+        run: |
+          echo "🐳 Building Docker image..."
+          docker build -t movie-api:latest .
+          echo "✅ Docker image built"
+          docker images | grep movie-api
+
+      - name: Validate Docker Compose
+        run: |
+          echo "📋 Validating docker-compose.yml..."
+          if [ -f "docker-compose.yml" ]; then
+            docker-compose config
+            echo "✅ docker-compose.yml is valid"
+          else
+            echo "⚠️ docker-compose.yml not found"
+          fi
+
+      - name: Final report
+        run: |
+          echo ""
+          echo "🎉🎉🎉 PIPELINE SUCCESSFUL! 🎉🎉🎉"
+          echo "=================================="
+          echo "All stages completed:"
+          echo "✓ Build application"
+          echo "✓ Run tests" 
+          echo "✓ Package JAR"
+          echo "✓ Build Docker image"
+          echo "✓ Validate Docker Compose"
+          echo ""
+          echo "✅ CI/CD Pipeline is working!"
