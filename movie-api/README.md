@@ -64,6 +64,9 @@ cp .env.example .env
 # Edit the .env file to set the database password
 nano .env  # Modify DB_PASSWORD=your_password
 
+# Clean up and build the project
+mvn clean package -DskipTests
+
 # Build and start
 docker compose up --build
 
