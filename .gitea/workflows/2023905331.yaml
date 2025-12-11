@@ -39,6 +39,7 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      
       - name: Build Docker image
         working-directory: movie-api
         run: |
