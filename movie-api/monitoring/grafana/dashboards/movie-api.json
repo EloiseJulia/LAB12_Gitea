@@ -1,0 +1,23 @@
+{
+  "dashboard": {
+    "title": "Movie API Business Metrics",
+    "tags": ["movie", "api", "business"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "title": "API Health Status",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "up{job=\"spring-boot\"}",
+            "legendFormat": "Movie API"
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    }
+  }
+}

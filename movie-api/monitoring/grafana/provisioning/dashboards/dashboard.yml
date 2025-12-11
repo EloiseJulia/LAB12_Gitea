@@ -1,18 +1,6 @@
 apiVersion: 1
 
 providers:
-  - name: 'default'
-    orgId: 1
-    folder: 'Movie API'
-    type: file
-    disableDeletion: false
-    editable: true
-    updateIntervalSeconds: 10
-    allowUiUpdates: true
-    options:
-      path: /etc/grafana/provisioning/dashboards
-      foldersFromFilesStructure: true
-
   - name: 'movie-api-dashboards'
     orgId: 1
     folder: 'Movie API'
@@ -22,25 +10,4 @@ providers:
     updateIntervalSeconds: 30
     allowUiUpdates: true
     options:
-      path: /etc/grafana/provisioning/dashboards/custom
-
-dashboards:
-  - name: 'Spring Boot Metrics'
-    type: file
-    options:
-      path: /etc/grafana/provisioning/dashboards/spring-boot.json
-
-  - name: 'Database Metrics'
-    type: file
-    options:
-      path: /etc/grafana/provisioning/dashboards/postgresql.json
-
-  - name: 'Infrastructure'
-    type: file
-    options:
-      path: /etc/grafana/provisioning/dashboards/docker.json
-
-  - name: 'Business Metrics'
-    type: file
-    options:
-      path: /etc/grafana/provisioning/dashboards/movie-api.json
+      path: /var/lib/grafana/dashboards
