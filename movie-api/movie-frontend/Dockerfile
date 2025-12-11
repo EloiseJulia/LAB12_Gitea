@@ -1,31 +1,31 @@
-# Build stage
+# 构建阶段
 FROM node:16-alpine as build-stage
 
 WORKDIR /app
 
-# Copy package files
+# 复制package文件
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production
+# 安装依赖
+RUN npm ci --silent
 
-# Copy source code
+# 复制源代码
 COPY . .
 
-# Build the app
+# 构建应用
 RUN npm run build
 
-# Production stage
+# 生产阶段
 FROM nginx:alpine as production-stage
 
-# Copy built assets from build stage
-COPY --from=build-stage /app/dist /usr/share/nginx/html
-
-# Copy nginx configuration
+# 复制nginx配置
 COPY nginx.conf /etc/nginx/nginx.conf
 
-# Expose port 80
+# 复制构建好的文件
+COPY --from=build-stage /app/dist /usr/share/nginx/html
+
+# 暴露端口
 EXPOSE 80
 
-# Start nginx
+# 启动nginx
 CMD ["nginx", "-g", "daemon off;"]
