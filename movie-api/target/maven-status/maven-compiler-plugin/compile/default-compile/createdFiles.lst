@@ -1,4 +1,5 @@
 com\movies\MovieApiApplication.class
 com\movies\service\MovieService.class
 com\movies\repository\MovieRepository.class
+com\movies\controller\MovieController.class
 com\movies\model\Movie.class
