@@ -1,41 +1,38 @@
- name: Movie API CI/CD
+name: Movie API CI/CD
 
 on:
   push:
     branches: ["2023905331"]
+  pull_request:
+    branches: ["2023905331"]
 
 jobs:
-  build:
-    name: Build
+  build-and-test:               # ★至少要有这一个 job
+    name: Build & Test
     runs-on: self-hosted
     steps:
-      - name: Clone & Build
+      - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo/movie-api
-          mvn compile -DskipTests
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-  test:
-    name: Test
-    runs-on: self-hosted
-    needs: build
-    steps:
-      - name: Clone & Test
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo/movie-api
-          mvn test
+      - name: Build with Maven
+        run: mvn clean compile -B
 
-  package:
-    name: Package
+      - name: Run unit tests
+        run: mvn test -B
+
+  package-docker:
+    name: Package Docker
     runs-on: self-hosted
-    needs: test
+    needs: build-and-test
     steps:
-      - name: Clone & Package
+      - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git repo
-          cd repo/movie-api
-          mvn package -DskipTests
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build Docker image
+        run: |
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully"
