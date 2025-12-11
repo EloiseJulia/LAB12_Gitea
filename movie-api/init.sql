@@ -1,0 +1,1 @@
+-- This file will run after tables are created by JPA
