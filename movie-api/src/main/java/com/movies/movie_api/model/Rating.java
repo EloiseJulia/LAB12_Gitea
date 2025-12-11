@@ -17,7 +17,10 @@ public class Rating {
 
     private String userName;
     private Integer stars;
+
+    @Column(length = 500)
     private String comment;
+
     private LocalDateTime createdAt;
 
     public Rating() {

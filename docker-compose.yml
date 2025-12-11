@@ -54,7 +54,7 @@ services:
       - gitea
     environment:
       - GITEA_INSTANCE_URL=http://gitea:3000
-      - GITEA_RUNNER_REGISTRATION_TOKEN=rWOtJmHP7ti2y5zYbdLFCHC8pntkEoeMQJ4JQrWo
+      - GITEA_RUNNER_REGISTRATION_TOKEN=DtOjhfvAsA9tfpRiaO6pURBc5QSPJb4DDbNDICf8
       - GITEA_RUNNER_NAME=lab13-runner
       - GITEA_RUNNER_LABELS=ubuntu-latest:docker://maven:3.9-eclipse-temurin-21
     volumes:

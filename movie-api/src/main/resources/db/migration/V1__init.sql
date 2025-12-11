@@ -15,3 +15,7 @@ CREATE TABLE ratings (
     created_at TIMESTAMP,
     CONSTRAINT fk_movie FOREIGN KEY (movie_id) REFERENCES movies(id)
 );
+
+INSERT INTO movies (title, director, release_year, genre) VALUES ('Amelie', 'Jean-Pierre Jeunet', 2001, 'Romance');
+INSERT INTO movies (title, director, release_year, genre) VALUES ('Inception', 'Christopher Nolan', 2010, 'Sci-Fi');
+INSERT INTO movies (title, director, release_year, genre) VALUES ('The Godfather', 'Francis Ford Coppola', 1972, 'Drama');
