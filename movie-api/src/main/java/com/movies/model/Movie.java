@@ -29,7 +29,6 @@ public class Movie {
     @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private java.util.List<Rating> ratings = new java.util.ArrayList<>();
     
-    // 构造函数
     public Movie() {}
     
     public Movie(String title, String director, Integer releaseYear) {
@@ -39,18 +38,38 @@ public class Movie {
     }
     
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() { 
+        return id; 
+        }
+    public void setId(Long id) { 
+        this.id = id; 
+        }
     
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public String getTitle() { 
+        return title; 
+        }
+    public void setTitle(String title) { 
+        this.title = title; 
+        }
     
-    public String getDirector() { return director; }
-    public void setDirector(String director) { this.director = director; }
+    public String getDirector() { 
+        return director; 
+        }
+    public void setDirector(String director) { 
+        this.director = director; 
+        }
     
-    public Integer getReleaseYear() { return releaseYear; }
-    public void setReleaseYear(Integer releaseYear) { this.releaseYear = releaseYear; }
+    public Integer getReleaseYear() { 
+        return releaseYear; 
+        }
+    public void setReleaseYear(Integer releaseYear) { 
+        this.releaseYear = releaseYear; 
+        }
     
-    public java.util.List<Rating> getRatings() { return ratings; }
-    public void setRatings(java.util.List<Rating> ratings) { this.ratings = ratings; }
+    public java.util.List<Rating> getRatings() { 
+        return ratings; 
+        }
+    public void setRatings(java.util.List<Rating> ratings) { 
+        this.ratings = ratings; 
+        }
 }

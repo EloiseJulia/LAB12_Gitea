@@ -57,7 +57,7 @@ public class MovieController {
     @PutMapping("/{id}")
     public ResponseEntity<Movie> updateMovie(
             @PathVariable Long id,
-            @Valid @RequestBody Movie movieDetails) {  // 添加 @Valid
+            @Valid @RequestBody Movie movieDetails) {  
         Movie updatedMovie = movieService.updateMovie(id, movieDetails);
         return ResponseEntity.ok(updatedMovie);
     }
@@ -77,7 +77,7 @@ public class MovieController {
     @PostMapping("/{id}/ratings")
     public ResponseEntity<Rating> addRatingToMovie(
             @PathVariable Long id,
-            @Valid @RequestBody Rating rating) {  // 添加 @Valid
+            @Valid @RequestBody Rating rating) {  
         Rating createdRating = ratingService.addRating(id, rating);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdRating);
     }

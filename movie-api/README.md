@@ -34,7 +34,7 @@ A production-ready movie rating API built with Spring Boot, featuring automated 
 ```bash
 git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
 cd lab12_-gitea
-git checkout 2023900906  # Replace with your student ID
+git checkout 2023900906  
 cd movie-api
 ```
 
@@ -106,20 +106,21 @@ mvn test
 
 ### 7. CI/CD Pipeline
 The Gitea Actions pipeline includes three stages:
+1. Install  maven Docker docker-compose in act-runner
 
-1. Build Stage: Compiles the Java code with Maven
+2. Build Stage: Compiles the Java code with Maven
 
-2. Test Stage: Runs all JUnit tests
+3. Test Stage: Runs all JUnit tests
 
-3. Package Stage: Builds Docker image and validates docker-compose.yml
+4. Package Stage: Builds Docker image and validates docker-compose.yml
 
-4. To trigger the pipeline:
+5. To trigger the pipeline:
 
-5. Push code to your student ID branch
+6. Push code to your student ID branch
 
-6. Pipeline runs automatically on your Gitea server
+7. Pipeline runs automatically on your Gitea server
 
-7. Check results in the Actions tab
+8. Check results in the Actions tab
 
 ### 8. Docker Configuration
 #### Services
@@ -189,6 +190,8 @@ DB_PASSWORD=your_secure_password_here
 - Integration tests for controller layer
 
 - Test both success and failure scenarios
+
+
 
 ## Troubleshooting
 ### Common Issues

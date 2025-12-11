@@ -27,8 +27,7 @@ public class Rating {
     
     @Size(max = 500, message = "Comment cannot exceed 500 characters")
     private String comment;
-    
-    // 构造函数
+
     public Rating() {}
     
     public Rating(Movie movie, String reviewerName, Integer score, String comment) {
@@ -39,18 +38,38 @@ public class Rating {
     }
     
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() { 
+        return id; 
+        }
+    public void setId(Long id) { 
+        this.id = id; 
+        }
     
-    public Movie getMovie() { return movie; }
-    public void setMovie(Movie movie) { this.movie = movie; }
+    public Movie getMovie() { 
+        return movie; 
+        }
+    public void setMovie(Movie movie) { 
+        this.movie = movie; 
+        }
     
-    public String getReviewerName() { return reviewerName; }
-    public void setReviewerName(String reviewerName) { this.reviewerName = reviewerName; }
+    public String getReviewerName() { 
+        return reviewerName; 
+        }
+    public void setReviewerName(String reviewerName) { 
+        this.reviewerName = reviewerName; 
+        }
     
-    public Integer getScore() { return score; }
-    public void setScore(Integer score) { this.score = score; }
+    public Integer getScore() { 
+        return score; 
+    }
+    public void setScore(Integer score) { 
+        this.score = score; 
+        }
     
-    public String getComment() { return comment; }
-    public void setComment(String comment) { this.comment = comment; }
+    public String getComment() { 
+        return comment; 
+        }
+    public void setComment(String comment) { 
+        this.comment = comment; 
+        }
 }

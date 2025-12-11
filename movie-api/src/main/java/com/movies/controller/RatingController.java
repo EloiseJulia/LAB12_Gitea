@@ -25,7 +25,7 @@ public class RatingController {
     @PutMapping("/{id}")
     public ResponseEntity<Rating> updateRating(
             @PathVariable Long id,
-            @Valid @RequestBody Rating ratingDetails) {  // 添加 @Valid
+            @Valid @RequestBody Rating ratingDetails) {  
         Rating updatedRating = ratingService.updateRating(id, ratingDetails);
         return ResponseEntity.ok(updatedRating);
     }
