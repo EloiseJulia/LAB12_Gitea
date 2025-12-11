@@ -1,6 +1,6 @@
 # 🎬 Movie API — Spring Boot + Docker + CI/CD
 
-This project implements a simple **Movie Rating REST API** using **Spring Boot**, supporting movie listing, rating, searching, and review aggregation.
+This project implements a simple **Movie Rating REST API** using **Spring Boot**, supporting movie listing, rating, searching, and to review aggregation.
 It includes full **JUnit service/controller tests**, **Docker deployment**, and a full **CI/CD pipeline** using **Gitea Actions**.
 
 ---
