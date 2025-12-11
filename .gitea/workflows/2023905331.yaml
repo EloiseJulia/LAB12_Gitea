@@ -1,3 +1,9 @@
+# *************************************************************
+#  Movie Rating API  –  Final Exam CI/CD
+#  阶段：Build → Test → Package（Docker）
+#  零 GitHub 依赖 · Gitea-native · PowerShell 续行反引号
+# *************************************************************
+
 name: Movie API CI/CD Pipeline
 
 on:
@@ -7,61 +13,64 @@ on:
     branches: ["2023905331"]
 
 jobs:
+  # ----------------------------------------------------------------
+  #  Stage 1 : Build  (compile only)
+  # ----------------------------------------------------------------
   build:
     name: Build
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        uses: https://github.com/actions/checkout@v4
-        
-      - name: Set up JDK 17
         run: |
-          echo "Checking Java version..."
-          java -version
-          mvn -v
-          
-      - name: Build with Maven
-        working-directory: ./movie-api
+          git clone --depth 1 --branch ${{ gitea.ref_name }} `
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Maven Compile
+        working-directory: movie-api
         run: mvn clean compile -B
 
+  # ----------------------------------------------------------------
+  #  Stage 2 : Test  (单元 & 集成测试)
+  # ----------------------------------------------------------------
   test:
     name: Test
     runs-on: self-hosted
-    needs: build
+    needs: build          # 前一阶段通过才执行
     steps:
       - name: Checkout code
-        uses: https://github.com/actions/checkout@v4
-        
-      - name: Run tests
-        working-directory: ./movie-api
-        run: mvn test -B
-        
-      - name: Test results
         run: |
-          echo "Test Results:"
-          if [ -f "movie-api/target/surefire-reports/TEST-*.xml" ]; then
-            echo "✅ Tests completed"
-          else
-            echo "⚠️ No test reports found"
-          fi
+          git clone --depth 1 --branch ${{ gitea.ref_name }} `
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      - name: Run JUnit Tests
+        working-directory: movie-api
+        run: mvn test -B                        # 失败即 pipeline 停
+
+      - name: Generate Test Report
+        working-directory: movie-api
+        run: mvn jacoco:report -B
+        # 可选：后续把 target/site/jacoco 目录当制品保存
+
+  # ----------------------------------------------------------------
+  #  Stage 3 : Package  (Docker 镜像)
+  # ----------------------------------------------------------------
   package:
     name: Package
     runs-on: self-hosted
-    needs: test
+    needs: test           # 测试通过才打包
     steps:
       - name: Checkout code
-        uses: https://github.com/actions/checkout@v4
-        
-      - name: Build Docker image
-        working-directory: ./movie-api
         run: |
-          echo "Building Docker image..."
+          git clone --depth 1 --branch ${{ gitea.ref_name }} `
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build JAR (skip tests)
+        working-directory: movie-api
+        run: mvn package -DskipTests -B
+
+      - name: Docker Build
+        working-directory: movie-api
+        run: |
+          docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
-          docker images | grep movie-api
-          
-      - name: Test Docker Compose
-        working-directory: ./movie-api
-        run: |
-          echo "Testing docker-compose..."
-          docker-compose config
+          echo "✅ Docker image built successfully"
