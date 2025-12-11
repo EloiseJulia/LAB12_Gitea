@@ -1,0 +1,60 @@
+# .gitea/workflows/2023905419.yaml
+name: Movie API CI/CD for 2023905419
+
+on:
+  push:
+    branches: ["2023905419"]
+
+jobs:
+  build:
+    name: Build
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Change directory to movie-api
+        run: cd movie-api && pwd
+
+      - name: Build with Maven (skip tests)
+        run: cd movie-api && mvn compile -DskipTests
+
+  test:
+    name: Test
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Change directory to movie-api
+        run: cd movie-api && pwd
+
+      - name: Run JUnit tests
+        run: cd movie-api && mvn test
+
+  package:
+    name: Package and Build Docker Image
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Change directory to movie-api
+        run: cd movie-api && pwd
+
+      - name: Package JAR (skip tests)
+        run: cd movie-api && mvn package -DskipTests
+
+      - name: Build Docker image
+        run: |
+          cd movie-api
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully for commit ${{ gitea.sha }}"
