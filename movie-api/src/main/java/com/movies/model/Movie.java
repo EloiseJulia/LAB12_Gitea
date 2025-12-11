@@ -29,7 +29,6 @@ public class Movie {
         this.genre = genre;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

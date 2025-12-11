@@ -35,15 +35,13 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("Should handle MovieNotFoundException and return 404")
     void testHandleMovieNotFound() {
-        // Arrange
+
         Long movieId = 1L;
         MovieNotFoundException ex = new MovieNotFoundException(movieId);
         when(request.getRequestURI()).thenReturn("/api/movies/1");
 
-        // Act
         ResponseEntity<ErrorResponse> response = globalExceptionHandler.handleMovieNotFound(ex, request);
 
-        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -57,15 +55,12 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("Should handle InvalidRatingException and return 400")
     void testHandleInvalidRating() {
-        // Arrange
         String errorMessage = "Stars must be between 1 and 5";
         InvalidRatingException ex = new InvalidRatingException(errorMessage);
         when(request.getRequestURI()).thenReturn("/api/ratings");
 
-        // Act
         ResponseEntity<ErrorResponse> response = globalExceptionHandler.handleInvalidRating(ex, request);
 
-        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -77,7 +72,6 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("Should handle Validation Errors and return 400")
     void testHandleValidationErrors() {
-        // Arrange: Mock the complex structure of MethodArgumentNotValidException
         BindingResult bindingResult = mock(BindingResult.class);
         FieldError fieldError = new FieldError("rating", "stars", "Stars are required");
         
@@ -87,10 +81,8 @@ class GlobalExceptionHandlerTest {
         
         when(request.getRequestURI()).thenReturn("/api/ratings");
 
-        // Act
         ResponseEntity<ErrorResponse> response = globalExceptionHandler.handleValidationErrors(ex, request);
 
-        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -101,14 +93,11 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("Should handle generic Exception and return 500")
     void testHandleGlobalException() {
-        // Arrange
         RuntimeException ex = new RuntimeException("Unexpected database error");
         when(request.getRequestURI()).thenReturn("/api/movies");
 
-        // Act
         ResponseEntity<ErrorResponse> response = globalExceptionHandler.handleGlobalException(ex, request);
 
-        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertNotNull(response.getBody());

@@ -15,7 +15,6 @@ public class MovieService {
 
     private final MovieRepository movieRepository;
 
-    // Constructor Injection (the recommended Clean Code style, without using @Autowired).
     public MovieService(MovieRepository movieRepository) {
         this.movieRepository = movieRepository;
     }
