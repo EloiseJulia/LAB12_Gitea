@@ -64,10 +64,8 @@ It runs automatically on push and performs:
 1.  **Build**: Compiles the code.
 2.  **Test**: Runs JUnit tests.
 3.  **Package**: Builds the Docker image.
-## 5. Test Result
-![CI/CD Success](image.png)
 
-## 6. Bonus Features
+## 5. Bonus Features
 
 ### API Documentation (Swagger/OpenAPI)
 The API documentation is available via Swagger UI.
