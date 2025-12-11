@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Application Service
+  app:
+    build: .
+    container_name: movie-api-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_URL=jdbc:postgresql://db:5432/moviedb
+      - DB_USERNAME=movieuser
+      - DB_PASSWORD=moviepass
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: movie-api-db
+    environment:
+      - POSTGRES_DB=moviedb
+      - POSTGRES_USER=movieuser
+      - POSTGRES_PASSWORD=moviepass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+# Volumes
+volumes:
+  postgres_data:
