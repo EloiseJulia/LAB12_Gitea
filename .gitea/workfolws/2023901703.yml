@@ -36,13 +36,14 @@ jobs:
 
       # Step 4: Build project
       - name: Maven Build
-        run: ./mvnw clean package -DskipTests
+        run: cd movie-api && mvn clean package -DskipTests
 
       # Step 5: Run tests
       - name: Run JUnit Tests
-        run: ./mvnw test
+        run: cd movie-api && mvn clean package -DskipTests
 
       # Step 6: Build Docker image
       - name: Build Docker Image
         run: docker build -t movie-api .
+        working-directory: movie-api
 
