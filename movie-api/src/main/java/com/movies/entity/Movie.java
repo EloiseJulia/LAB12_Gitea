@@ -1,16 +1,50 @@
 package com.movies.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
+import java.util.List;
 
 @Entity
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class Movie {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String title;
     private int year;
     private String director;
+
+    // 电影和评分一对多关系
+    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Rating> ratings;
+
+    // 无参构造器
+    public Movie() {}
+
+    // 全参构造器
+    public Movie(Long id, String title, int year, String director) {
+        this.id = id;
+        this.title = title;
+        this.year = year;
+        this.director = director;
+    }
+
+    // 三参数构造器
+    public Movie(String title, int year, String director) {
+        this.title = title;
+        this.year = year;
+        this.director = director;
+    }
+
+    // Getter 和 Setter
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public int getYear() { return year; }
+    public void setYear(int year) { this.year = year; }
+    public String getDirector() { return director; }
+    public void setDirector(String director) { this.director = director; }
+    public List<Rating> getRatings() { return ratings; }
+    public void setRatings(List<Rating> ratings) { this.ratings = ratings; }
 }

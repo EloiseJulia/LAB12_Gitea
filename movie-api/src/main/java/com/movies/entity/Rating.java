@@ -1,19 +1,40 @@
 package com.movies.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 
 @Entity
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class Rating {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private int score; // 1-10
+    private int score;
     private String comment;
 
-    @ManyToOne
-    @JoinColumn(name = "movie_id", nullable = false)
+    // 多对一关联 Movie
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "movie_id")
     private Movie movie;
+
+    // 无参构造器
+    public Rating() {}
+
+    // 全参构造器
+    public Rating(Long id, int score, String comment, Movie movie) {
+        this.id = id;
+        this.score = score;
+        this.comment = comment;
+        this.movie = movie;
+    }
+
+    // Getter 和 Setter
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public int getScore() { return score; }
+    public void setScore(int score) { this.score = score; }
+    public String getComment() { return comment; }
+    public void setComment(String comment) { this.comment = comment; }
+    public Movie getMovie() { return movie; }
+    public void setMovie(Movie movie) { this.movie = movie; }
 }
