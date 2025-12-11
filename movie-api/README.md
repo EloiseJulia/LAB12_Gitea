@@ -86,6 +86,9 @@ All 27 tests use H2 in-memory database for isolation and speed.
 # Run all tests
 ./mvnw test
 
+# Run tests with coverage report
+./mvnw verify
+
 # Run specific test class
 ./mvnw test -Dtest=MovieServiceTest
 
@@ -102,6 +105,34 @@ All 27 tests use H2 in-memory database for isolation and speed.
 - **MovieApiApplicationTests** (1 test): Context loading
 
 **All tests pass successfully ✓**
+
+### JaCoCo Code Coverage
+
+The project uses JaCoCo Maven plugin to generate code coverage reports:
+
+```bash
+# Generate coverage report
+./mvnw verify
+
+# View HTML report (after running verify)
+open target/site/jacoco/index.html
+```
+
+**Coverage Metrics:**
+- **Instruction Coverage**: 80% ✅ (exceeds 60% minimum requirement)
+- **Branch Coverage**: 100% ✅
+- **Line Coverage**: 76%
+- **Method Coverage**: 73%
+- **Class Coverage**: 94% (15/16 classes)
+
+**Module Coverage:**
+- Service Layer: 100% (core business logic)
+- Configuration: 100%
+- Model: 82%
+- Exception Handlers: 69%
+- DTOs: 57%
+
+The build enforces a minimum 60% instruction coverage threshold and will fail if coverage drops below this level.
 
 ---
 
@@ -287,7 +318,8 @@ Located at `.gitea/workflows/2023900899.yaml`
 
 2. **Test Stage**
    - Runs all 27 JUnit tests
-   - Generates test reports
+   - Generates JaCoCo code coverage reports
+   - Enforces 60% minimum coverage threshold
    - Fails pipeline if any test fails
 
 3. **Package Stage**

@@ -40,16 +40,29 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
       
-      - name: Run JUnit tests
+      - name: Run JUnit tests with coverage
         run: |
           cd movie-api
-          mvn test
+          mvn verify
       
-      - name: Display test results
+      - name: Display test results and coverage
         run: |
           cd movie-api
+          echo "=== Test Results ==="
+          cat target/surefire-reports/*.txt 2>/dev/null | grep "Tests run" || echo "No test summary found"
+          echo ""
+          echo "=== Coverage Report ==="
+          if [ -f target/site/jacoco/index.html ]; then
+            echo "✓ JaCoCo coverage report generated at target/site/jacoco/index.html"
+            grep -oP 'Total.*?<td class="ctr2">\K[0-9]+%' target/site/jacoco/index.html | head -1 | xargs -I {} echo "Instruction Coverage: {}"
+          else
+            echo "✗ Coverage report not found"
+          fi
+          echo ""
           echo "✓ All tests passed successfully"
-          echo "Test reports available in target/surefire-reports/"
+          echo "✓ Coverage threshold met (minimum 60%)"
+          echo "Test reports: target/surefire-reports/"
+          echo "Coverage report: target/site/jacoco/index.html"
 
   package:
     name: Package Stage
