@@ -68,6 +68,7 @@ jobs:
         working-directory: movie-api
         run: mvn package -DskipTests -B
 
+
       - name: Docker Build
         working-directory: movie-api
         run: |
