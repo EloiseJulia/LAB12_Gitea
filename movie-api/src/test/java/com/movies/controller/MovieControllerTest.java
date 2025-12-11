@@ -1,22 +1,32 @@
 package com.movies.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.movies.model.Movie;
-import com.movies.service.MovieService;
+import java.util.Arrays;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Arrays;
-import java.util.Optional;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.movies.model.Movie;
+import com.movies.service.MovieService;
 
 @WebMvcTest(MovieController.class)
 public class MovieControllerTest {
@@ -248,5 +258,80 @@ public class MovieControllerTest {
             .andExpect(status().isBadRequest());
         
         verify(movieService, times(1)).getMoviesByYearRange(2020, 2000);
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_1887_ReturnsBadRequest() throws Exception {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", 1887, "Description");
+
+        // Act & Assert
+        // Validation happens at Controller level via @Valid, service is never called
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+        
+        verify(movieService, never()).createMovie(any(Movie.class));
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_2101_ReturnsBadRequest() throws Exception {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", 2101, "Description");
+
+        // Act & Assert
+        // Validation happens at Controller level via @Valid, service is never called
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+        
+        verify(movieService, never()).createMovie(any(Movie.class));
+    }
+
+    @Test
+    void testCreateMovie_NullDirector_ReturnsBadRequest() throws Exception {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", null, 2023, "Description");
+
+        // Act & Assert
+        // Validation happens at Controller level via @Valid, service is never called
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+        
+        verify(movieService, never()).createMovie(any(Movie.class));
+    }
+
+    @Test
+    void testCreateMovie_EmptyTitle_ReturnsBadRequest() throws Exception {
+        // Arrange
+        Movie invalidMovie = new Movie("", "Director", 2023, "Description");
+
+        // Act & Assert
+        // Validation happens at Controller level via @Valid, service is never called
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+        
+        verify(movieService, never()).createMovie(any(Movie.class));
+    }
+
+    @Test
+    void testUpdateMovie_InvalidYear_ReturnsBadRequest() throws Exception {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", 1887, "Description");
+
+        // Act & Assert
+        // Validation happens at Controller level via @Valid, service is never called
+        mockMvc.perform(put("/api/movies/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+        
+        verify(movieService, never()).updateMovie(eq(1L), any(Movie.class));
     }
 }

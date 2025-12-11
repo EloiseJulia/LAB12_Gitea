@@ -129,6 +129,120 @@ public class MovieServiceTest {
     }
 
     @Test
+    void testCreateMovie_YearBoundary_1887_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", 1887, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Release year must be between 1888 and 2100", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_1888_Success() {
+        // Arrange
+        Movie validMovie = new Movie("Title", "Director", 1888, "Description");
+        when(movieRepository.save(any(Movie.class))).thenReturn(validMovie);
+
+        // Act
+        Movie result = movieService.createMovie(validMovie);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1888, result.getReleaseYear());
+        verify(movieRepository, times(1)).save(validMovie);
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_2100_Success() {
+        // Arrange
+        Movie validMovie = new Movie("Title", "Director", 2100, "Description");
+        when(movieRepository.save(any(Movie.class))).thenReturn(validMovie);
+
+        // Act
+        Movie result = movieService.createMovie(validMovie);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2100, result.getReleaseYear());
+        verify(movieRepository, times(1)).save(validMovie);
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_2101_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", 2101, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Release year must be between 1888 and 2100", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateMovie_NullDirector_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", null, 2023, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Movie director is required", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateMovie_EmptyDirector_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "", 2023, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Movie director is required", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateMovie_WhitespaceDirector_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "   ", 2023, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Movie director is required", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateMovie_NullReleaseYear_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", null, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Movie release year is required", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateMovie_WhitespaceTitle_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("   ", "Director", 2023, "Description");
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.createMovie(invalidMovie));
+        assertEquals("Movie title is required", exception.getMessage());
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
     void testUpdateMovie_Success() {
         // Arrange
         Movie updatedDetails = new Movie("Inception Updated", "Christopher Nolan Updated", 2011,

@@ -63,4 +63,49 @@ public class ExceptionTest {
         assertTrue(exception.getMessage().contains("Movie title is required"));
         verify(movieRepository, never()).save(any());
     }
+
+    @Test
+    void testUpdateMovie_InvalidYear_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", "Director", 1887, "Description");
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(new Movie("Title", "Director", 2020, "Description")));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.updateMovie(1L, invalidMovie));
+        
+        assertEquals("Release year must be between 1888 and 2100", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testUpdateMovie_NullDirector_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("Title", null, 2023, "Description");
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(new Movie("Title", "Director", 2020, "Description")));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.updateMovie(1L, invalidMovie));
+        
+        assertEquals("Movie director is required", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void testUpdateMovie_EmptyTitle_ThrowsException() {
+        // Arrange
+        Movie invalidMovie = new Movie("", "Director", 2023, "Description");
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(new Movie("Title", "Director", 2020, "Description")));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> movieService.updateMovie(1L, invalidMovie));
+        
+        assertEquals("Movie title is required", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(movieRepository, never()).save(any());
+    }
 }

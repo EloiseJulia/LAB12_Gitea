@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/movies/{movieId}/ratings")
@@ -47,14 +48,15 @@ public class RatingController {
     public ResponseEntity<Rating> getRatingById(
             @Parameter(description = "ID of the movie") @PathVariable Long movieId,
             @Parameter(description = "ID of the rating") @PathVariable Long id) {
-        return ratingService.getRatingById(id)
-            .map(rating -> {
-                if (!rating.getMovie().getId().equals(movieId)) {
-                    return ResponseEntity.notFound().build();
-                }
-                return ResponseEntity.ok(rating);
-            })
-            .orElse(ResponseEntity.notFound().build());
+        Optional<Rating> ratingOpt = ratingService.getRatingById(id);
+        if (ratingOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Rating rating = ratingOpt.get();
+        if (!rating.getMovie().getId().equals(movieId)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(rating);
     }
 
     @PostMapping

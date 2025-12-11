@@ -1,8 +1,5 @@
 package com.movies.integration;
 
-import com.movies.model.Movie;
-import com.movies.model.Rating;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -11,10 +8,17 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.movies.model.Movie;
+import com.movies.model.Rating;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -145,6 +149,138 @@ public class MovieIntegrationTest {
                 .content(objectMapper.writeValueAsString(invalidMovie)))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.fieldErrors").exists());
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_1888_Success() throws Exception {
+        // Test minimum valid year
+        Movie movie = new Movie("Old Movie", "Director", 1888, "Description");
+        
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.releaseYear").value(1888));
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_2100_Success() throws Exception {
+        // Test maximum valid year
+        Movie movie = new Movie("Future Movie", "Director", 2100, "Description");
+        
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.releaseYear").value(2100));
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_1887_Fails() throws Exception {
+        // Test below minimum year
+        Movie invalidMovie = new Movie("Title", "Director", 1887, "Description");
+        
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testCreateMovie_YearBoundary_2101_Fails() throws Exception {
+        // Test above maximum year
+        Movie invalidMovie = new Movie("Title", "Director", 2101, "Description");
+        
+        mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidMovie)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_1_Success() throws Exception {
+        // Create a movie first
+        Movie movie = new Movie("Test Movie", "Director", 2023, "Description");
+        MvcResult movieResult = mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+            .andExpect(status().isCreated())
+            .andReturn();
+        
+        Long movieId = objectMapper.readTree(movieResult.getResponse().getContentAsString()).get("id").asLong();
+        
+        // Test minimum valid score
+        Rating rating = new Rating(1, "Lowest score", "Reviewer", null);
+        
+        mockMvc.perform(post("/api/movies/{movieId}/ratings", movieId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(rating)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.score").value(1));
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_10_Success() throws Exception {
+        // Create a movie first
+        Movie movie = new Movie("Test Movie", "Director", 2023, "Description");
+        MvcResult movieResult = mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+            .andExpect(status().isCreated())
+            .andReturn();
+        
+        Long movieId = objectMapper.readTree(movieResult.getResponse().getContentAsString()).get("id").asLong();
+        
+        // Test maximum valid score
+        Rating rating = new Rating(10, "Highest score", "Reviewer", null);
+        
+        mockMvc.perform(post("/api/movies/{movieId}/ratings", movieId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(rating)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.score").value(10));
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_0_Fails() throws Exception {
+        // Create a movie first
+        Movie movie = new Movie("Test Movie", "Director", 2023, "Description");
+        MvcResult movieResult = mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+            .andExpect(status().isCreated())
+            .andReturn();
+        
+        Long movieId = objectMapper.readTree(movieResult.getResponse().getContentAsString()).get("id").asLong();
+        
+        // Test below minimum score
+        Rating invalidRating = new Rating(0, "Invalid score", "Reviewer", null);
+        
+        mockMvc.perform(post("/api/movies/{movieId}/ratings", movieId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRating)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_11_Fails() throws Exception {
+        // Create a movie first
+        Movie movie = new Movie("Test Movie", "Director", 2023, "Description");
+        MvcResult movieResult = mockMvc.perform(post("/api/movies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(movie)))
+            .andExpect(status().isCreated())
+            .andReturn();
+        
+        Long movieId = objectMapper.readTree(movieResult.getResponse().getContentAsString()).get("id").asLong();
+        
+        // Test above maximum score
+        Rating invalidRating = new Rating(11, "Invalid score", "Reviewer", null);
+        
+        mockMvc.perform(post("/api/movies/{movieId}/ratings", movieId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRating)))
+            .andExpect(status().isBadRequest());
     }
 
     @Test

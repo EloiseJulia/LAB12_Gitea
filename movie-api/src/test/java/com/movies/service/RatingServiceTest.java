@@ -144,6 +144,132 @@ public class RatingServiceTest {
     }
 
     @Test
+    void testCreateRating_ScoreBoundary_0_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(0, "Too low score", "Charlie", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.createRating(1L, invalidRating));
+        assertEquals("Rating score must be between 1 and 10", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_1_Success() {
+        // Arrange
+        Rating validRating = new Rating(1, "Lowest valid score", "Charlie", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.save(any(Rating.class))).thenAnswer(invocation -> {
+            Rating r = invocation.getArgument(0);
+            r.setId(3L);
+            return r;
+        });
+
+        // Act
+        Rating result = ratingService.createRating(1L, validRating);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1, result.getScore());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, times(1)).save(validRating);
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_10_Success() {
+        // Arrange
+        Rating validRating = new Rating(10, "Highest valid score", "Charlie", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.save(any(Rating.class))).thenAnswer(invocation -> {
+            Rating r = invocation.getArgument(0);
+            r.setId(3L);
+            return r;
+        });
+
+        // Act
+        Rating result = ratingService.createRating(1L, validRating);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(10, result.getScore());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, times(1)).save(validRating);
+    }
+
+    @Test
+    void testCreateRating_ScoreBoundary_11_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(11, "Too high score", "Charlie", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.createRating(1L, invalidRating));
+        assertEquals("Rating score must be between 1 and 10", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateRating_NullScore_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(null, "Review", "Charlie", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.createRating(1L, invalidRating));
+        assertEquals("Rating score is required", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateRating_NullReviewerName_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(8, "Review", null, null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.createRating(1L, invalidRating));
+        assertEquals("Reviewer name is required", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateRating_EmptyReviewerName_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(8, "Review", "", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.createRating(1L, invalidRating));
+        assertEquals("Reviewer name is required", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testCreateRating_WhitespaceReviewerName_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(8, "Review", "   ", null);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.createRating(1L, invalidRating));
+        assertEquals("Reviewer name is required", exception.getMessage());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
     void testUpdateRating_Success() {
         // Arrange
         Rating updatedDetails = new Rating(7, "Good but not great", "Alice Updated", null);
@@ -310,5 +436,107 @@ public class RatingServiceTest {
             () -> ratingService.getHighRatedRatings(15));
         assertEquals("Minimum score must be between 1 and 10", exception.getMessage());
         verify(ratingRepository, never()).findByMinScore(anyInt());
+    }
+
+    @Test
+    void testGetHighRatedRatings_MinScoreBoundary_0_ThrowsException() {
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.getHighRatedRatings(0));
+        assertEquals("Minimum score must be between 1 and 10", exception.getMessage());
+        verify(ratingRepository, never()).findByMinScore(anyInt());
+    }
+
+    @Test
+    void testGetHighRatedRatings_MinScoreBoundary_1_Success() {
+        // Arrange
+        List<Rating> ratings = Arrays.asList(rating1);
+        when(ratingRepository.findByMinScore(1)).thenReturn(ratings);
+
+        // Act
+        List<Rating> result = ratingService.getHighRatedRatings(1);
+
+        // Assert
+        assertEquals(1, result.size());
+        verify(ratingRepository, times(1)).findByMinScore(1);
+    }
+
+    @Test
+    void testGetHighRatedRatings_MinScoreBoundary_10_Success() {
+        // Arrange
+        List<Rating> ratings = Arrays.asList(rating1);
+        when(ratingRepository.findByMinScore(10)).thenReturn(ratings);
+
+        // Act
+        List<Rating> result = ratingService.getHighRatedRatings(10);
+
+        // Assert
+        assertEquals(1, result.size());
+        verify(ratingRepository, times(1)).findByMinScore(10);
+    }
+
+    @Test
+    void testGetHighRatedRatings_MinScoreBoundary_11_ThrowsException() {
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.getHighRatedRatings(11));
+        assertEquals("Minimum score must be between 1 and 10", exception.getMessage());
+        verify(ratingRepository, never()).findByMinScore(anyInt());
+    }
+
+    @Test
+    void testUpdateRating_InvalidScore_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(15, "Review", "Reviewer", null);
+        when(ratingRepository.findById(1L)).thenReturn(Optional.of(rating1));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.updateRating(1L, invalidRating));
+        assertEquals("Rating score must be between 1 and 10", exception.getMessage());
+        verify(ratingRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testUpdateRating_NullScore_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(null, "Review", "Reviewer", null);
+        when(ratingRepository.findById(1L)).thenReturn(Optional.of(rating1));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.updateRating(1L, invalidRating));
+        assertEquals("Rating score is required", exception.getMessage());
+        verify(ratingRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testUpdateRating_NullReviewerName_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(8, "Review", null, null);
+        when(ratingRepository.findById(1L)).thenReturn(Optional.of(rating1));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.updateRating(1L, invalidRating));
+        assertEquals("Reviewer name is required", exception.getMessage());
+        verify(ratingRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
+    }
+
+    @Test
+    void testUpdateRating_EmptyReviewerName_ThrowsException() {
+        // Arrange
+        Rating invalidRating = new Rating(8, "Review", "", null);
+        when(ratingRepository.findById(1L)).thenReturn(Optional.of(rating1));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> ratingService.updateRating(1L, invalidRating));
+        assertEquals("Reviewer name is required", exception.getMessage());
+        verify(ratingRepository, times(1)).findById(1L);
+        verify(ratingRepository, never()).save(any());
     }
 }
