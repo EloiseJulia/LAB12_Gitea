@@ -9,10 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: gitea/checkout@v4
+        uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: gitea/setup-java@v3
+        uses: actions/setup-java@v3
         with:
           distribution: temurin
           java-version: 21
@@ -25,7 +25,7 @@ jobs:
     needs: build-test
     steps:
       - name: Checkout code
-        uses: gitea/checkout@v4
+        uses: actions/checkout@v4
 
       - name: Build Docker image
         run: docker build -t movie-api .
@@ -34,7 +34,7 @@ jobs:
         run: docker save movie-api -o movie-api.tar
 
       - name: Upload docker image artifact
-        uses: gitea/actions/upload-artifact@v3
+        uses: actions/upload-artifact@v3
         with:
           name: movie-api
           path: movie-api.tar
