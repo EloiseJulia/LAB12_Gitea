@@ -1,0 +1,5 @@
+# movie-api/.gitignore
+.env
+target/
+*.log
+!.gitkeep

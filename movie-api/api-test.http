@@ -1,0 +1,61 @@
+### Test 1: Get all movies
+GET http://localhost:8080/api/movies
+
+### Test 2: Get movie by ID
+GET http://localhost:8080/api/movies/1
+
+### Test 3: Get movie with invalid ID
+GET http://localhost:8080/api/movies/999
+
+### Test 4: Add a valid rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "John Doe",
+  "stars": 5,
+  "comment": "Amazing movie!"
+}
+
+### Test 5: Add invalid rating (validation error)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "A",
+  "stars": 6,
+  "comment": ""
+}
+
+### Test 6: Get ratings for movie 1
+GET http://localhost:8080/api/ratings/movie/1
+
+### Test 7: Get average rating for movie 1
+GET http://localhost:8080/api/movies/1/average
+
+### Test 8: Add more ratings
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Alice",
+  "stars": 3,
+  "comment": "Okay, not great."
+}
+
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "Bob",
+  "stars": 4,
+  "comment": "Pretty good!"
+}
+
+> {% sleep 1000 %}
+
+GET http://localhost:8080/api/movies/1/average
