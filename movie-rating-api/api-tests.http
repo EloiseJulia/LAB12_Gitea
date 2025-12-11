@@ -1,0 +1,89 @@
+### Movie Rating API - Integration Test Cases
+### Base URL: http://localhost:8080
+
+### Test 1: Get all movies
+GET http://localhost:8080/api/movies
+
+### Test 2: Get movie by ID (valid)
+GET http://localhost:8080/api/movies/1
+
+### Test 3: Get movie by ID (invalid - not found)
+GET http://localhost:8080/api/movies/999
+
+### Test 4: Add a valid rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+### Test 5: Add invalid rating (stars too high)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Alice",
+    "stars": 6,
+    "comment": "Too high rating"
+}
+
+### Test 6: Add invalid rating (stars too low)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Bob",
+    "stars": 0,
+    "comment": "Invalid stars"
+}
+
+### Test 7: Add invalid rating (missing userName)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "stars": 4,
+    "comment": "Missing user name"
+}
+
+### Test 8: Get ratings for a specific movie
+GET http://localhost:8080/api/ratings/movie/1
+
+### Test 9: Get ratings for non-existent movie
+GET http://localhost:8080/api/ratings/movie/999
+
+### Test 10: Get average rating for movie
+GET http://localhost:8080/api/movies/1/average
+
+### Test 11: Add multiple ratings to calculate average
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Jane Smith",
+    "stars": 4,
+    "comment": "Great film"
+}
+
+### Test 12: Add another rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Bob Wilson",
+    "stars": 3,
+    "comment": "Good but not perfect"
+}
+
+### Test 13: Verify average rating updated
+GET http://localhost:8080/api/movies/1/average
+
