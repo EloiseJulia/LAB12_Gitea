@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: gitea/checkout@v4
 
       - name: Install JDK 21
-        uses: actions/setup-java@v3
+        uses: gitea/setup-java@v3
         with:
           distribution: temurin
           java-version: 21
@@ -38,10 +38,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: gitea/checkout@v4
 
       - name: Install JDK 21
-        uses: actions/setup-java@v3
+        uses: gitea/setup-java@v3
         with:
           distribution: temurin
           java-version: 21
@@ -60,7 +60,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: gitea/checkout@v4
 
       - name: Build Docker Image
         run: docker build -t movie-api-app:latest .
