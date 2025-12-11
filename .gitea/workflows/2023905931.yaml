@@ -1,5 +1,4 @@
-name: CI Pipeline - 2023905931
-
+name: CI/CD Pipeline
 on:
   push:
     branches:
@@ -7,45 +6,65 @@ on:
 
 jobs:
   build:
-    name: Build (Compile)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: docker://codeberg.org/actions/checkout:latest
-
+      - name: Checkout code
+        uses: https://gitea.com/actions/checkout@v4
+      
       - name: Set up JDK 21
-        uses: docker://codeberg.org/actions/setup-java:latest
+        uses: https://gitea.com/actions/setup-java@v4
         with:
-          java-version: 21
-          distribution: temurin
-
-      - name: Build project
-        run: mvn -B -ntp -f movie-api/pom.xml compile
+          java-version: '21'
+          distribution: 'temurin'
+          
+      - name: Compile with Maven
+        run: |
+          cd movie-api
+          chmod +x mvnw
+          ./mvnw clean compile
 
   test:
-    name: Test (JUnit)
+    needs: build 
     runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Checkout repository
-        uses: docker://codeberg.org/actions/checkout:latest
-
+      - name: Checkout code
+        uses: https://gitea.com/actions/checkout@v4
+      
       - name: Set up JDK 21
-        uses: docker://codeberg.org/actions/setup-java:latest
+        uses: https://gitea.com/actions/setup-java@v4
         with:
-          java-version: 21
-          distribution: temurin
+          java-version: '21'
+          distribution: 'temurin'
+          
+      - name: Run JUnit Tests
+        run: |
+          cd movie-api
+          chmod +x mvnw
+          ./mvnw test
 
-      - name: Run tests
-        run: mvn -B -ntp -f movie-api/pom.xml test
+      - name: Upload Coverage Report
+        uses: https://gitea.com/actions/upload-artifact@v3
+        with:
+          name: jacoco-report
+          path: movie-api/target/site/jacoco/
+          if-no-files-found: warn
 
   package:
-    name: Package (Docker Build)
+    needs: test 
     runs-on: ubuntu-latest
-    needs: test
     steps:
-      - name: Checkout repository
-        uses: docker://codeberg.org/actions/checkout:latest
+      - name: Checkout code
+        uses: https://gitea.com/actions/checkout@v4
+        
+      - name: Install Docker CLI
+        run: |
+          sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
+          sed -i 's/security.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
 
-      - name: Build Docker image
-        run: docker build -t movie-api:latest movie-api
+          apt-get update
+          apt-get install -y --fix-missing docker.io
+          
+      - name: Build Docker Image
+        run: |
+          cd movie-api
+          docker build -t movie-api:latest .

@@ -1,218 +1,218 @@
-# 🎬 Movie API — Spring Boot + Docker + CI/CD
+# Gitea Deployment with Docker Compose  
+**CI Pipeline – Final Project**
 
-This project implements a simple **Movie Rating REST API** using **Spring Boot**, supporting movie listing, rating, searching, and review aggregation.
-It includes full **JUnit service/controller tests**, **Docker deployment**, and a full **CI/CD pipeline** using **Gitea Actions**.
+This project contains a fully functional self-hosted Git server using **Gitea**, deployed via **Docker Compose** with a **PostgreSQL** database backend.  
+The goal of this assignment is to demonstrate the ability to design, plan, deploy, and document a working Git service using containers.
 
 ---
 
-# 📁 Project Structure
+## 🚀 Project Structure
 
 ```
-lab12_-gitea/
-├── movie-api/                       
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/movies/...         ← Source code
-│   │   │   └── resources/
-│   │   │       ├── application.properties  ← Dev config (H2 database)
-│   │   │       └── application-prod.properties ← Prod config (PostgreSQL env vars)
-│   │   └── test/
-│   │       └── java/com/movies/            ← JUnit Tests
-│   │           ├── service/
-│   │           │   ├── MovieServiceTest.java
-│   │           │   └── RatingServiceTest.java
-│   │           └── controller/
-│   │               └── MovieControllerTest.java
-│   ├── Dockerfile                          ← Build production container
-│   ├── docker-compose.yml                  ← App + PostgreSQL
-│   ├── .env.example                        ← Template for production environment
-│   ├── .gitignore                          ← Ensures .env not committed
-│   ├── pom.xml                             ← Maven dependencies and build
-│   └── README.md                           ← Project documentation
-│
-├── .gitea/
-│   └── workflows/
-│       └── 2023905931.yaml                 ← CI/CD pipeline (Java 21)
-│
-└── Additional Lab 12 files (PLAN.md, etc.)
+
+lab12-gitea/
+├── docker-compose.yml
+├── .env.example
+├── PLAN.md
+└── README.md
+
 ```
 
 ---
 
-# 🚀 Features
+## 📦 Docker Services Overview
 
-### Movie API supports:
+### 1. **PostgreSQL (Database)**
+- Image: `postgres:15-alpine`
+- Internal port: **5432**
+- Stores all Gitea metadata (users, repos, issues, settings)
+- Mounted volume: `postgres-data`
 
-* Create/Get/List movies
-* Add ratings to movies
-* Calculate average rating
-* Controller + Service unit tests (JUnit 5 + Mockito)
-
-### Infrastructure:
-
-* **H2** for development (no setup required)
-* **PostgreSQL** for production (via Docker Compose)
-* **Dockerfile** for building the application image
-* **Gitea Actions CI/CD pipeline**:
-
-  * Build (mvn compile)
-  * Test (mvn test)
-  * Package (docker build)
+### 2. **Gitea (Web UI + Git SSH)**
+- Image: `gitea/gitea:latest`
+- Exposes:
+  - **3000:** Gitea Web UI  
+  - **2222:** SSH Git access (mapped to container port 22)
+- Mounted volume: `gitea-data`
+- Depends on PostgreSQL
 
 ---
 
-# 🛠 Technologies Used
+## ⚙️ Environment Variables
 
-| Component        | Technology                           |
-| ---------------- | ------------------------------------ |
-| Backend          | Spring Boot 3, Java 21               |
-| Build            | Maven                                |
-| Tests            | JUnit 5, Mockito                     |
-| Dev Database     | H2                                   |
-| Prod Database    | PostgreSQL                           |
-| Containerization | Docker                               |
-| CI/CD            | Gitea Actions                        |
-| Config           | `.env` + application-prod.properties |
-
----
-
-# ⚙️ Development Setup (Local)
-
-### 1️⃣ Run with H2 (development mode)
-
-```bash
-cd movie-api
-mvn spring-boot:run
-```
-
-App runs at:
+The project includes an `.env.example` file that shows the required environment values:
 
 ```
-http://localhost:8080
+POSTGRES_USER=gitea
+POSTGRES_PASSWORD=SuperSecret1234567890!@#
+POSTGRES_DB=gitea
+
+
 ```
 
-H2 Console:
+You must copy the example file:
 
 ```
-http://localhost:8080/h2-console
-```
 
----
-
-# 🧪 Run Tests
-
-The project includes full service/controller tests.
-
-```bash
-cd movie-api
-mvn test
-```
-
----
-
-# 🐳 Docker Deployment (Production Mode)
-
-### 1️⃣ Copy `.env.example → .env`
-
-(don’t commit `.env`)
-
-```bash
-cd movie-api
 cp .env.example .env
-```
 
-Fill your PostgreSQL settings:
+````
 
-```
-POSTGRES_USER=movies
-POSTGRES_PASSWORD=movies123
-POSTGRES_DB=movies_db
-SPRING_PROFILES_ACTIVE=prod
-```
+Then update the values according to your deployment.
 
 ---
 
-### 2️⃣ Start Containers
+## ▶️ How to Run the Project
+
+### **1. Start Docker Services**
 
 ```bash
-docker-compose up --build
-```
+docker compose up -d
+````
 
-Services:
-
-* Spring Boot API → `http://localhost:8080`
-* PostgreSQL → port `5432`
-
----
-
-# 🔧 CI/CD Pipeline (Gitea Actions)
-
-The pipeline file:
-
-```
-.gitea/workflows/2023905931.yaml
-```
-
-### Pipeline stages:
-
-```
-Build (mvn compile)
-        ↓
-Test (mvn test)
-        ↓
-Package (docker build)
-```
-
-### Pipeline triggers on:
-
-* Every push to any branch
-
-### What it does:
-
-* Installs Java 21
-* Compiles project
-* Runs all JUnit tests (fails if any fail)
-* Builds Docker image (`movie-api:latest`)
-
-The pipeline ensures your code is **buildable**, **testable**, and **deployable**.
-
----
-
-# 📦 Build JAR manually (optional)
+### **2. Check container status**
 
 ```bash
-cd movie-api
-mvn clean package
+docker compose ps
 ```
 
-Jar output:
+You should see:
+
+* `gitea` → running
+* `db` → running
+
+### **3. Access Gitea Web Interface**
+
+Open browser:
 
 ```
-movie-api/target/movie-api-*.jar
+http://localhost:3000
+```
+
+### **4. First-Time Setup (Initial Configuration)**
+
+When Gitea starts for the first time:
+
+1. Choose database: **PostgreSQL**
+2. Host: `db:5432`
+3. Database name: `gitea`
+4. Username: `gitea`
+5. Password: whatever you set in `.env`
+6. Site Title: choose anything you like
+7. SSH Port: **22** (container internal)
+8. HTTP Port: **3000**
+
+Then click **Install Gitea**.
+
+---
+
+## 🔑 Using Git over SSH
+
+Since the container SSH port is mapped 2222 → 22, your clone command will look like this:
+
+```bash
+git clone ssh://git@localhost:2222/yourusername/yourrepo.git
 ```
 
 ---
 
-# 🧾 Environment Files
+## 🛠 Troubleshooting
 
-### `.env.example`
+### ❌ 1. Port 2222 Already in Use
 
-Template for production — safe to commit.
+Symptoms:
 
-### `.env`
+```
+Error starting userland proxy: listen tcp 0.0.0.0:2222: bind: address already in use
+```
 
-NOT committed (ignored by `.gitignore`)
-Stores real passwords for Docker Compose.
+Fix:
+
+* Check what's using it
+
+  ```bash
+  netstat -ano | find "2222"
+  ```
+* Modify `docker-compose.yml`:
+
+```yaml
+  - "2022:22"
+```
 
 ---
 
-# 🎯 Summary
+### ❌ 2. Gitea Cannot Connect to PostgreSQL
 
-This project demonstrates:
+Error in logs:
 
-* A complete Spring Boot movie rating API
-* JUnit tests for services and controllers
-* Docker deployment (with PostgreSQL)
-* A fully working CI/CD pipeline using Gitea Actions
-* Clean project structure following industry best practices
+```
+connection refused
+no pg_hba.conf entry
+```
+
+Fix:
+
+* Ensure database container is healthy
+* Ensure your `.env` values match both services
+* Restart:
+
+```bash
+docker compose down
+docker compose up -d
+```
+
+---
+
+### ❌ 3. Cannot Clone via SSH
+
+Check logs:
+
+```bash
+docker logs gitea
+```
+
+Add SSH key in:
+
+> Settings → SSH Keys → Add Key
+
+Ensure you clone with port:
+
+```bash
+git clone ssh://git@localhost:2222/user/repo.git
+```
+
+---
+
+## 🧹 How to Reset Everything
+
+```bash
+docker compose down -v
+```
+
+This removes:
+
+* containers
+* networks
+* volumes (all Gitea + PostgreSQL data)
+
+---
+
+## 📘 References
+
+* Gitea Docs: [https://docs.gitea.com/](https://docs.gitea.com/)
+* Docker Docs: [https://docs.docker.com/](https://docs.docker.com/)
+* PostgreSQL Docs: [https://www.postgresql.org/docs/](https://www.postgresql.org/docs/)
+
+---
+
+## ✅ Conclusion
+
+This deployment provides:
+
+* A reproducible Gitea server using Docker Compose
+* A persistent PostgreSQL backend
+* Full Git features (SSH + HTTP)
+* Proper documentation (PLAN.md + README.md + .env.example)
+
+
 
