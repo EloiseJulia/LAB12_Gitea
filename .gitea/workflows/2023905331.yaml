@@ -9,35 +9,30 @@ jobs:
   build-and-test:
     name: Build & Test
     runs-on: self-hosted
-    defaults:
-      run:
-        working-directory: movie-api          # 进入 movie-api 子目录
     steps:
-      # ===== 1. 纯 Gitea 克隆 =====
+      # 1. 先克隆（无 working-directory）
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-      # ===== 2. 编译 =====
+
+      # 2. 后面步骤再进子目录
       - name: Build project
+        working-directory: movie-api   # 此时目录已存在
         run: mvn clean compile -B
 
-      # ===== 3. 单元测试 =====
       - name: Run unit tests
+        working-directory: movie-api
         run: mvn test -B
 
-      # ===== 4. 打包 =====
       - name: Package application
+        working-directory: movie-api
         run: mvn package -DskipTests -B
 
-  # ===== 5. Docker 镜像 =====
   build-docker:
     name: Build Docker Image
     runs-on: self-hosted
     needs: build-and-test
-    defaults:
-      run:
-        working-directory: movie-api
     steps:
       - name: Checkout code
         run: |
@@ -45,6 +40,7 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Build Docker image
+        working-directory: movie-api
         run: |
           docker build -t movie-api:ci-test .
           docker images movie-api:ci-test
