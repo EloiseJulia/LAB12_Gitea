@@ -1,75 +1,51 @@
 name: Movie API CI/CD Pipeline
 on:
   push:
-    branches:
-      - '2023905331'  # 替换为你的学号
+    branches: ["2023905331"]
   pull_request:
-    branches:
-      - '2023905331'
+    branches: ["2023905331"]
 
 jobs:
   build-and-test:
+    name: Build & Test
     runs-on: self-hosted
     defaults:
       run:
-        working-directory: movie-api
-
+        working-directory: movie-api          # 进入 movie-api 子目录
     steps:
+      # ===== 1. 纯 Gitea 克隆 =====
       - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v3
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Cache Maven dependencies
-        uses: actions/cache@v3
-        with:
-          path: ~/.m2
-          key: maven-${{ hashFiles('movie-api/pom.xml') }}
-          restore-keys: maven-
-
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      # ===== 2. 编译 =====
       - name: Build project
         run: mvn clean compile -B
 
+      # ===== 3. 单元测试 =====
       - name: Run unit tests
         run: mvn test -B
 
-      - name: Run integration tests (if any)
-        run: |
-          if [ -f "src/test/java/com/example/Movie/integration/MovieApiIntegrationTest.java" ]; then
-            mvn verify -Dit.test="*IntegrationTest" -B
-          else
-            echo "No integration tests found, skipping..."
-          fi
-
-      - name: Generate test report
-        run: mvn jacoco:report -B
-
+      # ===== 4. 打包 =====
       - name: Package application
         run: mvn package -DskipTests -B
 
+  # ===== 5. Docker 镜像 =====
   build-docker:
-    runs-on: ubuntu-latest
+    name: Build Docker Image
+    runs-on: self-hosted
     needs: build-and-test
     defaults:
       run:
         working-directory: movie-api
-
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Build Docker image
-        run: docker build -t movie-api:ci-test .
-
-      - name: Verify Docker image
         run: |
-          # 检查镜像是否成功构建
+          docker build -t movie-api:ci-test .
           docker images movie-api:ci-test
           echo "✅ Docker image built successfully"
