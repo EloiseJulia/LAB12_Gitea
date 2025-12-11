@@ -1,45 +1,16 @@
-version: '3.9'
-
 services:
   db:
     image: postgres:16-alpine
     container_name: movie-postgres
     restart: always
     environment:
-      POSTGRES_DB: moviedb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
-  gitea:
-    image: gitea/gitea:latest
-    container_name: gitea
-    restart: always
-    depends_on:
-      - db
-    environment:
-      USER_UID: 1000
-      USER_GID: 1000
-
-      # Gitea Database configs
-      GITEA__database__DB_TYPE: postgres
-      GITEA__database__HOST: db:5432
-      GITEA__database__NAME: moviedb
-      GITEA__database__USER: postgres
-      GITEA__database__PASSWD: postgres123
-
-      # Server
-      GITEA__server__ROOT_URL: http://localhost:3000/
-      GITEA__server__SSH_PORT: 2223   # 修改后端口
-
-    ports:
-      - "3000:3000"
-      - "2223:22"  # 修改端口映射，避免端口占用
-    volumes:
-      - ./gitea:/data
 
   app:
     build: .
@@ -50,11 +21,12 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: moviedb
-      DB_USER: postgres
-      DB_PASSWORD: postgres123
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
 
 volumes:
   postgres_data:

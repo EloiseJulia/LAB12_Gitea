@@ -4,48 +4,19 @@
 路径: /home/alex/lab12-2/lab12_-gitea/movie-api/docker-compose.yml
 ================================================================================
 
-version: '3.9'
-
 services:
   db:
     image: postgres:16-alpine
     container_name: movie-postgres
     restart: always
     environment:
-      POSTGRES_DB: moviedb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
-  gitea:
-    image: gitea/gitea:latest
-    container_name: gitea
-    restart: always
-    depends_on:
-      - db
-    environment:
-      USER_UID: 1000
-      USER_GID: 1000
-
-      # Gitea Database configs
-      GITEA__database__DB_TYPE: postgres
-      GITEA__database__HOST: db:5432
-      GITEA__database__NAME: moviedb
-      GITEA__database__USER: postgres
-      GITEA__database__PASSWD: postgres123
-
-      # Server
-      GITEA__server__ROOT_URL: http://localhost:3000/
-      GITEA__server__SSH_PORT: 2223   # 修改后端口
-
-    ports:
-      - "3000:3000"
-      - "2223:22"  # 修改端口映射，避免端口占用
-    volumes:
-      - ./gitea:/data
 
   app:
     build: .
@@ -56,11 +27,12 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: moviedb
-      DB_USER: postgres
-      DB_PASSWORD: postgres123
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
 
 volumes:
   postgres_data:
@@ -78,10 +50,13 @@ volumes:
 路径: /home/alex/lab12-2/lab12_-gitea/movie-api/.env.example
 ================================================================================
 
-# Database configuration - rename to .env and fill real password
+# Database configuration
+DB_HOST=db
+DB_PORT=5432
 DB_NAME=moviedb
 DB_USER=postgres
-DB_PASSWORD=your_strong_password_here
+DB_PASSWORD=your_password_here
+
 
 ================================================================================
 文件: mvnw
@@ -437,6 +412,8 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar", "--spring.profiles.active=prod"]
 路径: /home/alex/lab12-2/lab12_-gitea/movie-api/.env
 ================================================================================
 
+DB_HOST=db
+DB_PORT=5432
 DB_NAME=moviedb
 DB_USER=postgres
 DB_PASSWORD=postgres123
@@ -1094,7 +1071,7 @@ distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-mav
 -------------------------------------------------------------------------------
 Test set: com.movies.service.MovieServiceTest
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in com.movies.service.MovieServiceTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.233 s -- in com.movies.service.MovieServiceTest
 
 
 ================================================================================
@@ -1103,30 +1080,30 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
 ================================================================================
 
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.movies.service.MovieServiceTest" time="0.141" tests="1" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.movies.service.MovieServiceTest" time="0.233" tests="1" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
     <property name="java.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/test-classes:/home/alex/lab12-2/lab12_-gitea/movie-api/target/classes:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.5.8/spring-boot-starter-data-jpa-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter/3.5.8/spring-boot-starter-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.5.8/spring-boot-starter-logging-3.5.8.jar:/home/alex/.m2/repository/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar:/home/alex/.m2/repository/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar:/home/alex/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/alex/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/alex/.m2/repository/org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.5.8/spring-boot-starter-jdbc-3.5.8.jar:/home/alex/.m2/repository/com/zaxxer/HikariCP/6.3.3/HikariCP-6.3.3.jar:/home/alex/.m2/repository/org/springframework/spring-jdbc/6.2.14/spring-jdbc-6.2.14.jar:/home/alex/.m2/repository/org/hibernate/orm/hibernate-core/6.6.36.Final/hibernate-core-6.6.36.Final.jar:/home/alex/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/alex/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/alex/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/alex/.m2/repository/org/hibernate/common/hibernate-commons-annotations/7.0.3.Final/hibernate-commons-annotations-7.0.3.Final.jar:/home/alex/.m2/repository/io/smallrye/jandex/3.2.0/jandex-3.2.0.jar:/home/alex/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/alex/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/alex/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/alex/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/alex/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/alex/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-jpa/3.5.6/spring-data-jpa-3.5.6.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-commons/3.5.6/spring-data-commons-3.5.6.jar:/home/alex/.m2/repository/org/springframework/spring-orm/6.2.14/spring-orm-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-context/6.2.14/spring-context-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-aop/6.2.14/spring-aop-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-tx/6.2.14/spring-tx-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-beans/6.2.14/spring-beans-6.2.14.jar:/home/alex/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/alex/.m2/repository/org/springframework/spring-aspects/6.2.14/spring-aspects-6.2.14.jar:/home/alex/.m2/repository/org/aspectj/aspectjweaver/1.9.25/aspectjweaver-1.9.25.jar:/home/alex/.m2/repository/com/h2database/h2/2.3.232/h2-2.3.232.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.5.8/spring-boot-starter-validation-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.49/tomcat-embed-el-10.1.49.jar:/home/alex/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar:/home/alex/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.5.8/spring-boot-starter-web-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.5.8/spring-boot-starter-json-3.5.8.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.19.4/jackson-datatype-jdk8-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.19.4/jackson-module-parameter-names-2.19.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.5.8/spring-boot-starter-tomcat-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.49/tomcat-embed-core-10.1.49.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.49/tomcat-embed-websocket-10.1.49.jar:/home/alex/.m2/repository/org/springframework/spring-web/6.2.14/spring-web-6.2.14.jar:/home/alex/.m2/repository/io/micrometer/micrometer-observation/1.15.6/micrometer-observation-1.15.6.jar:/home/alex/.m2/repository/io/micrometer/micrometer-commons/1.15.6/micrometer-commons-1.15.6.jar:/home/alex/.m2/repository/org/springframework/spring-webmvc/6.2.14/spring-webmvc-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-expression/6.2.14/spring-expression-6.2.14.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-devtools/3.5.8/spring-boot-devtools-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot/3.5.8/spring-boot-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.8/spring-boot-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar:/home/alex/.m2/repository/org/checkerframework/checker-qual/3.49.5/checker-qual-3.49.5.jar:/home/alex/.m2/repository/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.5.8/spring-boot-starter-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test/3.5.8/spring-boot-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.5.8/spring-boot-test-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/alex/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/alex/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/alex/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/alex/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/alex/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/alex/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/home/alex/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/alex/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/alex/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/alex/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/alex/.m2/repository/org/springframework/spring-core/6.2.14/spring-core-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-jcl/6.2.14/spring-jcl-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-test/6.2.14/spring-test-6.2.14.jar:/home/alex/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/home/alex/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/home/alex/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/alex/.m2/repository/org/mockito/mockito-junit-jupiter/5.17.0/mockito-junit-jupiter-5.17.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/alex/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/alex/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:"/>
-    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
     <property name="sun.arch.data.model" value="64"/>
-    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
     <property name="user.timezone" value="Asia/Shanghai"/>
     <property name="org.jboss.logging.provider" value="slf4j"/>
     <property name="os.name" value="Linux"/>
     <property name="java.vm.specification.version" value="21"/>
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
-    <property name="sun.boot.library.path" value="/usr/lib/jvm/jdk-21.0.2/lib"/>
-    <property name="sun.java.command" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251210172149558_3.jar /home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire 2025-12-10T17-21-49_467-jvmRun1 surefire-20251210172149558_1tmp surefire_0-20251210172149558_2tmp"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/temurin-21-jdk-amd64/lib"/>
+    <property name="sun.java.command" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251211092643174_3.jar /home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire 2025-12-11T09-26-43_002-jvmRun1 surefire-20251211092643174_1tmp surefire_0-20251211092643174_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/test-classes:/home/alex/lab12-2/lab12_-gitea/movie-api/target/classes:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.5.8/spring-boot-starter-data-jpa-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter/3.5.8/spring-boot-starter-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.5.8/spring-boot-starter-logging-3.5.8.jar:/home/alex/.m2/repository/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar:/home/alex/.m2/repository/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar:/home/alex/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/alex/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/alex/.m2/repository/org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.5.8/spring-boot-starter-jdbc-3.5.8.jar:/home/alex/.m2/repository/com/zaxxer/HikariCP/6.3.3/HikariCP-6.3.3.jar:/home/alex/.m2/repository/org/springframework/spring-jdbc/6.2.14/spring-jdbc-6.2.14.jar:/home/alex/.m2/repository/org/hibernate/orm/hibernate-core/6.6.36.Final/hibernate-core-6.6.36.Final.jar:/home/alex/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/alex/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/alex/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/alex/.m2/repository/org/hibernate/common/hibernate-commons-annotations/7.0.3.Final/hibernate-commons-annotations-7.0.3.Final.jar:/home/alex/.m2/repository/io/smallrye/jandex/3.2.0/jandex-3.2.0.jar:/home/alex/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/alex/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/alex/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/alex/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/alex/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/alex/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-jpa/3.5.6/spring-data-jpa-3.5.6.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-commons/3.5.6/spring-data-commons-3.5.6.jar:/home/alex/.m2/repository/org/springframework/spring-orm/6.2.14/spring-orm-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-context/6.2.14/spring-context-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-aop/6.2.14/spring-aop-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-tx/6.2.14/spring-tx-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-beans/6.2.14/spring-beans-6.2.14.jar:/home/alex/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/alex/.m2/repository/org/springframework/spring-aspects/6.2.14/spring-aspects-6.2.14.jar:/home/alex/.m2/repository/org/aspectj/aspectjweaver/1.9.25/aspectjweaver-1.9.25.jar:/home/alex/.m2/repository/com/h2database/h2/2.3.232/h2-2.3.232.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.5.8/spring-boot-starter-validation-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.49/tomcat-embed-el-10.1.49.jar:/home/alex/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar:/home/alex/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.5.8/spring-boot-starter-web-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.5.8/spring-boot-starter-json-3.5.8.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.19.4/jackson-datatype-jdk8-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.19.4/jackson-module-parameter-names-2.19.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.5.8/spring-boot-starter-tomcat-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.49/tomcat-embed-core-10.1.49.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.49/tomcat-embed-websocket-10.1.49.jar:/home/alex/.m2/repository/org/springframework/spring-web/6.2.14/spring-web-6.2.14.jar:/home/alex/.m2/repository/io/micrometer/micrometer-observation/1.15.6/micrometer-observation-1.15.6.jar:/home/alex/.m2/repository/io/micrometer/micrometer-commons/1.15.6/micrometer-commons-1.15.6.jar:/home/alex/.m2/repository/org/springframework/spring-webmvc/6.2.14/spring-webmvc-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-expression/6.2.14/spring-expression-6.2.14.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-devtools/3.5.8/spring-boot-devtools-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot/3.5.8/spring-boot-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.8/spring-boot-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar:/home/alex/.m2/repository/org/checkerframework/checker-qual/3.49.5/checker-qual-3.49.5.jar:/home/alex/.m2/repository/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.5.8/spring-boot-starter-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test/3.5.8/spring-boot-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.5.8/spring-boot-test-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/alex/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/alex/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/alex/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/alex/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/alex/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/alex/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/home/alex/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/alex/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/alex/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/alex/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/alex/.m2/repository/org/springframework/spring-core/6.2.14/spring-core-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-jcl/6.2.14/spring-jcl-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-test/6.2.14/spring-test-6.2.14.jar:/home/alex/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/home/alex/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/home/alex/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/alex/.m2/repository/org/mockito/mockito-junit-jupiter/5.17.0/mockito-junit-jupiter-5.17.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/alex/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/alex/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="/home/alex"/>
     <property name="user.language" value="zh"/>
     <property name="java.specification.vendor" value="Oracle Corporation"/>
-    <property name="java.version.date" value="2024-01-16"/>
-    <property name="java.home" value="/usr/lib/jvm/jdk-21.0.2"/>
+    <property name="java.version.date" value="2025-10-21"/>
+    <property name="java.home" value="/usr/lib/jvm/temurin-21-jdk-amd64"/>
     <property name="file.separator" value="/"/>
     <property name="basedir" value="/home/alex/lab12-2/lab12_-gitea/movie-api"/>
     <property name="java.vm.compressedOopsMode" value="32-bit"/>
@@ -1135,9 +1112,9 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="FILE_LOG_CHARSET" value="UTF-8"/>
     <property name="java.awt.headless" value="true"/>
-    <property name="surefire.real.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251210172149558_3.jar"/>
+    <property name="surefire.real.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251211092643174_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
-    <property name="java.runtime.version" value="21.0.2+13-58"/>
+    <property name="java.runtime.version" value="21.0.9+10-LTS"/>
     <property name="user.name" value="alex"/>
     <property name="stdout.encoding" value="UTF-8"/>
     <property name="path.separator" value=":"/>
@@ -1145,26 +1122,27 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
     <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
     <property name="file.encoding" value="UTF-8"/>
     <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.9+10"/>
     <property name="localRepository" value="/home/alex/.m2/repository"/>
-    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
     <property name="java.io.tmpdir" value="/tmp"/>
     <property name="com.zaxxer.hikari.pool_number" value="1"/>
-    <property name="java.version" value="21.0.2"/>
+    <property name="java.version" value="21.0.9"/>
     <property name="user.dir" value="/home/alex/lab12-2/lab12_-gitea/movie-api"/>
     <property name="os.arch" value="amd64"/>
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
-    <property name="PID" value="16619"/>
+    <property name="PID" value="17909"/>
     <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
     <property name="native.encoding" value="UTF-8"/>
     <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
     <property name="java.vm.info" value="mixed mode, sharing"/>
     <property name="stderr.encoding" value="UTF-8"/>
-    <property name="java.vendor" value="Oracle Corporation"/>
-    <property name="java.vm.version" value="21.0.2+13-58"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.9+10-LTS"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="testAddMovie" classname="com.movies.service.MovieServiceTest" time="0.139"/>
+  <testcase name="testAddMovie" classname="com.movies.service.MovieServiceTest" time="0.23"/>
 </testsuite>
 
 ================================================================================
@@ -1173,30 +1151,30 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
 ================================================================================
 
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.movies.MovieApiApplicationTests" time="3.23" tests="1" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.movies.MovieApiApplicationTests" time="5.981" tests="1" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
     <property name="java.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/test-classes:/home/alex/lab12-2/lab12_-gitea/movie-api/target/classes:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.5.8/spring-boot-starter-data-jpa-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter/3.5.8/spring-boot-starter-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.5.8/spring-boot-starter-logging-3.5.8.jar:/home/alex/.m2/repository/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar:/home/alex/.m2/repository/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar:/home/alex/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/alex/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/alex/.m2/repository/org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.5.8/spring-boot-starter-jdbc-3.5.8.jar:/home/alex/.m2/repository/com/zaxxer/HikariCP/6.3.3/HikariCP-6.3.3.jar:/home/alex/.m2/repository/org/springframework/spring-jdbc/6.2.14/spring-jdbc-6.2.14.jar:/home/alex/.m2/repository/org/hibernate/orm/hibernate-core/6.6.36.Final/hibernate-core-6.6.36.Final.jar:/home/alex/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/alex/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/alex/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/alex/.m2/repository/org/hibernate/common/hibernate-commons-annotations/7.0.3.Final/hibernate-commons-annotations-7.0.3.Final.jar:/home/alex/.m2/repository/io/smallrye/jandex/3.2.0/jandex-3.2.0.jar:/home/alex/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/alex/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/alex/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/alex/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/alex/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/alex/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-jpa/3.5.6/spring-data-jpa-3.5.6.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-commons/3.5.6/spring-data-commons-3.5.6.jar:/home/alex/.m2/repository/org/springframework/spring-orm/6.2.14/spring-orm-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-context/6.2.14/spring-context-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-aop/6.2.14/spring-aop-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-tx/6.2.14/spring-tx-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-beans/6.2.14/spring-beans-6.2.14.jar:/home/alex/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/alex/.m2/repository/org/springframework/spring-aspects/6.2.14/spring-aspects-6.2.14.jar:/home/alex/.m2/repository/org/aspectj/aspectjweaver/1.9.25/aspectjweaver-1.9.25.jar:/home/alex/.m2/repository/com/h2database/h2/2.3.232/h2-2.3.232.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.5.8/spring-boot-starter-validation-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.49/tomcat-embed-el-10.1.49.jar:/home/alex/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar:/home/alex/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.5.8/spring-boot-starter-web-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.5.8/spring-boot-starter-json-3.5.8.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.19.4/jackson-datatype-jdk8-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.19.4/jackson-module-parameter-names-2.19.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.5.8/spring-boot-starter-tomcat-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.49/tomcat-embed-core-10.1.49.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.49/tomcat-embed-websocket-10.1.49.jar:/home/alex/.m2/repository/org/springframework/spring-web/6.2.14/spring-web-6.2.14.jar:/home/alex/.m2/repository/io/micrometer/micrometer-observation/1.15.6/micrometer-observation-1.15.6.jar:/home/alex/.m2/repository/io/micrometer/micrometer-commons/1.15.6/micrometer-commons-1.15.6.jar:/home/alex/.m2/repository/org/springframework/spring-webmvc/6.2.14/spring-webmvc-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-expression/6.2.14/spring-expression-6.2.14.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-devtools/3.5.8/spring-boot-devtools-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot/3.5.8/spring-boot-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.8/spring-boot-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar:/home/alex/.m2/repository/org/checkerframework/checker-qual/3.49.5/checker-qual-3.49.5.jar:/home/alex/.m2/repository/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.5.8/spring-boot-starter-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test/3.5.8/spring-boot-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.5.8/spring-boot-test-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/alex/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/alex/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/alex/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/alex/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/alex/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/alex/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/home/alex/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/alex/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/alex/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/alex/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/alex/.m2/repository/org/springframework/spring-core/6.2.14/spring-core-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-jcl/6.2.14/spring-jcl-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-test/6.2.14/spring-test-6.2.14.jar:/home/alex/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/home/alex/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/home/alex/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/alex/.m2/repository/org/mockito/mockito-junit-jupiter/5.17.0/mockito-junit-jupiter-5.17.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/alex/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/alex/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:"/>
-    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
     <property name="sun.arch.data.model" value="64"/>
-    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
     <property name="user.timezone" value="Asia/Shanghai"/>
     <property name="org.jboss.logging.provider" value="slf4j"/>
     <property name="os.name" value="Linux"/>
     <property name="java.vm.specification.version" value="21"/>
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
-    <property name="sun.boot.library.path" value="/usr/lib/jvm/jdk-21.0.2/lib"/>
-    <property name="sun.java.command" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251210172149558_3.jar /home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire 2025-12-10T17-21-49_467-jvmRun1 surefire-20251210172149558_1tmp surefire_0-20251210172149558_2tmp"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/temurin-21-jdk-amd64/lib"/>
+    <property name="sun.java.command" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251211092643174_3.jar /home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire 2025-12-11T09-26-43_002-jvmRun1 surefire-20251211092643174_1tmp surefire_0-20251211092643174_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/test-classes:/home/alex/lab12-2/lab12_-gitea/movie-api/target/classes:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.5.8/spring-boot-starter-data-jpa-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter/3.5.8/spring-boot-starter-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.5.8/spring-boot-starter-logging-3.5.8.jar:/home/alex/.m2/repository/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar:/home/alex/.m2/repository/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar:/home/alex/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/alex/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/alex/.m2/repository/org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.5.8/spring-boot-starter-jdbc-3.5.8.jar:/home/alex/.m2/repository/com/zaxxer/HikariCP/6.3.3/HikariCP-6.3.3.jar:/home/alex/.m2/repository/org/springframework/spring-jdbc/6.2.14/spring-jdbc-6.2.14.jar:/home/alex/.m2/repository/org/hibernate/orm/hibernate-core/6.6.36.Final/hibernate-core-6.6.36.Final.jar:/home/alex/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/alex/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/alex/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/alex/.m2/repository/org/hibernate/common/hibernate-commons-annotations/7.0.3.Final/hibernate-commons-annotations-7.0.3.Final.jar:/home/alex/.m2/repository/io/smallrye/jandex/3.2.0/jandex-3.2.0.jar:/home/alex/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/alex/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/alex/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/alex/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/alex/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/alex/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-jpa/3.5.6/spring-data-jpa-3.5.6.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-commons/3.5.6/spring-data-commons-3.5.6.jar:/home/alex/.m2/repository/org/springframework/spring-orm/6.2.14/spring-orm-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-context/6.2.14/spring-context-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-aop/6.2.14/spring-aop-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-tx/6.2.14/spring-tx-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-beans/6.2.14/spring-beans-6.2.14.jar:/home/alex/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/alex/.m2/repository/org/springframework/spring-aspects/6.2.14/spring-aspects-6.2.14.jar:/home/alex/.m2/repository/org/aspectj/aspectjweaver/1.9.25/aspectjweaver-1.9.25.jar:/home/alex/.m2/repository/com/h2database/h2/2.3.232/h2-2.3.232.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.5.8/spring-boot-starter-validation-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.49/tomcat-embed-el-10.1.49.jar:/home/alex/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar:/home/alex/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.5.8/spring-boot-starter-web-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.5.8/spring-boot-starter-json-3.5.8.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.19.4/jackson-datatype-jdk8-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.19.4/jackson-module-parameter-names-2.19.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.5.8/spring-boot-starter-tomcat-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.49/tomcat-embed-core-10.1.49.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.49/tomcat-embed-websocket-10.1.49.jar:/home/alex/.m2/repository/org/springframework/spring-web/6.2.14/spring-web-6.2.14.jar:/home/alex/.m2/repository/io/micrometer/micrometer-observation/1.15.6/micrometer-observation-1.15.6.jar:/home/alex/.m2/repository/io/micrometer/micrometer-commons/1.15.6/micrometer-commons-1.15.6.jar:/home/alex/.m2/repository/org/springframework/spring-webmvc/6.2.14/spring-webmvc-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-expression/6.2.14/spring-expression-6.2.14.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-devtools/3.5.8/spring-boot-devtools-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot/3.5.8/spring-boot-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.8/spring-boot-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar:/home/alex/.m2/repository/org/checkerframework/checker-qual/3.49.5/checker-qual-3.49.5.jar:/home/alex/.m2/repository/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.5.8/spring-boot-starter-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test/3.5.8/spring-boot-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.5.8/spring-boot-test-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/alex/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/alex/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/alex/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/alex/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/alex/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/alex/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/home/alex/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/alex/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/alex/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/alex/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/alex/.m2/repository/org/springframework/spring-core/6.2.14/spring-core-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-jcl/6.2.14/spring-jcl-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-test/6.2.14/spring-test-6.2.14.jar:/home/alex/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/home/alex/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/home/alex/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/alex/.m2/repository/org/mockito/mockito-junit-jupiter/5.17.0/mockito-junit-jupiter-5.17.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/alex/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/alex/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="/home/alex"/>
     <property name="user.language" value="zh"/>
     <property name="java.specification.vendor" value="Oracle Corporation"/>
-    <property name="java.version.date" value="2024-01-16"/>
-    <property name="java.home" value="/usr/lib/jvm/jdk-21.0.2"/>
+    <property name="java.version.date" value="2025-10-21"/>
+    <property name="java.home" value="/usr/lib/jvm/temurin-21-jdk-amd64"/>
     <property name="file.separator" value="/"/>
     <property name="basedir" value="/home/alex/lab12-2/lab12_-gitea/movie-api"/>
     <property name="java.vm.compressedOopsMode" value="32-bit"/>
@@ -1205,9 +1183,9 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="FILE_LOG_CHARSET" value="UTF-8"/>
     <property name="java.awt.headless" value="true"/>
-    <property name="surefire.real.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251210172149558_3.jar"/>
+    <property name="surefire.real.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251211092643174_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
-    <property name="java.runtime.version" value="21.0.2+13-58"/>
+    <property name="java.runtime.version" value="21.0.9+10-LTS"/>
     <property name="user.name" value="alex"/>
     <property name="stdout.encoding" value="UTF-8"/>
     <property name="path.separator" value=":"/>
@@ -1215,29 +1193,30 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
     <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
     <property name="file.encoding" value="UTF-8"/>
     <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.9+10"/>
     <property name="localRepository" value="/home/alex/.m2/repository"/>
-    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
     <property name="java.io.tmpdir" value="/tmp"/>
     <property name="com.zaxxer.hikari.pool_number" value="1"/>
-    <property name="java.version" value="21.0.2"/>
+    <property name="java.version" value="21.0.9"/>
     <property name="user.dir" value="/home/alex/lab12-2/lab12_-gitea/movie-api"/>
     <property name="os.arch" value="amd64"/>
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
-    <property name="PID" value="16619"/>
+    <property name="PID" value="17909"/>
     <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
     <property name="native.encoding" value="UTF-8"/>
     <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
     <property name="java.vm.info" value="mixed mode, sharing"/>
     <property name="stderr.encoding" value="UTF-8"/>
-    <property name="java.vendor" value="Oracle Corporation"/>
-    <property name="java.vm.version" value="21.0.2+13-58"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.9+10-LTS"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="contextLoads" classname="com.movies.MovieApiApplicationTests" time="0.325">
-    <system-out><![CDATA[17:21:50.121 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.movies.MovieApiApplicationTests]: MovieApiApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-17:21:50.187 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.movies.MovieApiApplication for test class com.movies.MovieApiApplicationTests
-17:21:50.283 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+  <testcase name="contextLoads" classname="com.movies.MovieApiApplicationTests" time="0.626">
+    <system-out><![CDATA[09:26:44.215 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.movies.MovieApiApplicationTests]: MovieApiApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+09:26:44.387 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.movies.MovieApiApplication for test class com.movies.MovieApiApplicationTests
+09:26:44.635 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -1248,18 +1227,18 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
 
  :: Spring Boot ::                (v3.5.8)
 
-2025-12-10T17:21:50.471+08:00  INFO 16619 --- [           main] com.movies.MovieApiApplicationTests      : Starting MovieApiApplicationTests using Java 21.0.2 with PID 16619 (started by alex in /home/alex/lab12-2/lab12_-gitea/movie-api)
-2025-12-10T17:21:50.472+08:00  INFO 16619 --- [           main] com.movies.MovieApiApplicationTests      : The following 1 profile is active: "test"
-2025-12-10T17:21:50.991+08:00  INFO 16619 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2025-12-10T17:21:51.028+08:00  INFO 16619 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 30 ms. Found 2 JPA repository interfaces.
-2025-12-10T17:21:51.323+08:00  INFO 16619 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2025-12-10T17:21:51.347+08:00  INFO 16619 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.36.Final
-2025-12-10T17:21:51.364+08:00  INFO 16619 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2025-12-10T17:21:51.557+08:00  INFO 16619 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2025-12-10T17:21:51.573+08:00  INFO 16619 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2025-12-10T17:21:51.687+08:00  INFO 16619 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:testdb user=SA
-2025-12-10T17:21:51.689+08:00  INFO 16619 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2025-12-10T17:21:51.725+08:00  INFO 16619 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2025-12-11T09:26:45.030+08:00  INFO 17909 --- [           main] com.movies.MovieApiApplicationTests      : Starting MovieApiApplicationTests using Java 21.0.9 with PID 17909 (started by alex in /home/alex/lab12-2/lab12_-gitea/movie-api)
+2025-12-11T09:26:45.032+08:00  INFO 17909 --- [           main] com.movies.MovieApiApplicationTests      : The following 1 profile is active: "test"
+2025-12-11T09:26:45.927+08:00  INFO 17909 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-11T09:26:46.012+08:00  INFO 17909 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 75 ms. Found 2 JPA repository interfaces.
+2025-12-11T09:26:46.492+08:00  INFO 17909 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-11T09:26:46.621+08:00  INFO 17909 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.36.Final
+2025-12-11T09:26:46.700+08:00  INFO 17909 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2025-12-11T09:26:47.102+08:00  INFO 17909 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-12-11T09:26:47.139+08:00  INFO 17909 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-11T09:26:47.383+08:00  INFO 17909 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:testdb user=SA
+2025-12-11T09:26:47.384+08:00  INFO 17909 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-11T09:26:47.450+08:00  INFO 17909 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
 	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
 	Database driver: undefined/unknown
 	Database version: 2.3.232
@@ -1267,11 +1246,11 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in co
 	Isolation level: undefined/unknown
 	Minimum pool size: undefined/unknown
 	Maximum pool size: undefined/unknown
-2025-12-10T17:21:52.326+08:00  INFO 16619 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-12-11T09:26:48.344+08:00  INFO 17909 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 Hibernate: drop table if exists movie cascade 
 Hibernate: drop table if exists rating cascade 
 Hibernate: create table movie (year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))
-2025-12-10T17:21:52.356+08:00  WARN 16619 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "create table movie (year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))" via JDBC [Syntax error in SQL statement "create table movie ([*]year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))"; expected "identifier";]
+2025-12-11T09:26:48.390+08:00  WARN 17909 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "create table movie (year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))" via JDBC [Syntax error in SQL statement "create table movie ([*]year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))"; expected "identifier";]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "create table movie (year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))" via JDBC [Syntax error in SQL statement "create table movie ([*]year integer not null, id bigint generated by default as identity, director varchar(255), title varchar(255), primary key (id))"; expected "identifier";]
 	at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.36.Final.jar:6.6.36.Final]
@@ -1424,7 +1403,7 @@ create table movie (year integer not null, id bigint generated by default as ide
 
 Hibernate: create table rating (score integer not null, id bigint generated by default as identity, movie_id bigint, comment varchar(255), primary key (id))
 Hibernate: alter table if exists rating add constraint FKlqsvmdlh3ep1boo7in23xe86y foreign key (movie_id) references movie
-2025-12-10T17:21:52.368+08:00  WARN 16619 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table if exists rating add constraint FKlqsvmdlh3ep1boo7in23xe86y foreign key (movie_id) references movie" via JDBC [Table "MOVIE" not found;]
+2025-12-11T09:26:48.413+08:00  WARN 17909 --- [           main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "alter table if exists rating add constraint FKlqsvmdlh3ep1boo7in23xe86y foreign key (movie_id) references movie" via JDBC [Table "MOVIE" not found;]
 
 org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "alter table if exists rating add constraint FKlqsvmdlh3ep1boo7in23xe86y foreign key (movie_id) references movie" via JDBC [Table "MOVIE" not found;]
 	at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.36.Final.jar:6.6.36.Final]
@@ -1570,10 +1549,10 @@ alter table if exists rating add constraint FKlqsvmdlh3ep1boo7in23xe86y foreign 
 	at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.36.Final.jar:6.6.36.Final]
 	... 123 common frames omitted
 
-2025-12-10T17:21:52.374+08:00  INFO 16619 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2025-12-10T17:21:52.657+08:00  WARN 16619 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2025-12-10T17:21:52.847+08:00  INFO 16619 --- [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:testdb'
-2025-12-10T17:21:52.891+08:00  INFO 16619 --- [           main] com.movies.MovieApiApplicationTests      : Started MovieApiApplicationTests in 2.614 seconds (process running for 3.254)
+2025-12-11T09:26:48.423+08:00  INFO 17909 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-11T09:26:48.893+08:00  WARN 17909 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-11T09:26:49.245+08:00  INFO 17909 --- [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:testdb'
+2025-12-11T09:26:49.308+08:00  INFO 17909 --- [           main] com.movies.MovieApiApplicationTests      : Started MovieApiApplicationTests in 4.696 seconds (process running for 6.055)
 ]]></system-out>
     <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 WARNING: A Java agent has been loaded dynamically (/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
@@ -1592,7 +1571,7 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 -------------------------------------------------------------------------------
 Test set: com.movies.MovieApiApplicationTests
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.230 s -- in com.movies.MovieApiApplicationTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.981 s -- in com.movies.MovieApiApplicationTests
 
 
 ================================================================================
@@ -1601,30 +1580,30 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.230 s -- in co
 ================================================================================
 
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.movies.controller.MovieControllerTest" time="0.467" tests="1" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.movies.controller.MovieControllerTest" time="0.864" tests="1" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
     <property name="java.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/test-classes:/home/alex/lab12-2/lab12_-gitea/movie-api/target/classes:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.5.8/spring-boot-starter-data-jpa-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter/3.5.8/spring-boot-starter-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.5.8/spring-boot-starter-logging-3.5.8.jar:/home/alex/.m2/repository/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar:/home/alex/.m2/repository/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar:/home/alex/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/alex/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/alex/.m2/repository/org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.5.8/spring-boot-starter-jdbc-3.5.8.jar:/home/alex/.m2/repository/com/zaxxer/HikariCP/6.3.3/HikariCP-6.3.3.jar:/home/alex/.m2/repository/org/springframework/spring-jdbc/6.2.14/spring-jdbc-6.2.14.jar:/home/alex/.m2/repository/org/hibernate/orm/hibernate-core/6.6.36.Final/hibernate-core-6.6.36.Final.jar:/home/alex/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/alex/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/alex/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/alex/.m2/repository/org/hibernate/common/hibernate-commons-annotations/7.0.3.Final/hibernate-commons-annotations-7.0.3.Final.jar:/home/alex/.m2/repository/io/smallrye/jandex/3.2.0/jandex-3.2.0.jar:/home/alex/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/alex/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/alex/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/alex/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/alex/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/alex/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-jpa/3.5.6/spring-data-jpa-3.5.6.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-commons/3.5.6/spring-data-commons-3.5.6.jar:/home/alex/.m2/repository/org/springframework/spring-orm/6.2.14/spring-orm-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-context/6.2.14/spring-context-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-aop/6.2.14/spring-aop-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-tx/6.2.14/spring-tx-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-beans/6.2.14/spring-beans-6.2.14.jar:/home/alex/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/alex/.m2/repository/org/springframework/spring-aspects/6.2.14/spring-aspects-6.2.14.jar:/home/alex/.m2/repository/org/aspectj/aspectjweaver/1.9.25/aspectjweaver-1.9.25.jar:/home/alex/.m2/repository/com/h2database/h2/2.3.232/h2-2.3.232.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.5.8/spring-boot-starter-validation-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.49/tomcat-embed-el-10.1.49.jar:/home/alex/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar:/home/alex/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.5.8/spring-boot-starter-web-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.5.8/spring-boot-starter-json-3.5.8.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.19.4/jackson-datatype-jdk8-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.19.4/jackson-module-parameter-names-2.19.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.5.8/spring-boot-starter-tomcat-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.49/tomcat-embed-core-10.1.49.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.49/tomcat-embed-websocket-10.1.49.jar:/home/alex/.m2/repository/org/springframework/spring-web/6.2.14/spring-web-6.2.14.jar:/home/alex/.m2/repository/io/micrometer/micrometer-observation/1.15.6/micrometer-observation-1.15.6.jar:/home/alex/.m2/repository/io/micrometer/micrometer-commons/1.15.6/micrometer-commons-1.15.6.jar:/home/alex/.m2/repository/org/springframework/spring-webmvc/6.2.14/spring-webmvc-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-expression/6.2.14/spring-expression-6.2.14.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-devtools/3.5.8/spring-boot-devtools-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot/3.5.8/spring-boot-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.8/spring-boot-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar:/home/alex/.m2/repository/org/checkerframework/checker-qual/3.49.5/checker-qual-3.49.5.jar:/home/alex/.m2/repository/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.5.8/spring-boot-starter-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test/3.5.8/spring-boot-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.5.8/spring-boot-test-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/alex/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/alex/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/alex/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/alex/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/alex/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/alex/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/home/alex/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/alex/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/alex/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/alex/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/alex/.m2/repository/org/springframework/spring-core/6.2.14/spring-core-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-jcl/6.2.14/spring-jcl-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-test/6.2.14/spring-test-6.2.14.jar:/home/alex/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/home/alex/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/home/alex/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/alex/.m2/repository/org/mockito/mockito-junit-jupiter/5.17.0/mockito-junit-jupiter-5.17.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/alex/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/alex/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:"/>
-    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
     <property name="sun.arch.data.model" value="64"/>
-    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
     <property name="user.timezone" value="Asia/Shanghai"/>
     <property name="org.jboss.logging.provider" value="slf4j"/>
     <property name="os.name" value="Linux"/>
     <property name="java.vm.specification.version" value="21"/>
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
-    <property name="sun.boot.library.path" value="/usr/lib/jvm/jdk-21.0.2/lib"/>
-    <property name="sun.java.command" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251210172149558_3.jar /home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire 2025-12-10T17-21-49_467-jvmRun1 surefire-20251210172149558_1tmp surefire_0-20251210172149558_2tmp"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/temurin-21-jdk-amd64/lib"/>
+    <property name="sun.java.command" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251211092643174_3.jar /home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire 2025-12-11T09-26-43_002-jvmRun1 surefire-20251211092643174_1tmp surefire_0-20251211092643174_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/test-classes:/home/alex/lab12-2/lab12_-gitea/movie-api/target/classes:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.5.8/spring-boot-starter-data-jpa-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter/3.5.8/spring-boot-starter-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.5.8/spring-boot-starter-logging-3.5.8.jar:/home/alex/.m2/repository/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar:/home/alex/.m2/repository/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.24.3/log4j-to-slf4j-2.24.3.jar:/home/alex/.m2/repository/org/apache/logging/log4j/log4j-api/2.24.3/log4j-api-2.24.3.jar:/home/alex/.m2/repository/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.jar:/home/alex/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/alex/.m2/repository/org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.5.8/spring-boot-starter-jdbc-3.5.8.jar:/home/alex/.m2/repository/com/zaxxer/HikariCP/6.3.3/HikariCP-6.3.3.jar:/home/alex/.m2/repository/org/springframework/spring-jdbc/6.2.14/spring-jdbc-6.2.14.jar:/home/alex/.m2/repository/org/hibernate/orm/hibernate-core/6.6.36.Final/hibernate-core-6.6.36.Final.jar:/home/alex/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/alex/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/alex/.m2/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/home/alex/.m2/repository/org/hibernate/common/hibernate-commons-annotations/7.0.3.Final/hibernate-commons-annotations-7.0.3.Final.jar:/home/alex/.m2/repository/io/smallrye/jandex/3.2.0/jandex-3.2.0.jar:/home/alex/.m2/repository/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.6/jaxb-runtime-4.0.6.jar:/home/alex/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.6/jaxb-core-4.0.6.jar:/home/alex/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/alex/.m2/repository/org/glassfish/jaxb/txw2/4.0.6/txw2-4.0.6.jar:/home/alex/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/alex/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/alex/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-jpa/3.5.6/spring-data-jpa-3.5.6.jar:/home/alex/.m2/repository/org/springframework/data/spring-data-commons/3.5.6/spring-data-commons-3.5.6.jar:/home/alex/.m2/repository/org/springframework/spring-orm/6.2.14/spring-orm-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-context/6.2.14/spring-context-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-aop/6.2.14/spring-aop-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-tx/6.2.14/spring-tx-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-beans/6.2.14/spring-beans-6.2.14.jar:/home/alex/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/alex/.m2/repository/org/springframework/spring-aspects/6.2.14/spring-aspects-6.2.14.jar:/home/alex/.m2/repository/org/aspectj/aspectjweaver/1.9.25/aspectjweaver-1.9.25.jar:/home/alex/.m2/repository/com/h2database/h2/2.3.232/h2-2.3.232.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.5.8/spring-boot-starter-validation-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.49/tomcat-embed-el-10.1.49.jar:/home/alex/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.3.Final/hibernate-validator-8.0.3.Final.jar:/home/alex/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.5.8/spring-boot-starter-web-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.5.8/spring-boot-starter-json-3.5.8.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.19.4/jackson-datatype-jdk8-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/home/alex/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.19.4/jackson-module-parameter-names-2.19.4.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.5.8/spring-boot-starter-tomcat-3.5.8.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.49/tomcat-embed-core-10.1.49.jar:/home/alex/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.49/tomcat-embed-websocket-10.1.49.jar:/home/alex/.m2/repository/org/springframework/spring-web/6.2.14/spring-web-6.2.14.jar:/home/alex/.m2/repository/io/micrometer/micrometer-observation/1.15.6/micrometer-observation-1.15.6.jar:/home/alex/.m2/repository/io/micrometer/micrometer-commons/1.15.6/micrometer-commons-1.15.6.jar:/home/alex/.m2/repository/org/springframework/spring-webmvc/6.2.14/spring-webmvc-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-expression/6.2.14/spring-expression-6.2.14.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-devtools/3.5.8/spring-boot-devtools-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot/3.5.8/spring-boot-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.8/spring-boot-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar:/home/alex/.m2/repository/org/checkerframework/checker-qual/3.49.5/checker-qual-3.49.5.jar:/home/alex/.m2/repository/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.5.8/spring-boot-starter-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test/3.5.8/spring-boot-test-3.5.8.jar:/home/alex/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.5.8/spring-boot-test-autoconfigure-3.5.8.jar:/home/alex/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/alex/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/home/alex/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/alex/.m2/repository/net/minidev/json-smart/2.5.2/json-smart-2.5.2.jar:/home/alex/.m2/repository/net/minidev/accessors-smart/2.5.2/accessors-smart-2.5.2.jar:/home/alex/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/alex/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/home/alex/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:/home/alex/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/alex/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/alex/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/alex/.m2/repository/org/springframework/spring-core/6.2.14/spring-core-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-jcl/6.2.14/spring-jcl-6.2.14.jar:/home/alex/.m2/repository/org/springframework/spring-test/6.2.14/spring-test-6.2.14.jar:/home/alex/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/home/alex/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/home/alex/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/home/alex/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/alex/.m2/repository/org/mockito/mockito-junit-jupiter/5.17.0/mockito-junit-jupiter-5.17.0.jar:/home/alex/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/alex/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/alex/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/alex/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="/home/alex"/>
     <property name="user.language" value="zh"/>
     <property name="java.specification.vendor" value="Oracle Corporation"/>
-    <property name="java.version.date" value="2024-01-16"/>
-    <property name="java.home" value="/usr/lib/jvm/jdk-21.0.2"/>
+    <property name="java.version.date" value="2025-10-21"/>
+    <property name="java.home" value="/usr/lib/jvm/temurin-21-jdk-amd64"/>
     <property name="file.separator" value="/"/>
     <property name="basedir" value="/home/alex/lab12-2/lab12_-gitea/movie-api"/>
     <property name="java.vm.compressedOopsMode" value="32-bit"/>
@@ -1633,9 +1612,9 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.230 s -- in co
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="FILE_LOG_CHARSET" value="UTF-8"/>
     <property name="java.awt.headless" value="true"/>
-    <property name="surefire.real.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251210172149558_3.jar"/>
+    <property name="surefire.real.class.path" value="/home/alex/lab12-2/lab12_-gitea/movie-api/target/surefire/surefirebooter-20251211092643174_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
-    <property name="java.runtime.version" value="21.0.2+13-58"/>
+    <property name="java.runtime.version" value="21.0.9+10-LTS"/>
     <property name="user.name" value="alex"/>
     <property name="stdout.encoding" value="UTF-8"/>
     <property name="path.separator" value=":"/>
@@ -1643,29 +1622,30 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.230 s -- in co
     <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
     <property name="file.encoding" value="UTF-8"/>
     <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.9+10"/>
     <property name="localRepository" value="/home/alex/.m2/repository"/>
-    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
     <property name="java.io.tmpdir" value="/tmp"/>
     <property name="com.zaxxer.hikari.pool_number" value="1"/>
-    <property name="java.version" value="21.0.2"/>
+    <property name="java.version" value="21.0.9"/>
     <property name="user.dir" value="/home/alex/lab12-2/lab12_-gitea/movie-api"/>
     <property name="os.arch" value="amd64"/>
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
-    <property name="PID" value="16619"/>
+    <property name="PID" value="17909"/>
     <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
     <property name="native.encoding" value="UTF-8"/>
     <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
     <property name="java.vm.info" value="mixed mode, sharing"/>
     <property name="stderr.encoding" value="UTF-8"/>
-    <property name="java.vendor" value="Oracle Corporation"/>
-    <property name="java.vm.version" value="21.0.2+13-58"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.9+10-LTS"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="testGetMovies" classname="com.movies.controller.MovieControllerTest" time="0.106">
-    <system-out><![CDATA[2025-12-10T17:21:53.238+08:00  INFO 16619 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.movies.controller.MovieControllerTest]: MovieControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-2025-12-10T17:21:53.252+08:00  INFO 16619 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.movies.MovieApiApplication for test class com.movies.controller.MovieControllerTest
-2025-12-10T17:21:53.255+08:00  INFO 16619 --- [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+  <testcase name="testGetMovies" classname="com.movies.controller.MovieControllerTest" time="0.192">
+    <system-out><![CDATA[2025-12-11T09:26:49.973+08:00  INFO 17909 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.movies.controller.MovieControllerTest]: MovieControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2025-12-11T09:26:50.056+08:00  INFO 17909 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.movies.MovieApiApplication for test class com.movies.controller.MovieControllerTest
+2025-12-11T09:26:50.064+08:00  INFO 17909 --- [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -1676,12 +1656,12 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.230 s -- in co
 
  :: Spring Boot ::                (v3.5.8)
 
-2025-12-10T17:21:53.287+08:00  INFO 16619 --- [           main] c.movies.controller.MovieControllerTest  : Starting MovieControllerTest using Java 21.0.2 with PID 16619 (started by alex in /home/alex/lab12-2/lab12_-gitea/movie-api)
-2025-12-10T17:21:53.287+08:00  INFO 16619 --- [           main] c.movies.controller.MovieControllerTest  : The following 1 profile is active: "test"
-2025-12-10T17:21:53.578+08:00  INFO 16619 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2025-12-10T17:21:53.579+08:00  INFO 16619 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2025-12-10T17:21:53.581+08:00  INFO 16619 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2025-12-10T17:21:53.592+08:00  INFO 16619 --- [           main] c.movies.controller.MovieControllerTest  : Started MovieControllerTest in 0.337 seconds (process running for 3.954)
+2025-12-11T09:26:50.122+08:00  INFO 17909 --- [           main] c.movies.controller.MovieControllerTest  : Starting MovieControllerTest using Java 21.0.9 with PID 17909 (started by alex in /home/alex/lab12-2/lab12_-gitea/movie-api)
+2025-12-11T09:26:50.123+08:00  INFO 17909 --- [           main] c.movies.controller.MovieControllerTest  : The following 1 profile is active: "test"
+2025-12-11T09:26:50.609+08:00  INFO 17909 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2025-12-11T09:26:50.610+08:00  INFO 17909 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2025-12-11T09:26:50.613+08:00  INFO 17909 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2025-12-11T09:26:50.632+08:00  INFO 17909 --- [           main] c.movies.controller.MovieControllerTest  : Started MovieControllerTest in 0.569 seconds (process running for 7.379)
 ]]></system-out>
   </testcase>
 </testsuite>
@@ -1694,7 +1674,7 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.230 s -- in co
 -------------------------------------------------------------------------------
 Test set: com.movies.controller.MovieControllerTest
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.467 s -- in com.movies.controller.MovieControllerTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.864 s -- in com.movies.controller.MovieControllerTest
 
 
 ================================================================================
@@ -1705,6 +1685,7 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.467 s -- in co
 /home/alex/lab12-2/lab12_-gitea/movie-api/src/test/java/com/movies/MovieApiApplicationTests.java
 /home/alex/lab12-2/lab12_-gitea/movie-api/src/test/java/com/movies/controller/MovieControllerTest.java
 /home/alex/lab12-2/lab12_-gitea/movie-api/src/test/java/com/movies/service/MovieServiceTest.java
+/home/alex/lab12-2/lab12_-gitea/movie-api/src/test/java/com/movies/service/RatingServiceTest.java
 
 
 ================================================================================
@@ -1868,50 +1849,6 @@ spring.datasource.platform=h2
 
 
 ================================================================================
-文件: gitea/workflows/2023903990.yaml
-路径: /home/alex/lab12-2/lab12_-gitea/movie-api/gitea/workflows/2023903990.yaml
-================================================================================
-
-name: CI/CD Pipeline for 2023123456
-
-on:
-  push:
-    branches:
-      - 2023903990
-  pull_request:
-    branches:
-      - 2023903990
-
-jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: movie-api
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: maven
-
-      - name: Build with Maven
-        run: mvn -B clean compile
-
-      - name: Run tests
-        run: mvn -B test
-
-      - name: Build Docker image
-        run: |
-          docker build -t movie-api:test .
-          echo "Docker image built successfully"
-
-================================================================================
 文件: src/test/java/com/movies/MovieApiApplicationTests.java
 路径: /home/alex/lab12-2/lab12_-gitea/movie-api/src/test/java/com/movies/MovieApiApplicationTests.java
 ================================================================================
@@ -1940,7 +1877,9 @@ class MovieApiApplicationTests {
 
 package com.movies.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.movies.entity.Movie;
+import com.movies.entity.Rating;
 import com.movies.service.MovieService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1951,11 +1890,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ActiveProfiles("test") // 禁用 initData Bean
+@ActiveProfiles("test")
 @WebMvcTest(MovieController.class)
 class MovieControllerTest {
 
@@ -1965,15 +1906,94 @@ class MovieControllerTest {
     @MockBean
     private MovieService movieService;
 
+    private final ObjectMapper mapper = new ObjectMapper();
+
     @Test
     void testGetMovies() throws Exception {
-        // 模拟 Service 返回值
         when(movieService.getAllMovies()).thenReturn(
                 List.of(new Movie(1L, "Test Movie", 2025, "Director"))
         );
 
-        mockMvc.perform(get("/api/movies")) // 注意路径必须和 Controller 一致
+        mockMvc.perform(get("/api/movies"))
                .andExpect(status().isOk());
+    }
+
+    @Test
+    void testAddMovie() throws Exception {
+        Movie movie = new Movie("Test Movie", 2024, "Dir");
+        when(movieService.addMovie(any(Movie.class))).thenReturn(movie);
+
+        mockMvc.perform(post("/api/movies")
+                .contentType("application/json")
+                .content(mapper.writeValueAsString(movie)))
+                .andExpect(status().isOk());
+    }
+}
+
+
+================================================================================
+文件: src/test/java/com/movies/service/RatingServiceTest.java
+路径: /home/alex/lab12-2/lab12_-gitea/movie-api/src/test/java/com/movies/service/RatingServiceTest.java
+================================================================================
+
+package com.movies.service;
+
+import com.movies.entity.Movie;
+import com.movies.entity.Rating;
+import com.movies.repository.MovieRepository;
+import com.movies.repository.RatingRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class RatingServiceTest {
+
+    @Mock
+    private MovieRepository movieRepository;
+
+    @Mock
+    private RatingRepository ratingRepository;
+
+    @InjectMocks
+    private MovieServiceImpl movieService; // addRating 在这个类里
+
+    @Test
+    void testAddRatingSuccess() {
+        Movie movie = new Movie(1L, "Test", 2023, "Director");
+        Rating rating = new Rating();
+        rating.setScore(9);
+
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
+
+        Rating result = movieService.addRating(1L, rating);
+
+        assertNotNull(result);
+        assertEquals(9, result.getScore());
+        assertEquals(movie, result.getMovie());
+    }
+
+    @Test
+    void testAddRatingMovieNotFound() {
+        Rating rating = new Rating();
+        rating.setScore(5);
+
+        when(movieRepository.findById(99L)).thenReturn(Optional.empty());
+
+        RuntimeException ex = assertThrows(RuntimeException.class, () ->
+                movieService.addRating(99L, rating)
+        );
+
+        assertTrue(ex.getMessage().contains("Movie not found"));
     }
 }
 
@@ -1986,12 +2006,17 @@ class MovieControllerTest {
 package com.movies.service;
 
 import com.movies.entity.Movie;
+import com.movies.entity.Rating;
 import com.movies.repository.MovieRepository;
+import com.movies.repository.RatingRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -1999,23 +2024,61 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class MovieServiceTest {
-    
+
     @Mock
     private MovieRepository movieRepository;
-    
+
+    @Mock
+    private RatingRepository ratingRepository;
+
     @InjectMocks
     private MovieServiceImpl movieService;
-    
+
     @Test
-    public void testAddMovie() {
-        Movie movie = new Movie("Test Movie", 2023, "Test Director");
-        
+    void testAddMovie() {
+        Movie movie = new Movie("Test Movie", 2023, "Director");
         when(movieRepository.save(any(Movie.class))).thenReturn(movie);
-        
+
         Movie result = movieService.addMovie(movie);
-        
+
         assertNotNull(result);
         assertEquals("Test Movie", result.getTitle());
+    }
+
+    @Test
+    void testGetAllMovies() {
+        when(movieRepository.findAll()).thenReturn(
+                List.of(new Movie(1L, "Movie A", 2024, "Director A"))
+        );
+
+        List<Movie> movies = movieService.getAllMovies();
+        assertEquals(1, movies.size());
+        assertEquals("Movie A", movies.get(0).getTitle());
+    }
+
+    @Test
+    void testAddRatingSuccess() {
+        Movie movie = new Movie(1L, "Test", 2023, "Dir");
+        Rating rating = new Rating();
+        rating.setScore(8);
+
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
+
+        Rating r = movieService.addRating(1L, rating);
+
+        assertEquals(8, r.getScore());
+    }
+
+    @Test
+    void testAddRatingMovieNotFound() {
+        when(movieRepository.findById(99L)).thenReturn(Optional.empty());
+
+        RuntimeException ex = assertThrows(RuntimeException.class, () ->
+                movieService.addRating(99L, new Rating())
+        );
+
+        assertTrue(ex.getMessage().contains("Movie not found"));
     }
 }
 
