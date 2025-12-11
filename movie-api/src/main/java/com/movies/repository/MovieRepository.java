@@ -8,13 +8,10 @@ import java.util.List;
 
 @Repository
 public interface MovieRepository extends JpaRepository<Movie, Long> {
-    
-    // Custom query method to find movies by genre
+
     List<Movie> findByGenre(String genre);
-    
-    // Custom query method to find movies by release year
+
     List<Movie> findByReleaseYear(Integer releaseYear);
-    
-    // Custom query method to find movies by director
+
     List<Movie> findByDirectorContainingIgnoreCase(String director);
 }

@@ -24,11 +24,9 @@ public class RatingService {
     }
     
     public RatingResponse addRating(AddRatingRequest request) {
-        // Validate that movie exists
         Movie movie = movieRepository.findById(request.getMovieId())
             .orElseThrow(() -> new MovieNotFoundException(request.getMovieId()));
-        
-        // Create and save new rating
+
         Rating rating = new Rating(movie, request.getUserName(), request.getStars(), request.getComment());
         Rating savedRating = ratingRepository.save(rating);
         
@@ -36,7 +34,6 @@ public class RatingService {
     }
     
     public List<RatingResponse> getRatingsByMovieId(Long movieId) {
-        // Validate that movie exists
         if (!movieRepository.existsById(movieId)) {
             throw new MovieNotFoundException(movieId);
         }
@@ -46,8 +43,7 @@ public class RatingService {
             .map(this::convertToResponse)
             .collect(Collectors.toList());
     }
-    
-    // Helper method to convert Rating entity to RatingResponse DTO
+
     private RatingResponse convertToResponse(Rating rating) {
         return new RatingResponse(
             rating.getId(),

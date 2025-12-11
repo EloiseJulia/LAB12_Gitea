@@ -18,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/ratings")
-@Tag(name = "Ratings", description = "电影评分管理")
+@Tag(name = "Ratings", description = "Movie rating management")
 @SecurityRequirement(name = "bearerAuth")
 public class RatingController {
     
@@ -28,13 +28,13 @@ public class RatingController {
         this.ratingService = ratingService;
     }
     
-    @Operation(summary = "添加评分", description = "为指定电影添加评分")
+    @Operation(summary = "Add rating", description = "Add a rating for a specific movie")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "201", description = "评分创建成功"),
-        @ApiResponse(responseCode = "400", description = "请求参数无效"),
-        @ApiResponse(responseCode = "404", description = "电影不存在"),
-        @ApiResponse(responseCode = "401", description = "未认证或Token无效"),
-        @ApiResponse(responseCode = "500", description = "服务器内部错误")
+        @ApiResponse(responseCode = "201", description = "Rating created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+        @ApiResponse(responseCode = "404", description = "Movie not found"),
+        @ApiResponse(responseCode = "401", description = "Unauthorized or invalid token"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping
     public ResponseEntity<RatingResponse> addRating(@Valid @RequestBody AddRatingRequest request) {
@@ -42,16 +42,16 @@ public class RatingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(rating);
     }
     
-    @Operation(summary = "获取电影评分", description = "获取指定电影的所有评分")
+    @Operation(summary = "Get movie ratings", description = "Get all ratings for a specific movie")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "成功获取评分列表"),
-        @ApiResponse(responseCode = "404", description = "电影不存在"),
-        @ApiResponse(responseCode = "401", description = "未认证或Token无效"),
-        @ApiResponse(responseCode = "500", description = "服务器内部错误")
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved ratings list"),
+        @ApiResponse(responseCode = "404", description = "Movie not found"),
+        @ApiResponse(responseCode = "401", description = "Unauthorized or invalid token"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/movie/{movieId}")
     public ResponseEntity<List<RatingResponse>> getRatingsByMovie(
-            @Parameter(description = "电影ID", required = true, example = "1")
+            @Parameter(description = "Movie ID", required = true, example = "1")
             @PathVariable Long movieId) {
         List<RatingResponse> ratings = ratingService.getRatingsByMovieId(movieId);
         return ResponseEntity.ok(ratings);

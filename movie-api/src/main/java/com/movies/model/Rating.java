@@ -26,11 +26,9 @@ public class Rating {
     
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-    
-    // Default constructor required by JPA
+
     public Rating() {}
-    
-    // Constructor with parameters
+
     public Rating(Movie movie, String userName, Integer stars, String comment) {
         this.movie = movie;
         this.userName = userName;
@@ -38,8 +36,7 @@ public class Rating {
         this.comment = comment;
         this.createdAt = LocalDateTime.now();
     }
-    
-    // Getters and setters
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     

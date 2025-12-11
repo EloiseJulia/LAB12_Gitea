@@ -11,7 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @TestConfiguration
 @EnableWebSecurity
-@Profile("test")  // 只在test profile下生效
+@Profile("test")
 public class TestSecurityConfig {
 
     @Bean

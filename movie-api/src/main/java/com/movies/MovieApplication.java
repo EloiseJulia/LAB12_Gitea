@@ -16,10 +16,10 @@ public class MovieApplication {
     }
 
     @Bean
-    @Transactional   // 保证在事务内执行
+    @Transactional
     CommandLineRunner initDatabase(MovieRepository repo) {
         return args -> {
-            if (repo.count() == 0) {          // 避免重复插入
+            if (repo.count() == 0) {
                 repo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
                 repo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
                 repo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));

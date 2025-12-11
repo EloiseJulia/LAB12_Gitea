@@ -26,18 +26,13 @@ public class ProdSecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // 使用 antMatchers 风格的简单配�?
                 .requestMatchers(
-                    // 认证端点
                     "/api/auth/**",
-                    
-                    // 调试端点
+
                     "/api/debug/**",
-                    
-                    // 测试端点
+
                     "/api/test/**",
-                    
-                    // OpenAPI/Swagger 文档相关路径 - 完整列表
+
                     "/swagger-ui.html",
                     "/swagger-ui/**",
                     "/v3/api-docs/**",
@@ -49,19 +44,15 @@ public class ProdSecurityConfig {
                     "/webjars/**",
                     "/swagger-ui/index.html",
                     "/swagger-ui/swagger-initializer.js",
-                    
-                    // H2 数据库控制台（开发环境）
+
                     "/h2-console/**",
-                    
-                    // 健康检查端�?
+
                     "/health/**",
                     "/health",
-                    
-                    // 错误处理 - 非常重要�?
+
                     "/error",
                     "/error/**",
-                    
-                    // 图标
+
                     "/favicon.ico"
                 ).permitAll()
                 .anyRequest().authenticated()

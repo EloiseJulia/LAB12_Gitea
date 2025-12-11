@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/test")
-@Tag(name = "Test", description = "测试端点")
+@Tag(name = "Test", description = "Test endpoints")
 public class TestController {
 
-    @Operation(summary = "测试端点", description = "返回简单的测试消息，验证API是否正常工作")
+    @Operation(summary = "Test endpoint", description = "Returns a simple test message to verify API functionality")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "成功返回测试消息"),
-        @ApiResponse(responseCode = "500", description = "服务器内部错误")
+        @ApiResponse(responseCode = "200", description = "Successfully returned test message"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/hello")
     public String hello() {

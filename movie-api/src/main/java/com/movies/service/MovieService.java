@@ -35,7 +35,7 @@ public class MovieService {
     }
 
     public Double getAverageRating(Long movieId) {
-        findMovieById(movieId);   // 仅校验存在
+        findMovieById(movieId);
         List<Rating> ratings = ratingRepository.findByMovieId(movieId);
         if (ratings.isEmpty()) {
             return null;

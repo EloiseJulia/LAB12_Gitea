@@ -28,12 +28,11 @@ public class AuthService implements UserDetailsService {
     private JwtUtil jwtUtil;
 
     @Autowired
-    @Lazy // ✅ 延迟注入，打破循环
+    @Lazy
     private AuthenticationConfiguration authenticationConfiguration;
 
     private AuthenticationManager authenticationManager;
 
-    // ✅ 延迟初始化：第一次使用时才获取
     private AuthenticationManager getAuthenticationManager() throws Exception {
         if (this.authenticationManager == null) {
             this.authenticationManager = authenticationConfiguration.getAuthenticationManager();

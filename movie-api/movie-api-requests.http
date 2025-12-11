@@ -1,18 +1,18 @@
-### 基础环境变量
+### Base Environment Variables
 @baseUrl = http://localhost:8080
 
-### 1 基础检查
-### 1.1 健康检查
+### 1 Basic Check
+### 1.1 Health Check-up
 GET {{baseUrl}}/health
 
-### 1.2 测试端点（无需认证）
+### 1.2 Test Endpoint (No Authentication Required)
 GET {{baseUrl}}/api/test/hello
 
-### 1.3 H2 数据库控制台
+### 1.3 H2 Database Console
 GET {{baseUrl}}/h2-console
 
-### 2 JWT 认证
-### 2.1 注册用户
+### JWT Authentication
+### 2.1 Register User
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
@@ -21,8 +21,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 2.2 登录获取 JWT token（复制返回的 token 用于后续请求）
-# 注意：登录后复制返回的 token，替换下面的 <token>
+### 2.2 Login to Get JWT Token (Copy the returned token for subsequent requests)
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -31,32 +30,28 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 保存 token 到变量中（手动步骤）
-# 从上面的登录响应中复制 token，然后设置：
-# @token = eyJhbGciOiJIUzI1NiJ9...
+### Save Token to Variable
+@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0dXNlciIsImlhdCI6MTc2NTM4NTEyMiwiZXhwIjoxNzY1NDcxNTIyfQ.PNkKGZe8_i4ACaAB0ko8m6WXncL7K6on_fslNpGpbOY
 
-### 设置 token 变量（手动替换 <token> 为实际值）
-@token = <paste-token-here>
-
-### 3 电影相关操作（需要认证）
-### 3.1 获取所有电影
+### 3 Movie Operations (Authentication Required)
+### 3.1 Get All Movies
 GET {{baseUrl}}/api/movies
 Authorization: Bearer {{token}}
 
-### 3.2 通过ID获取电影
+### 3.2 Get Movie by ID
 GET {{baseUrl}}/api/movies/1
 Authorization: Bearer {{token}}
 
-### 3.3 获取电影平均评分
+### 3.3 Get Movie Average Rating
 GET {{baseUrl}}/api/movies/1/average
 Authorization: Bearer {{token}}
 
-### 3.4 获取不存在的电影（应该返回404）
+### 3.4 Get Non-existent Movie
 GET {{baseUrl}}/api/movies/999
 Authorization: Bearer {{token}}
 
-### 4 评分相关操作
-### 4.1 添加评分
+### 4 Rating Operations
+### 4.1 Add Rating
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -68,11 +63,11 @@ Authorization: Bearer {{token}}
   "comment": "Excellent movie!"
 }
 
-### 4.2 获取电影的评分列表
+### 4.2 Get Rating List for a Movie
 GET {{baseUrl}}/api/ratings/movie/1
 Authorization: Bearer {{token}}
 
-### 4.3 添加无效评分 - 电影不存在
+### 4.3 Add Invalid Rating - Movie Does Not Exist
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -84,7 +79,7 @@ Authorization: Bearer {{token}}
   "comment": "Movie doesn't exist"
 }
 
-### 4.4 添加无效评分 - 评分超过范围
+### 4.4 Add Invalid Rating - Rating Out of Range
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -96,7 +91,7 @@ Authorization: Bearer {{token}}
   "comment": "Invalid stars"
 }
 
-### 4.5 添加无效评分 - 评分为0
+### 4.5 Add Invalid Rating - Rating is 0
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -108,7 +103,7 @@ Authorization: Bearer {{token}}
   "comment": "Invalid stars"
 }
 
-### 4.6 添加无效评分 - 用户名为空
+### 4.6 Add Invalid Rating - Empty Username
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -120,7 +115,7 @@ Authorization: Bearer {{token}}
   "comment": "No username"
 }
 
-### 4.7 添加无效评分 - 评论过长
+### 4.7 Add Invalid Rating - Comment Too Long
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -132,15 +127,15 @@ Authorization: Bearer {{token}}
   "comment": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
 }
 
-### 5 认证测试
-### 5.1 使用无效token访问受保护端点
+### 5 Authentication Tests
+### 5.1 Access Protected Endpoint with Invalid Token
 GET {{baseUrl}}/api/movies
 Authorization: Bearer invalid_token_here
 
-### 5.2 不使用token访问受保护端点
+### 5.2 Access Protected Endpoint Without Token
 GET {{baseUrl}}/api/movies
 
-### 5.3 注册已存在的用户
+### 5.3 Register Existing User
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
@@ -149,7 +144,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 5.4 使用错误密码登录
+### 5.4 Login with Wrong Password
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -158,7 +153,7 @@ Content-Type: application/json
   "password": "wrongpassword"
 }
 
-### 5.5 使用不存在的用户登录
+### 5.5 Login with Non-existent User
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -167,7 +162,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 5.6 注册无效用户 - 用户名太短
+### 5.6 Register Invalid User - Username Too Short
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
@@ -176,7 +171,7 @@ Content-Type: application/json
   "password": "password123"
 }
 
-### 5.7 注册无效用户 - 密码太短
+### 5.7 Register Invalid User - Password Too Short
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
@@ -185,8 +180,8 @@ Content-Type: application/json
   "password": "123"
 }
 
-### 6 批量操作测试
-### 6.1 为多个电影添加评分
+### 6 Bulk Operations Test
+### 6.1 Add Ratings for Multiple Movies
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -198,7 +193,7 @@ Authorization: Bearer {{token}}
   "comment": "Good movie!"
 }
 
-###
+### Add Second Rating
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -210,7 +205,7 @@ Authorization: Bearer {{token}}
   "comment": "Average movie"
 }
 
-###
+### Add Third Rating
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -222,36 +217,38 @@ Authorization: Bearer {{token}}
   "comment": "Another user's review"
 }
 
-### 6.2 获取所有电影的评分列表
+### 6.2 Get Rating Lists for All Movies
+### Get ratings for movie 2
 GET {{baseUrl}}/api/ratings/movie/2
 Authorization: Bearer {{token}}
 
-###
+### Get ratings for movie 3
 GET {{baseUrl}}/api/ratings/movie/3
 Authorization: Bearer {{token}}
 
-###
+### Get ratings for movie 4
 GET {{baseUrl}}/api/ratings/movie/4
 Authorization: Bearer {{token}}
 
-### 6.3 检查平均评分更新
+### 6.3 Check Updated Average Ratings
+### Check average for movie 1
 GET {{baseUrl}}/api/movies/1/average
 Authorization: Bearer {{token}}
 
-###
+### Check average for movie 2
 GET {{baseUrl}}/api/movies/2/average
 Authorization: Bearer {{token}}
 
-###
+### Check average for movie 3
 GET {{baseUrl}}/api/movies/3/average
 Authorization: Bearer {{token}}
 
-###
+### Check average for movie 4
 GET {{baseUrl}}/api/movies/4/average
 Authorization: Bearer {{token}}
 
-### 7 边界条件测试
-### 7.1 最小有效评分
+### 7 Boundary Condition Tests
+### 7.1 Minimum Valid Rating
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -263,7 +260,7 @@ Authorization: Bearer {{token}}
   "comment": "Minimum rating"
 }
 
-### 7.2 最大有效评分
+### 7.2 Maximum Valid Rating
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -275,7 +272,7 @@ Authorization: Bearer {{token}}
   "comment": "Maximum rating"
 }
 
-### 7.3 最短有效用户名
+### 7.3 Shortest Valid Username
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -287,7 +284,7 @@ Authorization: Bearer {{token}}
   "comment": "Short username"
 }
 
-### 7.4 最长有效用户名
+### 7.4 Longest Valid Username
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -299,8 +296,7 @@ Authorization: Bearer {{token}}
   "comment": "Long username"
 }
 
-### 7.5 最长有效评论
-# 创建500字符的评论
+### 7.5 Longest Valid Comment
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -312,36 +308,33 @@ Authorization: Bearer {{token}}
   "comment": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. This is exactly 500 characters when you count them all. Yes, it is. I made sure. Now we have enough text to test the maximum comment length. Testing, testing, 1, 2, 3."
 }
 
-### 8 性能/负载测试（可选）
-### 8.1 快速连续请求
-# 注意：可能需要限制频率
+### 8 Performance/Load Tests
+### 8.1 Rapid Consecutive Requests
 GET {{baseUrl}}/api/movies
 Authorization: Bearer {{token}}
 
-###
+### Second request
 GET {{baseUrl}}/api/movies/1
 Authorization: Bearer {{token}}
 
-###
+### Third request
 GET {{baseUrl}}/api/ratings/movie/1
 Authorization: Bearer {{token}}
 
-### 9 API 文档访问
-### 9.1 Swagger UI（如果启用）
+### 9 API Documentation Access
+### 9.1 Swagger UI
 GET {{baseUrl}}/swagger-ui.html
 
-### 9.2 OpenAPI JSON（如果启用）
+### 9.2 OpenAPI JSON
 GET {{baseUrl}}/v3/api-docs
 
-### 10 清理测试数据（可选）
-### 注意：我们的API没有提供删除评分/电影的功能，所以这只是一个概念
-### 10.1 测试删除功能不存在
+### 10 Cleanup Test Data
+### 10.1 Test Delete Endpoint
 DELETE {{baseUrl}}/api/ratings/1
 Authorization: Bearer {{token}}
 
-### 11 并发测试（概念性）
-### 11.1 同时添加评分（需要在不同终端运行）
-# 终端1:
+### 11 Concurrency Tests
+### 11.1 Concurrent Request 1
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -353,7 +346,7 @@ Authorization: Bearer {{token}}
   "comment": "From concurrent request 1"
 }
 
-# 终端2:
+### 11.2 Concurrent Request 2
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -365,8 +358,8 @@ Authorization: Bearer {{token}}
   "comment": "From concurrent request 2"
 }
 
-### 12 用户管理（扩展功能）
-### 12.1 注册第二个用户
+### 12 User Management
+### 12.1 Register Second User
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
@@ -375,7 +368,7 @@ Content-Type: application/json
   "password": "password456"
 }
 
-### 12.2 第二个用户登录
+### 12.2 Second User Login
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
@@ -384,7 +377,7 @@ Content-Type: application/json
   "password": "password456"
 }
 
-### 12.3 使用第二个用户的token添加评分
+### 12.3 Add Rating with Second User
 @token2 = <paste-second-user-token-here>
 POST {{baseUrl}}/api/ratings
 Content-Type: application/json
@@ -397,15 +390,15 @@ Authorization: Bearer {{token2}}
   "comment": "Second user's review"
 }
 
-### 13 验证数据一致性
-### 13.1 添加评分后重新检查电影详情
+### 13 Verify Data Consistency
+### 13.1 Check Movie Details After Rating
 GET {{baseUrl}}/api/movies/1
 Authorization: Bearer {{token}}
 
-### 13.2 检查平均评分是否更新
+### 13.2 Check Average Rating After Rating
 GET {{baseUrl}}/api/movies/1/average
 Authorization: Bearer {{token}}
 
-### 13.3 验证总评分数
+### 13.3 Check Total Number of Ratings
 GET {{baseUrl}}/api/ratings/movie/1
 Authorization: Bearer {{token}}

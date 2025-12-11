@@ -7,9 +7,6 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/**
- * 独立提供安全相关 Bean，彻底打破循环依赖
- */
 @Configuration
 public class SecurityBeanConfig {
 

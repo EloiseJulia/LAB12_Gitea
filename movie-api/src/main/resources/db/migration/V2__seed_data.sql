@@ -1,4 +1,3 @@
--- 插入更多电影数据
 INSERT INTO movies (title, director, release_year, genre) VALUES
 ('The Shawshank Redemption', 'Frank Darabont', 1994, 'Drama'),
 ('The Dark Knight', 'Christopher Nolan', 2008, 'Action'),

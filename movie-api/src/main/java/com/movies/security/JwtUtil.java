@@ -14,7 +14,6 @@ public class JwtUtil {
 
     private final JwtProperties jwtProps;
 
-    // 单构造器注入
     public JwtUtil(JwtProperties jwtProps) {
         this.jwtProps = jwtProps;
     }

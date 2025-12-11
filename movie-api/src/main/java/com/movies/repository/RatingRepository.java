@@ -8,7 +8,6 @@ import java.util.List;
 
 @Repository
 public interface RatingRepository extends JpaRepository<Rating, Long> {
-    
-    // Custom query method to find all ratings by movie ID
+
     List<Rating> findByMovieId(Long movieId);
 }

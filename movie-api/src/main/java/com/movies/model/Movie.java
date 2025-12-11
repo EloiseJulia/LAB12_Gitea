@@ -26,19 +26,16 @@ public class Movie {
     
     @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Rating> ratings = new ArrayList<>();
-    
-    // Default constructor required by JPA
+
     public Movie() {}
-    
-    // Constructor with parameters
+
     public Movie(String title, String director, Integer releaseYear, String genre) {
         this.title = title;
         this.director = director;
         this.releaseYear = releaseYear;
         this.genre = genre;
     }
-    
-    // Getters and setters
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     

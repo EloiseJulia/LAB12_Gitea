@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/movies")
-@Tag(name = "Movies", description = "电影管理相关操作")
+@Tag(name = "Movies", description = "Movie management operations")
 @SecurityRequirement(name = "bearerAuth")
 public class MovieController {
 
@@ -25,11 +25,11 @@ public class MovieController {
         this.movieService = movieService;
     }
 
-    @Operation(summary = "获取所有电影", description = "返回系统中的所有电影列表")
+    @Operation(summary = "Get all movies", description = "Return a list of all movies in the system")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "成功获取电影列表"),
-        @ApiResponse(responseCode = "401", description = "未认证或Token无效"),
-        @ApiResponse(responseCode = "500", description = "服务器内部错误")
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved the movie list"),
+        @ApiResponse(responseCode = "401", description = "Unauthenticated or invalid token"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping
     public ResponseEntity<List<MovieResponse>> getAllMovies() {
@@ -37,31 +37,31 @@ public class MovieController {
         return ResponseEntity.ok(movies);
     }
 
-    @Operation(summary = "通过ID获取电影", description = "根据电影ID获取电影详情")
+    @Operation(summary = "Get movie by ID", description = "Get movie details by movie ID")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "成功获取电影详情"),
-        @ApiResponse(responseCode = "404", description = "电影不存在"),
-        @ApiResponse(responseCode = "401", description = "未认证或Token无效"),
-        @ApiResponse(responseCode = "500", description = "服务器内部错误")
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved movie details"),
+        @ApiResponse(responseCode = "404", description = "The movie does not exist"),
+        @ApiResponse(responseCode = "401", description = "Unauthenticated or invalid token"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/{id}")
     public ResponseEntity<MovieResponse> getMovieById(
-            @Parameter(description = "电影ID", required = true, example = "1")
+            @Parameter(description = "Movie ID", required = true, example = "1")
             @PathVariable Long id) {
         MovieResponse movie = movieService.getMovieById(id);
         return ResponseEntity.ok(movie);
     }
 
-    @Operation(summary = "获取电影平均评分", description = "获取指定电影的平均评分")
+    @Operation(summary = "Get the average movie rating", description = "Get the average rating of a specified movie")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "成功获取平均评分"),
-        @ApiResponse(responseCode = "404", description = "电影不存在"),
-        @ApiResponse(responseCode = "401", description = "未认证或Token无效"),
-        @ApiResponse(responseCode = "500", description = "服务器内部错误")
+        @ApiResponse(responseCode = "200", description = "Successfully obtained the average rating"),
+        @ApiResponse(responseCode = "404", description = "The movie does not exist"),
+        @ApiResponse(responseCode = "401", description = "Unauthenticated or invalid token"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/{id}/average")
     public ResponseEntity<Double> getAverageRating(
-            @Parameter(description = "电影ID", required = true, example = "1")
+            @Parameter(description = "Movie ID", required = true, example = "1")
             @PathVariable Long id) {
         Double averageRating = movieService.getAverageRating(id);
         return ResponseEntity.ok(averageRating);
