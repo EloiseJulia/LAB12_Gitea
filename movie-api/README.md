@@ -30,6 +30,11 @@
 - | CI/CD        | Gitea Actions (self-hosted runner)|
 
 
+## How download code
+- git clone https://gitee.com/professor_baptiste/system_administration-2025.git
+- git checkout 2023905420
+
+
 ## 🧪 How to Run Tests Locally
 - cd movie-api
 - mvn test
@@ -109,7 +114,7 @@
 - Runs on self-hosted Act Runner (Lab 12).
 
 - Run on windows, you should:
-- 1. cd you folder which have act_runner.exe
+- 1. cd you folder which have act_runner.exe <example: cd C:\act_runner>
 - 2. register your runner: .\act_runner.exe register --no-interactive --instance http://localhost:3000 --token $env:GITEA_RUNNER_TOKEN --labels self-hosted
 - 3. .\act_runner.exe daemon
 - than your runner work on gitea well, you can push files to test
