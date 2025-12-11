@@ -21,6 +21,7 @@ A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, Pos
 - **Rating System**: Add and view ratings (1-5 stars) for movies
 - **Average Ratings**: Automatic calculation of average ratings
 - **Data Validation**: Input validation with meaningful error messages
+- **Interactive API Documentation**: Swagger UI for API exploration and testing 🎉 (Bonus Feature)
 - **Database Persistence**: PostgreSQL for production, H2 for testing
 - **Comprehensive Testing**: 27 JUnit 5 tests (unit + integration)
 - **Docker Support**: Complete containerization with Docker Compose
@@ -31,7 +32,7 @@ A RESTful API for managing movies and ratings, built with Spring Boot 3.5.8, Pos
 ## 🛠️ Tech Stack
 
 **Backend Framework:**
-- Spring Boot 3.5.8
+- Spring Boot 3.3.6
 - Spring Data JPA
 - Spring Validation
 - Java 21
@@ -153,6 +154,25 @@ docker compose down -v
 ---
 
 ## 📡 API Endpoints
+
+### 🎯 Interactive API Documentation
+
+**Swagger UI** is available for interactive API exploration and testing:
+
+- **Swagger UI**: http://localhost:8080/swagger-ui/index.html
+- **OpenAPI JSON**: http://localhost:8080/v3/api-docs
+
+> **Note**: You can also use `http://localhost:8080/swagger-ui.html` (automatically redirects to `/swagger-ui/index.html`)
+
+Swagger UI provides:
+- ✅ Complete API documentation with request/response examples
+- ✅ Interactive "Try it out" feature to test endpoints directly
+- ✅ Automatic schema validation and error messages
+- ✅ No need to write curl commands manually!
+
+This is a **bonus feature** that enhances the professional quality of the API.
+
+---
 
 ### Movies
 

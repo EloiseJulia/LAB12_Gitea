@@ -37,6 +37,11 @@ build/
 .env.local
 .env.production
 
+### Logs and temporary files
+nohup.out
+*.log
+spring-boot-output.log
+
 ### Documentation (不推送到远程仓库)
 QUICKSTART.md
 TESTING_GUIDE.md
