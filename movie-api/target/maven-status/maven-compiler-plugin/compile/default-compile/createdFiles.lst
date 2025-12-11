@@ -1,0 +1,9 @@
+com/fannie/demo/repository/RatingRepository.class
+com/fannie/demo/controller/MovieController.class
+com/fannie/demo/service/MovieService.class
+com/fannie/demo/DemoApplication.class
+com/fannie/demo/repository/MovieRepository.class
+com/fannie/demo/model/Movie.class
+com/fannie/demo/exception/ResourceNotFoundException.class
+com/fannie/demo/service/RatingService.class
+com/fannie/demo/model/Rating.class

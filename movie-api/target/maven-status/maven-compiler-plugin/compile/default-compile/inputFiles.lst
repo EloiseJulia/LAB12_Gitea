@@ -1,0 +1,9 @@
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/DemoApplication.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/controller/MovieController.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/exception/ResourceNotFoundException.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/model/Movie.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/model/Rating.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/repository/MovieRepository.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/repository/RatingRepository.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/service/MovieService.java
+/home/fannie/Desktop/lab12_-gitea/movie-api/src/main/java/com/fannie/demo/service/RatingService.java
