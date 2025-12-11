@@ -1,0 +1,5 @@
+FROM python:3.9-alpine
+WORKDIR /app
+COPY simple-gitea.py .
+RUN mkdir -p /data
+CMD ["python3", "simple-gitea.py"]

@@ -1,0 +1,4 @@
+FROM scratch
+# 只添加一个文件
+COPY README.md /info.txt
+CMD ["cat", "/info.txt"]

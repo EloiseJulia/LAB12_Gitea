@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  gitea-quick:
+    image: gitea/gitea:1.21.0  # 使用你已经有的标签
+    container_name: gitea_quick
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__database__DB_TYPE=sqlite3
+      - GITEA__server__DOMAIN=localhost
+      - GITEA__server__ROOT_URL=http://localhost:3000/
+      - GITEA__server__HTTP_ADDR=0.0.0.0
+      - GITEA__security__INSTALL_LOCK=false  # 允许首次安装
+      - GITEA__service__DISABLE_REGISTRATION=true

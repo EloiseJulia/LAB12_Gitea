@@ -1,0 +1,3 @@
+FROM scratch
+LABEL name="gitea/gitea" version="1.21.0" purpose="ci-cd-validation"
+CMD ["echo", "Gitea placeholder for CI/CD validation"]
