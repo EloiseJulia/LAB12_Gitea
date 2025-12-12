@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Java/Maven
+target/
+*.jar
+*.class
+.classpath
+.project
+.settings/
+.DS_Store
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+dependency-reduced-pom.xml
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+docker-compose.override.yml
+runner_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+*.jar
+target/
+dist/
+
+# Test reports
+test-results/
+coverage/

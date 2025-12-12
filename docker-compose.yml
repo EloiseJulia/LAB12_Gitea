@@ -1,0 +1,105 @@
+services:
+  movie-api:
+    build: .
+    container_name: movie_api
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_APPLICATION_NAME=movie_project
+      - SPRING_DATASOURCE_URL=jdbc:h2:mem:moviedb
+      - SPRING_H2_CONSOLE_ENABLED=true
+      - SERVER_PORT=8080
+      - JAVA_OPTS=-Xms128m -Xmx512m
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/movies"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    hostname: postgres_db
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-gitea}
+      - POSTGRES_USER=${POSTGRES_USER:-gitea}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-gitea123}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gitea}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  gitea:
+    image: gitea/gitea:1.21
+    container_name: gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__database__DB_TYPE=postgres
+      - GITEA__database__HOST=postgres_db:5432
+      - GITEA__database__NAME=${POSTGRES_DB:-gitea}
+      - GITEA__database__USER=${POSTGRES_USER:-gitea}
+      - GITEA__database__PASSWD=${POSTGRES_PASSWORD:-gitea123}
+      - GITEA__server__ROOT_URL=http://localhost:3000/
+      - GITEA__server__SSH_DOMAIN=localhost
+      - GITEA__server__HTTP_PORT=3000
+      - GITEA__server__SSH_PORT=222
+      - GITEA__actions__ENABLED=true
+    restart: unless-stopped
+    volumes:
+      - gitea_data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "222:22"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  gitea-runner:
+    image: gitea/act_runner:nightly
+    container_name: gitea-runner
+    environment:
+      - GITEA_INSTANCE_URL=http://host.docker.internal:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=1T6SD1XB2yQDn06BU6Z7pu1FsBmdttFtGV9s1rpe
+    volumes:
+      - ./runner_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/act:/tmp/act
+    depends_on:
+      gitea:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+    working_dir: /data
+    command: ["act_runner", "daemon"]
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  gitea_data:
+  runner_data:

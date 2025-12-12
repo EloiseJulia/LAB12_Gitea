@@ -1,0 +1,68 @@
+## DISABLED: duplicate workflow (root .gitea/workflows is used by Gitea)
+name: CI/CD Pipeline for 2023905937
+displayName: CI/CD Pipeline for 2023905937
+
+on:
+  push:
+    branches:
+      - '2023905937'
+  pull_request:
+    branches:
+      - '2023905937'
+
+
+jobs:
+  build:
+    name: Build
+    runs-on: [ubuntu-latest]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build (compile)
+        run: |
+          cd movie_api
+          mvn -B -DskipTests clean compile
+
+  test:
+    name: Test
+    runs-on: [ubuntu-latest]
+    needs: build
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Run tests
+        run: |
+          cd movie_api
+          mvn -B test
+
+  package:
+    name: Package (Docker Build)
+    runs-on: [ubuntu-latest]
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Docker image for movie_api
+        run: |
+          cd movie_api
+          docker build -t movie-api:2023905937 .

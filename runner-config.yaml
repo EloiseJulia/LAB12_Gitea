@@ -1,0 +1,27 @@
+log:
+  level: info
+
+runner:
+  file: .runner
+  capacity: 1
+  timeout: 3h
+  envs:
+    A_SECRET_ENV: ${{ secrets.A_SECRET_ENV }}
+  env_file: .env
+  networks:
+    - app-network
+
+cache:
+  enabled: true
+  dir: /data/cache
+  host: localhost
+  port: 6379
+  password: ""
+
+container:
+  network: app-network
+  privileged: false
+  options: ""
+  docker_host: ""
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
