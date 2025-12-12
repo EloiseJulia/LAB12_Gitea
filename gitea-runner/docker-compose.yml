@@ -8,12 +8,16 @@ services:
       - GITEA_RUNNER_UID=1000
       - GITEA_RUNNER_GID=1000
 
-      - GITEA_INSTANCE_URL=http://gitea-app:3000
-      - GITEA_RUNNER_REGISTRATION_TOKEN=3FFBlO3jqhpd9G3DoIbz1Xo5rO1EBGCZdFxz0FI2
+      # Gitea 服务地址（容器间用 hostname，不要用 localhost）
+      - GITEA_INSTANCE_URL=http://gitea-app:3000/
+
+      # Runner 注册 Token（必须从 Gitea → Admin → Runners 页面生成）
+      - GITEA_RUNNER_REGISTRATION_TOKEN=uM0dN1YVoXzJgzDZivRhtOMnVOYh8J8Z6DneUka6
 
     volumes:
       - ./runner-data:/data
       - /var/run/docker.sock:/var/run/docker.sock
+
     networks:
       - lab12_-gitea_gitea_network
 
