@@ -12,12 +12,18 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - gitea_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  gitea:
+  gitea-app:
     image: gitea/gitea:1.22
     container_name: gitea-app
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       USER_UID: ${USER_UID}
       USER_GID: ${USER_GID}
@@ -42,13 +48,14 @@ services:
     image: gitea/act_runner:latest
     container_name: gitea-runner
     depends_on:
-      - gitea
+      - gitea-app
     environment:
-      GITEA_INSTANCE_URL: http://gitea:3000/
-      GITEA_RUNNER_NAME: my-runner
-      GITEA_RUNNER_TOKEN: ${GITEA_RUNNER_TOKEN}
+      GITEA_URL: http://gitea-app:3000/
+      RUNNER_NAME: my-runner
+      RUNNER_TOKEN: ${GITEA_RUNNER_TOKEN}
     volumes:
-      - ./gitea-runner:/data
+      - ./gitea-runner/config.yaml:/data/config.yaml
+      - ./gitea-runner/data:/data
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - gitea_network
