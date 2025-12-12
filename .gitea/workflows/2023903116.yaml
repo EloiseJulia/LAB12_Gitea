@@ -50,14 +50,14 @@ jobs:
 
       - name: Maven compile (Dockerized)
         shell: bash
-        working-directory: repo
         run: |
+          cd repo
           docker run --rm \
             -v "$(pwd)":/workspace \
             -v "$HOME/.m2":/root/.m2 \
-            -w /workspace/movie-api \
+            -w /workspace \
             maven:3.9-eclipse-temurin-21 \
-            mvn -B compile
+            mvn -B -f movie-api/pom.xml compile
 
   test:
     runs-on: self-hosted
@@ -84,14 +84,14 @@ jobs:
 
       - name: Maven test (Dockerized)
         shell: bash
-        working-directory: repo
         run: |
+          cd repo
           docker run --rm \
             -v "$(pwd)":/workspace \
             -v "$HOME/.m2":/root/.m2 \
-            -w /workspace/movie-api \
+            -w /workspace \
             maven:3.9-eclipse-temurin-21 \
-            mvn -B test
+            mvn -B -f movie-api/pom.xml test
 
   package:
     runs-on: self-hosted
@@ -118,14 +118,14 @@ jobs:
 
       - name: Package jar (Dockerized)
         shell: bash
-        working-directory: repo
         run: |
+          cd repo
           docker run --rm \
             -v "$(pwd)":/workspace \
             -v "$HOME/.m2":/root/.m2 \
-            -w /workspace/movie-api \
+            -w /workspace \
             maven:3.9-eclipse-temurin-21 \
-            mvn -B package -DskipTests
+            mvn -B -f movie-api/pom.xml package -DskipTests
 
       - name: Build Docker image
         working-directory: repo/movie-api
