@@ -16,6 +16,13 @@ jobs:
     runs-on: [ubuntu-latest]
     
     steps:
+      - name: Install Node.js
+        run: |
+          apt-get update -y
+          apt-get install -y curl gnupg ca-certificates
+          curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+          apt-get install -y nodejs
+      
       - name: Checkout code
         uses: actions/checkout@v3
       
@@ -37,12 +44,12 @@ jobs:
       - name: Build with Maven
         run: |
           cd movie_api
-          mvn -B clean package -DskipTests
+          ./mvnw -B clean package -DskipTests
       
       - name: Run Unit Tests
         run: |
           cd movie_api
-          mvn -B test
+          ./mvnw -B test
       
       - name: Check JAR file
         run: |
@@ -60,7 +67,7 @@ jobs:
           java -version
           echo ""
           echo "=== Maven Version ==="
-          mvn --version
+          ./mvnw -v
           echo ""
           echo "✓ Build completed successfully!"
 
@@ -71,6 +78,14 @@ jobs:
     if: success()
     
     steps:
+      - name: Install Node.js
+        run: |
+          apt-get update -y
+          apt-get install -y curl gnupg ca-certificates
+          curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+          apt-get install -y nodejs
+          
+      
       - name: Checkout code
         uses: actions/checkout@v3
       
