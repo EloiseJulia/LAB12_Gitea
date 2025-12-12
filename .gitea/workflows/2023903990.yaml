@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --add-host=gitea:host-gateway --network host
+      options: --network lab12_-gitea_gitea_network
     steps:
       - name: Use China Maven Mirror
         run: |
@@ -30,7 +30,8 @@ jobs:
           EOF
 
       - name: Checkout Code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        run: |
+          git clone --depth 1 --branch ${GITEA_REF_NAME} http://gitea-app:3000/${GITEA_REPOSITORY}.git .
 
       - name: Compile Code
         run: |
@@ -43,7 +44,7 @@ jobs:
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --add-host=gitea:host-gateway --network host
+      options: --network lab12_-gitea_gitea_network
     steps:
       - name: Use China Maven Mirror
         run: |
@@ -62,7 +63,8 @@ jobs:
           EOF
 
       - name: Checkout Code
-        run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        run: |
+          git clone --depth 1 --branch ${GITEA_REF_NAME} http://gitea-app:3000/${GITEA_REPOSITORY}.git .
 
       - name: Run JUnit Tests
         run: |
@@ -75,7 +77,16 @@ jobs:
     needs: test
     container:
       image: docker:cli
-      options: --add-host=gitea:host-gateway --network host
+      options: --network lab12_-gitea_gitea_network
     steps:
       - name: Checkout Code
-        run: apk add --no-cache git && git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_
+        run: |
+          apk add --no-cache git
+          git clone --depth 1 --branch ${GITEA_REF_NAME} http://gitea-app:3000/${GITEA_REPOSITORY}.git .
+
+      - name: Build JAR
+        run: |
+          apk add --no-cache maven
+          cd movie-api
+          mvn -DskipTests package
+
