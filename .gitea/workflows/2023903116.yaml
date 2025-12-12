@@ -64,8 +64,10 @@ jobs:
         working-directory: repo
         run: |
           APP_DIR="$(pwd)/movie-api"
+          echo "Mounting ${APP_DIR}"
+          ls -la "${APP_DIR}"
           docker run --rm -v "${APP_DIR}":/workspace -w /workspace \
-            maven:3.9-eclipse-temurin-21 mvn -B package -DskipTests
+            maven:3.9-eclipse-temurin-21 bash -c "ls -la . && mvn -B package -DskipTests"
 
       - name: Build Docker image
         working-directory: repo/movie-api
