@@ -50,12 +50,12 @@ jobs:
 
       - name: Maven compile (Dockerized)
         shell: bash
-        working-directory: repo
         run: |
+          PROJECT_DIR="$(pwd)/repo/movie-api"
           docker run --rm \
-            -v "$(pwd)":/workspace/repo \
+            -v "$PROJECT_DIR":/workspace \
             -v "$HOME/.m2":/root/.m2 \
-            -w /workspace/repo/movie-api \
+            -w /workspace \
             maven:3.9-eclipse-temurin-21 \
             mvn -B compile
 
@@ -84,12 +84,12 @@ jobs:
 
       - name: Maven test (Dockerized)
         shell: bash
-        working-directory: repo
         run: |
+          PROJECT_DIR="$(pwd)/repo/movie-api"
           docker run --rm \
-            -v "$(pwd)":/workspace/repo \
+            -v "$PROJECT_DIR":/workspace \
             -v "$HOME/.m2":/root/.m2 \
-            -w /workspace/repo/movie-api \
+            -w /workspace \
             maven:3.9-eclipse-temurin-21 \
             mvn -B test
 
@@ -118,12 +118,12 @@ jobs:
 
       - name: Package jar (Dockerized)
         shell: bash
-        working-directory: repo
         run: |
+          PROJECT_DIR="$(pwd)/repo/movie-api"
           docker run --rm \
-            -v "$(pwd)":/workspace/repo \
+            -v "$PROJECT_DIR":/workspace \
             -v "$HOME/.m2":/root/.m2 \
-            -w /workspace/repo/movie-api \
+            -w /workspace \
             maven:3.9-eclipse-temurin-21 \
             mvn -B package -DskipTests
 
