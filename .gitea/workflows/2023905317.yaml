@@ -9,36 +9,40 @@ on:
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
-    runs-on: ubuntu-latest # Runner 必须在具有 Docker CLI 的环境中运行
+    runs-on: ubuntu-latest # 使用您注册的标签
+    
+    # 🌟 关键：定义项目根目录的环境变量
+    # 根据您的错误日志推断出的 Runner 内部路径
+    env:
+      PROJECT_ROOT: /workspace/Jacob/lab12-gitea/movie-api 
 
     steps:
-      # 1. 检出代码 (Checkout) - 🌟 修正：无需任何 run 或 uses
-      # Act Runner 会自动将代码克隆到它的工作空间。
-      # 这一步仅作为逻辑占位，不再执行任何命令。
+      # 1. 检出代码 (Checkout) - 简单占位
       - name: ⬇️ Checkout Code
-        run: echo "Code is automatically checked out by Runner."
-          
-      # 2. 🌟 关键修正：安装 Java 17 和 Maven
-      # 由于 Runner 镜像没有预装，我们必须手动安装
-      - name: 🛠️ Setup Tools (Java & Maven)
         run: |
-          apt-get update
+          echo "Code is automatically checked out."
+          # 确认代码是否存在于我们预期的路径
+          ls -R /workspace/Jacob/lab12-gitea
+
+      # 2. 🌟 关键修正：安装工具 + 运行 Maven (在同一个 run 块中解决 PATH 和工作目录问题)
+      - name: 🛠️ Setup Tools & Run Maven Build/Test
+        run: |
+          # 确保 apt-get 能够以静默方式安装
+          apt-get update -y 
           apt-get install -y openjdk-17-jdk maven
-          java -version
-          mvn -version
 
-      # 3. 编译 & 测试 (Build & Test Stage)
-      - name: 🧪 Run Maven Build and Unit Tests
-        # 🌟 修正：使用最简单的相对路径，假设代码在 /workspace/movie-api 或 /workspace/repo/movie-api
-        # 实际路径是 /workspace/<repo-owner>/<repo-name>/<your-code>，所以我们回到最简路径。
-        run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: ./movie-api 
+          # 切换到 Maven 项目的绝对路径
+          cd ${{ env.PROJECT_ROOT }}
+          
+          # 执行编译和测试
+          mvn clean verify -Dspring.profiles.active=test
 
-      # 4. 🌟 关键：Docker Build (Package Stage)
+      # 3. 🌟 关键：Docker Build (Package Stage)
       - name: 🐳 Build Docker Image
         run: docker build -t movie-api:latest .
-        working-directory: ./movie-api
+        # 再次使用绝对路径确保定位到正确的目录
+        working-directory: ${{ env.PROJECT_ROOT }}
         
-      # 5. 最终成功
+      # 4. 最终成功
       - name: ✅ Pipeline Completed Successfully
         run: echo "Build, Test, and Docker Package passed!"
