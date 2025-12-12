@@ -1,43 +1,41 @@
-name: Movie API CI
-
 on:
   push:
     branches:
       - 2023901703
+
+defaults:
+  run:
+    working-directory: movie-api
 
 jobs:
   build-test-docker:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Clone repository
-        run: |
-          git clone "$GITEA_REPOSITORY_URL" repo
-          cd repo
-          git checkout "$GITEA_BRANCH"
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
 
-      - name: Change dir into movie-api
-        run: cd repo/movie-api
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '21'
 
-      - name: Setup Java (Temurin 21)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y wget unzip
-          wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.deb -O jdk21.deb
-          sudo apt install ./jdk21.deb -y
-          java -version
+      - name: Cache Maven packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('movie-api/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
 
-      - name: Build with Maven
-        run: |
-          cd repo/movie-api
-          mvn -B -DskipTests clean package
+      - name: Maven Build
+        run: mvn clean package -DskipTests
 
-      - name: Run Tests
-        run: |
-          cd repo/movie-api
-          mvn test
+      - name: Run JUnit Tests
+        run: mvn test
 
       - name: Build Docker Image
-        run: |
-          cd repo/movie-api
-          docker build -t movie-api .
+        run: docker build -t movie-api .
