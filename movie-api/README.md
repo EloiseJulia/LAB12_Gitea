@@ -20,7 +20,8 @@ Data is persisted in volume `db-data`.
 
 ## CI Pipeline
 - Trigger: push to branch `2023903116`
-- Stages: Build (`./mvnw compile`) → Test (`./mvnw test`) → Package (`./mvnw package -DskipTests` + `docker build`) → Compose verification (`docker compose up -d --build` then down)
+- Runner: self-hosted with Docker; Maven steps run inside `maven:3.9-eclipse-temurin-21` (source is streamed into the container; host `~/.m2` cache mounted)
+- Stages: Build (`mvn compile`) → Test (`mvn test`) → Package (`mvn package -DskipTests` + `docker build`) → Compose smoke check (`docker compose up -d --build` then down; `.env` auto-copied from `.env.example` if missing)
 
 ## Notes
 - Do not commit `.env`; use `.env.example` as the template.
