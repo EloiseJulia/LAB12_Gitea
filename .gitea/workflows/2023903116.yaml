@@ -64,7 +64,7 @@ jobs:
         working-directory: repo
         run: |
           docker run --rm -v "$PWD":/workspace -w /workspace/movie-api \
-            maven:3.9-eclipse-temurin-21 bash -c "chmod +x mvnw && ./mvnw -B package -DskipTests"
+            maven:3.9-eclipse-temurin-21 mvn -B -f /workspace/movie-api/pom.xml package -DskipTests
 
       - name: Build Docker image
         working-directory: repo/movie-api
