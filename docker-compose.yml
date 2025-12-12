@@ -53,7 +53,7 @@ services:
     container_name: gitea-runner
     environment:
       - GITEA_INSTANCE_URL=http://gitea:3000
-      - GITEA_RUNNER_REGISTRATION_TOKEN=3CiZUog3aD6bUkzuCH0cIu7BS1mdE8Rw1FdY3bKH
+      - GITEA_RUNNER_REGISTRATION_TOKEN=3CiZUog3aD6bUkzuCH0cIu7BS1mdE8Rw1FdY3bKH # Update here
       - GITEA_RUNNER_NAME=my-runner
       - GITEA_RUNNER_LABELS=ubuntu-latest:docker://node:16-bullseye,ubuntu-22.04:docker://node:16-bullseye,self-hosted:docker://node:16-bullseye
     volumes:
