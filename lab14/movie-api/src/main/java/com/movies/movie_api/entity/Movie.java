@@ -1,4 +1,4 @@
-package com.movies.movie_api.entity;
+package main.java.com.movies.movie_api.entity;
 
 import jakarta.persistence.*;
 
