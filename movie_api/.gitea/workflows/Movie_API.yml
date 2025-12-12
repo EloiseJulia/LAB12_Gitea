@@ -84,7 +84,7 @@ jobs:
           apt-get install -y curl gnupg ca-certificates
           curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
           apt-get install -y nodejs
-          
+
       
       - name: Checkout code
         uses: actions/checkout@v3
@@ -94,7 +94,7 @@ jobs:
       
       - name: Build Docker image
         run: |
-          docker build -t movie-api:latest -t movie-api:${{ gitea.sha }} .
+          docker build -f Dockerfile -t movie-api:latest -t movie-api:${{ gitea.sha }} .
           echo "✓ Docker image built successfully"
       
       - name: Verify image

@@ -89,5 +89,4 @@ jobs:
 
       - name: Build Docker image for movie_api
         run: |
-          cd movie_api
-          docker build -t movie-api:2023905937 .
+          docker build -f Dockerfile -t movie-api:2023905937 .
