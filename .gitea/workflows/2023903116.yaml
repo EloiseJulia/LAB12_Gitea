@@ -51,9 +51,11 @@ jobs:
       - name: Maven compile (Dockerized)
         shell: bash
         run: |
-          cd repo
+          HOST_REPO="$(pwd)/repo"
+          ls -la "$HOST_REPO"
+          ls -la "$HOST_REPO/movie-api"
           docker run --rm \
-            -v "$(pwd)":/workspace \
+            -v "$HOST_REPO":/workspace \
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
@@ -85,9 +87,11 @@ jobs:
       - name: Maven test (Dockerized)
         shell: bash
         run: |
-          cd repo
+          HOST_REPO="$(pwd)/repo"
+          ls -la "$HOST_REPO"
+          ls -la "$HOST_REPO/movie-api"
           docker run --rm \
-            -v "$(pwd)":/workspace \
+            -v "$HOST_REPO":/workspace \
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
@@ -119,9 +123,11 @@ jobs:
       - name: Package jar (Dockerized)
         shell: bash
         run: |
-          cd repo
+          HOST_REPO="$(pwd)/repo"
+          ls -la "$HOST_REPO"
+          ls -la "$HOST_REPO/movie-api"
           docker run --rm \
-            -v "$(pwd)":/workspace \
+            -v "$HOST_REPO":/workspace \
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
