@@ -17,6 +17,7 @@ The deployment includes:
 ## Architecture
 
 ### Services
+
 - **gitea**: Gitea application server (port 3000 for web, port 22 for SSH)
 - **db**: PostgreSQL 15 database (internal only, no host port exposure)
 
