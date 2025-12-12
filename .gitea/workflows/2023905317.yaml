@@ -11,18 +11,13 @@ jobs:
     name: CI Pipeline (Build, Test, Package)
     runs-on: ubuntu-latest # 使用您注册的标签
     
-    # 🌟 关键：定义项目根目录的环境变量
-    # 根据您的错误日志推断出的 Runner 内部路径
-    env:
-      PROJECT_ROOT: /workspace/Jacob/lab12-gitea/movie-api 
-
     steps:
-      # 1. 检出代码 (Checkout) - 简单占位
+      # 1. 检出代码 (Checkout) - 打印当前工作目录内容
       - name: ⬇️ Checkout Code
         run: |
           echo "Code is automatically checked out."
-          # 确认代码是否存在于我们预期的路径
-          ls -R /workspace/Jacob/lab12-gitea
+          # 打印当前工作目录 (Runner启动时的默认目录)，验证 movie-api 文件夹是否存在
+          ls -F . 
 
       # 2. 🌟 关键修正：安装工具 + 运行 Maven (在同一个 run 块中解决 PATH 和工作目录问题)
       - name: 🛠️ Setup Tools & Run Maven Build/Test
@@ -31,8 +26,8 @@ jobs:
           apt-get update -y 
           apt-get install -y openjdk-17-jdk maven
 
-          # 切换到 Maven 项目的绝对路径
-          cd ${{ env.PROJECT_ROOT }}
+          # 🌟 关键修正：使用最简洁的相对路径切换到项目目录
+          cd movie-api
           
           # 执行编译和测试
           mvn clean verify -Dspring.profiles.active=test
@@ -40,8 +35,8 @@ jobs:
       # 3. 🌟 关键：Docker Build (Package Stage)
       - name: 🐳 Build Docker Image
         run: docker build -t movie-api:latest .
-        # 再次使用绝对路径确保定位到正确的目录
-        working-directory: ${{ env.PROJECT_ROOT }}
+        # 🌟 关键修正：使用 working-directory 确保 Runner 从正确的位置启动 docker build
+        working-directory: ./movie-api
         
       # 4. 最终成功
       - name: ✅ Pipeline Completed Successfully
