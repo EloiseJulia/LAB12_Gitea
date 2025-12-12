@@ -9,32 +9,41 @@ on:
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
-    # Runner 必须在具有 Docker CLI 的环境中运行
     runs-on: ubuntu-latest
+    
+    # 🌟 关键：设置默认的工作目录为代码检出后的根目录
+    # Gitea Act Runner通常将代码放在 /workspace/<owner>/<repo>
+    # 但最安全的方式是让 Runner 自己找到它
+    defaults:
+      run:
+        working-directory: ./Jacob/lab12-gitea # 假设这是您的项目根目录
 
     steps:
-      # 1. 检出代码 (Checkout)
-      # 🌟 关键修正：使用 run 关键字，并使用 Gitea 提供的默认变量进行 Git Clone
+      # 1. 检出代码 (Checkout) - 保持 run 方式
       - name: ⬇️ Checkout Code
         run: |
-          # $GITEA_WORKSPACE 是 Runner 提供的，指向代码将被放置的目录
-          # Gitea Act Runner 会自动将代码克隆到 $GITEA_WORKSPACE
-          # 这一步仅作为检查和确认，确保后续步骤能在正确的工作目录下运行
-          echo "Code is checked out in: $GITEA_WORKSPACE"
+          # 这一步通常在 act_runner 中会自动完成，但我们用 ls 检查
           ls -R
           
-      # 2. 编译 & 测试 (Build & Test Stage)
-      - name: 🧪 Run Maven Build and Unit Tests
-        # Runner 镜像通常预装了 Java/Maven，如果不是，需要手动在 Runner 镜像中安装
-        run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: ./movie-api # 假设代码被克隆到项目根目录，然后进入 movie-api 子目录
+      # 2. 🌟 关键修正：安装 Java 17 和 Maven
+      - name: 🛠️ Setup Tools (Java & Maven)
+        run: |
+          apt-get update
+          apt-get install -y openjdk-17-jdk maven
+          java -version
+          mvn -version
 
-      # 3. 🌟 关键：Docker Build (Package Stage)
+      # 3. 编译 & 测试 (Build & Test Stage)
+      # 注意：工作目录调整为 ./movie-api (相对于项目根目录)
+      - name: 🧪 Run Maven Build and Unit Tests
+        run: mvn clean verify -Dspring.profiles.active=test
+        working-directory: ./movie-api
+
+      # 4. 🌟 关键：Docker Build (Package Stage)
       - name: 🐳 Build Docker Image
-        # Runner 容器已通过 /var/run/docker.sock 访问宿主机 Docker Daemon
         run: docker build -t movie-api:latest .
         working-directory: ./movie-api
         
-      # 4. 移除 Artifact Upload 步骤，避免依赖外部 Actions
+      # 5. 最终成功
       - name: ✅ Pipeline Completed Successfully
         run: echo "Build, Test, and Docker Package passed!"
