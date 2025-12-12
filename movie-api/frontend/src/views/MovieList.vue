@@ -11,6 +11,7 @@
         :key="movie.id" 
         :movie="movie"
         @rate="openRatingModal"
+        @view-ratings="openRatingsModal"
       />
     </div>
 
@@ -72,15 +73,29 @@
         </form>
       </div>
     </div>
+
+    <!-- Ratings Modal -->
+    <div v-if="showRatingsModal" class="modal-overlay" @click.self="closeRatingsModal">
+      <div class="modal">
+        <h3 class="modal-title">Comments: {{ selectedMovie?.title }}</h3>
+        <RatingList :movieId="selectedMovie?.id" />
+        <div style="text-align: center; margin-top: 1rem;">
+          <button @click="closeRatingsModal" class="btn btn-secondary">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
 import { movieService, ratingService } from '../services/api.js'
 import MovieCard from '../components/MovieCard.vue'
+import RatingList from '../components/RatingList.vue'
 
 export default {
-  components: { MovieCard },
+  components: { MovieCard, RatingList },
   props: ['token'],
   data() {
     return {
@@ -88,6 +103,7 @@ export default {
       loading: true,
       error: null,
       showRatingModal: false,
+      showRatingsModal: false,
       selectedMovie: null,
       newRating: {
         stars: 5,
@@ -124,6 +140,14 @@ export default {
     },
     closeRatingModal() {
       this.showRatingModal = false
+      this.selectedMovie = null
+    },
+    openRatingsModal(movie) {
+      this.selectedMovie = movie
+      this.showRatingsModal = true
+    },
+    closeRatingsModal() {
+      this.showRatingsModal = false
       this.selectedMovie = null
     },
     async submitRating() {

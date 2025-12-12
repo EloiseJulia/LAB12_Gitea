@@ -222,7 +222,9 @@ body {
   padding: 2rem;
   border-radius: 1rem;
   width: 100%;
-  max-width: 500px;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
   border: 1px solid var(--surface-light);
 }
 

@@ -7,6 +7,10 @@ import com.movies.model.Movie;
 import com.movies.model.Rating;
 import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -49,6 +53,15 @@ public class RatingService {
         return ratingRepository.findByMovieId(movieId).stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
+    }
+
+    public Page<RatingResponse> getRatingsByMovieIdPaged(Long movieId, int page, int size) {
+        if (!movieRepository.existsById(movieId)) {
+            throw new MovieNotFoundException(movieId);
+        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return ratingRepository.findByMovieId(movieId, pageable)
+                .map(this::convertToResponse);
     }
 
     private RatingResponse convertToResponse(Rating rating) {

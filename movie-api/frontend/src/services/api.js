@@ -33,8 +33,8 @@ export const movieService = {
 }
 
 export const ratingService = {
-  getRatingsByMovie(movieId) {
-    return api.get(`/ratings/movie/${movieId}`)
+  getRatingsByMovie(movieId, page = 0, size = 5) {
+    return api.get(`/ratings/movie/${movieId}?page=${page}&size=${size}`)
   },
   
   addRating(rating) {

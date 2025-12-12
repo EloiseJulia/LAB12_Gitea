@@ -17,13 +17,23 @@
         
         <div class="form-group">
           <label class="form-label">Password</label>
-          <input 
-            v-model="password" 
-            type="password" 
-            class="form-input" 
-            required
-            minlength="6"
-          />
+          <div style="position: relative;">
+            <input 
+              v-model="password" 
+              :type="showPassword ? 'text' : 'password'" 
+              class="form-input" 
+              required
+              minlength="6"
+              style="padding-right: 2.5rem;"
+            />
+            <button 
+              type="button"
+              @click="showPassword = !showPassword"
+              style="position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--text-muted);"
+            >
+              {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
         </div>
         
         <div v-if="isRegister" class="form-group">
@@ -65,7 +75,8 @@ export default {
       confirmPassword: '',
       isRegister: false,
       error: null,
-      loading: false
+      loading: false,
+      showPassword: false
     }
   },
   methods: {

@@ -4,14 +4,15 @@ import com.movies.dto.AddRatingRequest;
 import com.movies.dto.RatingResponse;
 import com.movies.service.RatingService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/ratings")
@@ -35,8 +36,11 @@ public class RatingController {
     }
 
     @GetMapping("/movie/{movieId}")
-    @Operation(summary = "Get ratings by movie", description = "Returns all ratings for a specific movie")
-    public ResponseEntity<List<RatingResponse>> getRatingsByMovie(@PathVariable Long movieId) {
-        return ResponseEntity.ok(ratingService.getRatingsByMovieId(movieId));
+    @Operation(summary = "Get ratings by movie (paginated)", description = "Returns paginated ratings for a specific movie")
+    public ResponseEntity<Page<RatingResponse>> getRatingsByMovie(
+            @PathVariable Long movieId,
+            @Parameter(description = "Page number (0-based)") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size") @RequestParam(defaultValue = "5") int size) {
+        return ResponseEntity.ok(ratingService.getRatingsByMovieIdPaged(movieId, page, size));
     }
 }

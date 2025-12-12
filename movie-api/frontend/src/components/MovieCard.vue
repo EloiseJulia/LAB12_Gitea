@@ -22,9 +22,14 @@
         </div>
         <span>{{ formatRating(movie.averageRating) }}</span>
       </div>
-      <button @click="$emit('rate', movie)" class="btn btn-primary" style="margin-top: 1rem; width: 100%">
-        Rate This Movie
-      </button>
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button @click="$emit('rate', movie)" class="btn btn-primary" style="flex: 1">
+          Rate This Movie
+        </button>
+        <button @click="$emit('view-ratings', movie)" class="btn btn-secondary" style="flex: 1">
+          View Comments
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -32,7 +37,7 @@
 <script>
 export default {
   props: ['movie'],
-  emits: ['rate'],
+  emits: ['rate', 'view-ratings'],
   methods: {
     formatRating(rating) {
       if (!rating || rating === 0) return 'No ratings'
