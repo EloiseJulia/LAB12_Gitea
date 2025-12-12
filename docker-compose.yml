@@ -26,7 +26,8 @@ services:
       DB_USER: gitea
       DB_PASSWD: gitea
 
-      ROOT_URL: http://localhost:3000/
+      GITEA__server__ROOT_URL: http://gitea-app:3000/
+
     depends_on:
       - db
     ports:
@@ -42,7 +43,7 @@ services:
     container_name: gitea-runner
     environment:
       GITEA_INSTANCE_URL: http://gitea-app:3000/
-      GITEA_RUNNER_REGISTRATION_TOKEN: "J6q42ZtGlFDJommMvZWNknMDNA7qor5Kzw9WSKhk"
+      GITEA_RUNNER_REGISTRATION_TOKEN: "Lt5AzpkTIayKuNcTlp5fmKFtOqZvyf5McI55YVYw"
       GITEA_RUNNER_NAME: my-runner
     depends_on:
       - gitea
