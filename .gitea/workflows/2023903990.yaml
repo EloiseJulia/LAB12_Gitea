@@ -5,6 +5,11 @@ on:
     branches:
       - '2023903990'
 
+env:
+  REPO_OWNER: "alex"
+  REPO_NAME: "moveie"
+  GITEA_URL: "http://gitea-app:3000"
+
 jobs:
   build:
     name: Build Stage
@@ -13,7 +18,7 @@ jobs:
       image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network
     steps:
-      - name: Use China Maven Mirror
+      - name: Prepare Maven settings
         run: |
           mkdir -p /root/.m2
           cat > /root/.m2/settings.xml <<'EOF'
@@ -31,12 +36,13 @@ jobs:
 
       - name: Checkout Code
         run: |
-          git clone --depth 1 --branch ${GITEA_REF_NAME} http://gitea-app:3000/${GITEA_REPOSITORY}.git .
+          git clone --depth 1 --branch 2023903990 \
+            ${GITEA_URL}/${REPO_OWNER}/${REPO_NAME}.git .
 
       - name: Compile Code
         run: |
           cd movie-api
-          mvn compile -DskipTests
+          mvn -DskipTests package
 
   test:
     name: Test Stage
@@ -46,7 +52,7 @@ jobs:
       image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network
     steps:
-      - name: Use China Maven Mirror
+      - name: Prepare Maven settings
         run: |
           mkdir -p /root/.m2
           cat > /root/.m2/settings.xml <<'EOF'
@@ -64,7 +70,8 @@ jobs:
 
       - name: Checkout Code
         run: |
-          git clone --depth 1 --branch ${GITEA_REF_NAME} http://gitea-app:3000/${GITEA_REPOSITORY}.git .
+          git clone --depth 1 --branch 2023903990 \
+            ${GITEA_URL}/${REPO_OWNER}/${REPO_NAME}.git .
 
       - name: Run JUnit Tests
         run: |
@@ -79,14 +86,21 @@ jobs:
       image: docker:cli
       options: --network lab12_-gitea_gitea_network
     steps:
+      - name: Install git and maven (alpine)
+        run: |
+          apk add --no-cache git maven
+
       - name: Checkout Code
         run: |
-          apk add --no-cache git
-          git clone --depth 1 --branch ${GITEA_REF_NAME} http://gitea-app:3000/${GITEA_REPOSITORY}.git .
+          git clone --depth 1 --branch 2023903990 \
+            ${GITEA_URL}/${REPO_OWNER}/${REPO_NAME}.git .
 
       - name: Build JAR
         run: |
-          apk add --no-cache maven
           cd movie-api
           mvn -DskipTests package
 
+      - name: Show artifact path
+        run: |
+          echo "Built artifacts:"
+          ls -l movie-api/target || true
