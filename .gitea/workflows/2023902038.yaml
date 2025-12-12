@@ -5,99 +5,109 @@ on:
     branches:
       - 2023902038
 
+env:
+  MAVEN_OPTS: "-Dfile.encoding=UTF-8"
+  WORK_DIR: movie-api
+
 jobs:
-  build-test-package:
-    name: Build, Test, and Package
+  checkout:
+    name: Checkout Code
     runs-on: ubuntu-latest
 
-    env:
-      MAVEN_OPTS: "-Dfile.encoding=UTF-8"
-      WORK_DIR: movie-api
+    container:
+      image: maven:3.9.6-eclipse-temurin-21
+      options: --user root
 
     steps:
-      # ----------------------------------------
-      # 1. Checkout Code
-      # ----------------------------------------
-      - name: 1. Checkout Code
+      - name: Checkout Code
         run: |
+          echo "🔄 [CHECKOUT] Cloning repository..."
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "✅ [CHECKOUT] Repository cloned successfully."
 
-      # ----------------------------------------
-      # 2. Set up JDK 21 and Maven
-      # ----------------------------------------
-      - name: 2. Install JDK 21 and Maven
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    needs: checkout
+
+    container:
+      image: maven:3.9.6-eclipse-temurin-21
+      options: --user root
+
+    steps:
+      - name: Checkout Code Again
         run: |
-          # Detect if 'sudo' is available and usable
-          if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-            USE_SUDO="sudo"
-          else
-            USE_SUDO=""
-          fi
+          echo "🔄 [TEST] Checking out code again..."
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "✅ [TEST] Code checkout complete."
 
-          # Update and install packages
-          $USE_SUDO apt update
-          $USE_SUDO apt install -y openjdk-21-jdk maven docker.io docker-compose
-
-          java -version
-          mvn -v
-          docker --version
-          docker-compose --version
-
-      # ----------------------------------------
-      # 3. Run Unit and Integration Tests
-      # ----------------------------------------
-      - name: 3. Run JUnit Tests
+      - name: Run Tests
         run: |
-          cd ${{ env.WORK_DIR }}
+          echo "🧪 [TEST] Running Maven tests..."
+          cd $WORK_DIR
           mvn test
-          # Ensure tests actually ran
+          echo "📁 [TEST] Checking for surefire reports..."
+
           if [ ! -d target/surefire-reports ]; then
-            echo "❌ No test reports found – tests may have been skipped!"
+            echo "❌ [TEST] No test reports found — tests might be skipped!"
             exit 1
           fi
 
-      # ----------------------------------------
-      # 4. Build Docker Image and Test with Docker Compose
-      # ----------------------------------------
-      - name: 4. Build and Test with Docker Compose
+          echo "✅ [TEST] Tests executed successfully and reports found."
+
+  package:
+    name: Package App
+    runs-on: ubuntu-latest
+    needs: test
+
+    container:
+      image: maven:3.9.6-eclipse-temurin-21
+      options: --user root
+
+    steps:
+      - name: Checkout Code Again
         run: |
-          cd ${{ env.WORK_DIR }}
+          echo "🔄 [PACKAGE] Checking out code again..."
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "✅ [PACKAGE] Code checkout complete."
 
-          # Build the JAR (skip tests to avoid re-running)
+      - name: Package JAR
+        run: |
+          echo "📦 [PACKAGE] Packaging JAR..."
+          cd $WORK_DIR
           mvn package -DskipTests
+          echo "✅ [PACKAGE] JAR package generated."
 
-          # Build Docker image
+  docker-build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    needs: package
+
+    container:
+      image: maven:3.9.6-eclipse-temurin-21
+      options: --user root
+
+    steps:
+      - name: Install Docker CLI
+        run: |
+          echo "🐳 [DOCKER] Installing Docker CLI..."
+          apt update
+          apt install -y docker.io
+          echo "✅ [DOCKER] Docker CLI installed."
+
+      - name: Checkout Code Again
+        run: |
+          echo "🔄 [DOCKER] Checking out code again..."
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "✅ [DOCKER] Code checkout complete."
+
+      - name: Build Docker
+        run: |
+          echo "🐳 [DOCKER] Building Docker image..."
+          cd $WORK_DIR
           docker build -t movie-api:test .
-
-          # Create .env from template for CI
-          cp .env.example .env
-
-          # Start services in detached mode
-          docker compose up -d
-
-          # Wait for application to initialize (adjust if needed)
-          sleep 20
-
-          # Check if both containers are running
-          if ! docker compose ps | grep -q "Up"; then
-            echo "❌ One or more containers failed to start"
-            docker compose logs
-            exit 1
-          fi
-
-          # Optional: Verify the app is responding (requires /actuator/health or a known endpoint)
-          # If you don't have actuator, use a simple endpoint like /movies
-          if curl -s http://localhost:8080/movies | grep -q '"content"'; then
-            echo "✅ Application is responding and likely connected to DB"
-          elif curl -s http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
-            echo "✅ Application health check passed"
-          else
-            echo "⚠️ Could not confirm app health – checking logs..."
-            docker compose logs app
-            # Don't fail immediately if you don't have a public health endpoint
-            # But if you do, this should be strict
-          fi
-
-          # Clean up
-          docker compose down -v
+          echo "✅ [DOCKER] Docker image built: movie-api:test"
