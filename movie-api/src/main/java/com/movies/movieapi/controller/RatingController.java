@@ -16,7 +16,7 @@ public class RatingController {
 
     private final RatingService ratingService;
 
-    // 构造函数注入
+    // Constructor injection
     public RatingController(RatingService ratingService) {
         this.ratingService = ratingService;
     }

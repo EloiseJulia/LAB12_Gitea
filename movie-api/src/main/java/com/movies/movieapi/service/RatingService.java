@@ -19,7 +19,7 @@ public class RatingService {
     private final RatingRepository ratingRepository;
     private final MovieRepository movieRepository;
 
-    // 构造函数注入
+    // Constructor injection
     public RatingService(RatingRepository ratingRepository, MovieRepository movieRepository) {
         this.ratingRepository = ratingRepository;
         this.movieRepository = movieRepository;

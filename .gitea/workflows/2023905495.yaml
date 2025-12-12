@@ -30,26 +30,26 @@ jobs:
       - name: Package Docker image
         run: docker build -t movie-api:ci .
 
-  build-test-package-ubuntu:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: movie-api
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+  # build-test-package-ubuntu:
+  #   runs-on: ubuntu-latest
+  #   defaults:
+  #     run:
+  #       working-directory: movie-api
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v3
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+  #     - name: Set up JDK 21
+  #       uses: actions/setup-java@v4
+  #       with:
+  #         distribution: temurin
+  #         java-version: 21
 
-      - name: Build
-        run: mvn -B -DskipTests compile
+  #     - name: Build
+  #       run: mvn -B -DskipTests compile
 
-      - name: Test
-        run: mvn -B test
+  #     - name: Test
+  #       run: mvn -B test
 
-      - name: Package Docker image
-        run: docker build -t movie-api:ci .
+  #     - name: Package Docker image
+  #       run: docker build -t movie-api:ci .

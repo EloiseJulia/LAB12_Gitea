@@ -14,7 +14,7 @@ public class MovieController {
 
     private final MovieService movieService;
 
-    // 构造函数注入
+    // Constructor injection
     public MovieController(MovieService movieService) {
         this.movieService = movieService;
     }
@@ -34,11 +34,11 @@ public class MovieController {
         return ResponseEntity.ok(movieService.getAverageRating(id));
     }
 
-    // 新增删除电影的端点，并添加角色控制
+    // Delete endpoint restricted to admin role
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteMovie(@PathVariable Long id) {
         movieService.deleteMovie(id);
-        return ResponseEntity.noContent().build(); // 返回 204 No Content
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 }

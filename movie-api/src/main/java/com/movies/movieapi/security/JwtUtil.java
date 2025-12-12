@@ -20,7 +20,6 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long EXPIRATION_TIME;
 
-    // 为用户生成 JWT 令牌
     public String generateToken(String username) {
         return Jwts.builder()
                 .setSubject(username)
@@ -30,34 +29,28 @@ public class JwtUtil {
                 .compact();
     }
 
-    // 从令牌中提取用户名
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    // 验证令牌是否对应用户
     public boolean validateToken(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }
 
-    // 检查令牌是否已过期
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }
 
-    // 从令牌中提取过期日期
     private Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    // 从令牌中提取特定的声明
     private <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    // 从令牌中提取所有声明
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
@@ -66,35 +59,31 @@ public class JwtUtil {
                 .getBody();
     }
 
-    // 获取 JWT 的签名密钥
     private Key getSigningKey() {
         byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    // ========== 新增调试方法 ==========
     public void debugToken(String token) {
         try {
-            // 提取令牌核心信息
             String username = extractUsername(token);
             Date expirationDate = extractExpiration(token);
             boolean isExpired = isTokenExpired(token);
-            
-            // 打印调试日志（控制台可见）
-            System.out.println("===== JWT 令牌调试信息 =====");
-            System.out.println("令牌内容：" + token);
-            System.out.println("提取的用户名：" + username);
-            System.out.println("令牌过期时间：" + expirationDate);
-            System.out.println("令牌是否已过期：" + isExpired);
-            System.out.println("============================");
+
+            System.out.println("===== JWT token debug =====");
+            System.out.println("Token: " + token);
+            System.out.println("Username: " + username);
+            System.out.println("Expires at: " + expirationDate);
+            System.out.println("Expired: " + isExpired);
+            System.out.println("==========================");
         } catch (ExpiredJwtException e) {
-            System.out.println("令牌调试失败：令牌已过期 → " + e.getMessage());
+            System.out.println("Token debug failed: expired -> " + e.getMessage());
         } catch (SignatureException e) {
-            System.out.println("令牌调试失败：签名无效 → " + e.getMessage());
+            System.out.println("Token debug failed: bad signature -> " + e.getMessage());
         } catch (MalformedJwtException e) {
-            System.out.println("令牌调试失败：格式错误 → " + e.getMessage());
+            System.out.println("Token debug failed: malformed -> " + e.getMessage());
         } catch (Exception e) {
-            System.out.println("令牌调试失败：未知错误 → " + e.getMessage());
+            System.out.println("Token debug failed: unknown error -> " + e.getMessage());
         }
     }
 }

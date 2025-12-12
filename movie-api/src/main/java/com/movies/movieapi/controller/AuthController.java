@@ -50,9 +50,9 @@ public class AuthController {
 
         User user = new User(
                 request.getUsername(),
-                passwordEncoder.encode(request.getPassword()), // 加密密码（正确）
+                passwordEncoder.encode(request.getPassword()), // encode password with BCrypt
                 request.getEmail(),
-                "USER" // 默认角色
+                "USER" // default role
         );
         userRepository.save(user);
 
@@ -67,26 +67,23 @@ public class AuthController {
                             request.getUsername(),
                             request.getPassword()));
         } catch (BadCredentialsException e) {
-            // 认证失败返回 401
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
-                    .body("用户名或密码错误");
+                    .body("Invalid username or password");
         }
 
-        // 认证成功：生成 Token
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.getUsername());
         String token = jwtUtil.generateToken(userDetails.getUsername());
 
-        // ========== 新增：调用调试方法打印令牌信息 ==========
+        // Debug token contents if needed
         jwtUtil.debugToken(token);
 
-        // 安全提取角色（避免空指针）
         String role = "USER";
         if (!userDetails.getAuthorities().isEmpty()) {
             role = userDetails.getAuthorities()
                     .iterator().next()
                     .getAuthority()
-                    .substring(5); // 去掉 "ROLE_" 前缀
+                    .substring(5); // drop ROLE_ prefix
         }
 
         LoginResponse response = new LoginResponse(
