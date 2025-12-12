@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: self-hosted
     steps:
-      # 确保 runner 有 docker CLI（后续容器化步骤依赖）
+      # Ensure docker CLI on runner (required for containerized steps)
       - name: Ensure Docker CLI available
         shell: bash
         run: |
@@ -25,13 +25,13 @@ jobs:
           fi
           docker version || true
 
-      # 克隆当前分支到 repo 目录
+      # Clone current branch into repo directory
       - name: Checkout
         run: |
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      # 使用官方 Maven 镜像编译源码（源码通过 tar 流入，复用宿主 ~/.m2 缓存）
+      # Build with official Maven image (stream source via tar, reuse host ~/.m2)
       - name: Maven compile (Dockerized)
         shell: bash
         run: |
@@ -45,7 +45,7 @@ jobs:
     runs-on: self-hosted
     needs: build
     steps:
-      # 再次确认 docker CLI
+      # Ensure docker CLI again
       - name: Ensure Docker CLI available
         shell: bash
         run: |
@@ -60,13 +60,13 @@ jobs:
             fi
           fi
 
-      # 每个 job 独立克隆源码
+      # Each job clones source independently
       - name: Checkout
         run: |
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      # 容器内运行 mvn test
+      # Run mvn test inside container
       - name: Maven test (Dockerized)
         shell: bash
         run: |
@@ -80,7 +80,7 @@ jobs:
     runs-on: self-hosted
     needs: test
     steps:
-      # 确保 docker CLI
+      # Ensure docker CLI
       - name: Ensure Docker CLI available
         shell: bash
         run: |
@@ -95,13 +95,13 @@ jobs:
             fi
           fi
 
-      # 克隆源码
+      # Clone source
       - name: Checkout
         run: |
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      # 容器内 mvn package（跳过测试）
+      # Run mvn package inside container (skip tests)
       - name: Package jar (Dockerized)
         shell: bash
         run: |
@@ -111,7 +111,7 @@ jobs:
             maven:3.9-eclipse-temurin-21 \
             sh -c "mkdir -p /workspace && tar -C /workspace -xf - && ls -la /workspace/movie-api && mvn -B -f /workspace/movie-api/pom.xml package -DskipTests"
 
-      # 在宿主用 Dockerfile 构建镜像
+      # Build app image on host with Dockerfile
       - name: Build Docker image
         working-directory: repo/movie-api
         run: docker build -t movie-api:latest .
@@ -120,13 +120,13 @@ jobs:
     runs-on: self-hosted
     needs: package
     steps:
-      # 克隆源码
+      # Clone source
       - name: Checkout
         run: |
           git clone --depth 1 --branch "${{ gitea.ref_name }}" \
             "${{ gitea.server_url }}/${{ gitea.repository }}.git" repo
 
-      # 确认/安装 docker compose，命令存入 DC 变量
+      # Ensure/install docker compose; store command in DC variable
       - name: Ensure Docker Compose available
         shell: bash
         run: |
@@ -158,7 +158,7 @@ jobs:
           echo "Using compose command: ${DC}"
           echo "DC=${DC}" >> "$GITHUB_ENV"
 
-      # 如果 .env 不存在则由模板生成
+      # Create .env from template if missing
       - name: Prepare env file
         working-directory: repo/movie-api
         run: |
@@ -166,14 +166,14 @@ jobs:
             cp .env.example .env
           fi
 
-      # 启动 compose 做冒烟验证（启动后立即列出状态）
+      # Start compose for smoke check (bring up then list status)
       - name: Docker compose up
         working-directory: repo/movie-api
         run: |
           ${DC} up -d --build
           ${DC} ps
 
-      # 无论结果如何都关闭并清理
+      # Always tear down containers
       - name: Cleanup containers
         if: always()
         working-directory: repo/movie-api
