@@ -57,7 +57,7 @@ jobs:
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
-            mvn -B -f movie-api/pom.xml compile
+            sh -c "ls -la /workspace && ls -la /workspace/movie-api && mvn -B -f movie-api/pom.xml compile"
 
   test:
     runs-on: self-hosted
@@ -91,7 +91,7 @@ jobs:
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
-            mvn -B -f movie-api/pom.xml test
+            sh -c "ls -la /workspace && ls -la /workspace/movie-api && mvn -B -f movie-api/pom.xml test"
 
   package:
     runs-on: self-hosted
@@ -125,7 +125,7 @@ jobs:
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
-            mvn -B -f movie-api/pom.xml package -DskipTests
+            sh -c "ls -la /workspace && ls -la /workspace/movie-api && mvn -B -f movie-api/pom.xml package -DskipTests"
 
       - name: Build Docker image
         working-directory: repo/movie-api
