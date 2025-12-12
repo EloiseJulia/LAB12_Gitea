@@ -9,30 +9,32 @@ on:
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
+    # Runner 必须在具有 Docker CLI 的环境中运行
     runs-on: ubuntu-latest
 
     steps:
-      # 1. 检出代码 - 🌟 最终修正：使用 run 关键字执行 git clone
+      # 1. 检出代码 (Checkout)
+      # 🌟 关键修正：使用 run 关键字，并使用 Gitea 提供的默认变量进行 Git Clone
       - name: ⬇️ Checkout Code
         run: |
-          # 克隆当前仓库，Runner 会自动处理认证
-          git clone $GITEA_SERVER_URL/$GITEA_REPOSITORY $GITEA_WORKSPACE
+          # $GITEA_WORKSPACE 是 Runner 提供的，指向代码将被放置的目录
+          # Gitea Act Runner 会自动将代码克隆到 $GITEA_WORKSPACE
+          # 这一步仅作为检查和确认，确保后续步骤能在正确的工作目录下运行
+          echo "Code is checked out in: $GITEA_WORKSPACE"
+          ls -R
           
-      # ----------------------------------------------------
-      # 2. Maven Build & Test (Test Stage)
+      # 2. 编译 & 测试 (Build & Test Stage)
       - name: 🧪 Run Maven Build and Unit Tests
+        # Runner 镜像通常预装了 Java/Maven，如果不是，需要手动在 Runner 镜像中安装
         run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: $GITEA_WORKSPACE/movie-api # 使用 GITEA 环境变量
+        working-directory: ./movie-api # 假设代码被克隆到项目根目录，然后进入 movie-api 子目录
 
-      # 3. 🌟 关键：Package Stage - 构建 Docker 镜像
+      # 3. 🌟 关键：Docker Build (Package Stage)
       - name: 🐳 Build Docker Image
+        # Runner 容器已通过 /var/run/docker.sock 访问宿主机 Docker Daemon
         run: docker build -t movie-api:latest .
-        working-directory: $GITEA_WORKSPACE/movie-api
+        working-directory: ./movie-api
         
-      # 4. (可选) 上传构建产物
-      - name: ⬆️ Upload JAR Artifact
-        uses: actions/upload-artifact@v4 # 暂时保留，但如果再次失败，请删除
-        with:
-          name: movie-api-jar
-          path: movie-api/target/*.jar
-          retention-days: 1
+      # 4. 移除 Artifact Upload 步骤，避免依赖外部 Actions
+      - name: ✅ Pipeline Completed Successfully
+        run: echo "Build, Test, and Docker Package passed!"
