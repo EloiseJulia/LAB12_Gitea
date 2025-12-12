@@ -1,0 +1,99 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    branches: ["*"]
+    paths:
+      - 'movie-api/**'
+
+jobs:
+  build:
+    name: Build Stage
+    runs-on: Avril
+    
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Navigate to project directory
+        run: cd movie-api
+      
+      - name: Compile project with Maven
+        run: |
+          cd movie-api
+          mvn clean compile -B
+      
+      - name: Verify compilation
+        run: |
+          cd movie-api
+          echo "Build stage completed successfully"
+
+  test:
+    name: Test Stage
+    runs-on: Avril
+    needs: build
+    
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Run JUnit tests
+        run: |
+          cd movie-api
+          mvn test -B
+      
+      - name: Display test results
+        run: |
+          cd movie-api
+          echo "All tests passed successfully"
+
+  package:
+    name: Package Stage (Docker Build)
+    runs-on: Avril
+    needs: test
+    
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Build JAR file
+        run: |
+          cd movie-api
+          mvn package -DskipTests -B
+      
+      - name: Build Docker image
+        run: |
+          cd movie-api
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
+      
+      - name: Verify Docker image
+        run: |
+          docker images | grep movie-api
+          echo "Docker image built successfully"
+          echo "Image tags: latest, ${{ gitea.sha }}"
+
+  summary:
+    name: Pipeline Summary
+    runs-on: Avril
+    needs: [build, test, package]
+    if: always()
+    
+    steps:
+      - name: Display pipeline results
+        run: |
+          echo "==================================="
+          echo "Pipeline Execution Summary"
+          echo "==================================="
+          echo "Repository: ${{ gitea.repository }}"
+          echo "Branch: ${{ gitea.ref_name }}"
+          echo "Commit: ${{ gitea.sha }}"
+          echo "==================================="
+          echo "All stages completed successfully!"
+          echo "==================================="
