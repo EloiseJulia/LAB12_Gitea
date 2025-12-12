@@ -20,21 +20,28 @@ public class MovieApplication {
 	@Bean
 	CommandLineRunner initDatabase(MovieRepository movieRepo) {
 		return args -> {
-			movieRepo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
-			movieRepo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
-			movieRepo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
+			// Only insert if database is empty to avoid duplicates
+			if (movieRepo.count() == 0) {
+				movieRepo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
+				movieRepo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
+				movieRepo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
+				System.out.println("Initialized sample movie data.");
+			}
 		};
 	}
 
 	@Bean
 	CommandLineRunner initData(UserRepository userRepo, PasswordEncoder encoder) {
 		return args -> {
+			// Only insert if no users exist to avoid duplicate key errors
+			if (userRepo.count() == 0) {
+				User user = new User("testuser", encoder.encode("password"), "user@test.com", "USER");
+				userRepo.save(user);
 
-			User user = new User("testuser", encoder.encode("password"), "user@test.com", "USER");
-			userRepo.save(user);
-
-			User admin = new User("admin", encoder.encode("admin123"), "admin@test.com", "ADMIN");
-			userRepo.save(admin);
+				User admin = new User("admin", encoder.encode("admin123"), "admin@test.com", "ADMIN");
+				userRepo.save(admin);
+				System.out.println("Initialized sample user data.");
+			}
 		};
 	}
 
