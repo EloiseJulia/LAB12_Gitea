@@ -83,6 +83,7 @@ cp .env.example .env
 To execute the JUnit 5 test suite (using H2 in-memory database):
 
 ```bash
+cd movies-api
 mvn test
 ```
 
@@ -94,7 +95,8 @@ To build and start the application along with the PostgreSQL database container:
 docker compose up --build
 ```
 
-  - **API Base URL:** `http://localhost:8080/api/movies`
+  - **API Base URL:** http://localhost:8080/api/movies
+  - **Swagger UI:** http://localhost:8080/swagger-ui/index.html
   - **Database:** PostgreSQL (running on port 5432)
 
 To stop the application and remove containers:
