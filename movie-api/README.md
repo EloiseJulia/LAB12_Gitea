@@ -83,7 +83,7 @@ cp .env.example .env
 To execute the JUnit 5 test suite (using H2 in-memory database):
 
 ```bash
-cd movies-api
+cd movie-api
 mvn test
 ```
 
