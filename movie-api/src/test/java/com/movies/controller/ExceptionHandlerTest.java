@@ -28,7 +28,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@SuppressWarnings("null")
 class ExceptionHandlerTest {
 
     @Autowired
@@ -58,8 +57,8 @@ class ExceptionHandlerTest {
         // Register and login to get auth token
         RegisterRequest registerRequest = new RegisterRequest("exceptionuser", "password123", "exception@test.com");
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isOk());
 
         LoginRequest loginRequest = new LoginRequest();
@@ -67,8 +66,8 @@ class ExceptionHandlerTest {
         loginRequest.setPassword("password123");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -80,7 +79,7 @@ class ExceptionHandlerTest {
     @DisplayName("Should return 404 with proper error response for non-existent movie")
     void shouldReturn404ForNonExistentMovie() throws Exception {
         mockMvc.perform(get("/api/movies/99999")
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.status", is(404)))
@@ -98,9 +97,9 @@ class ExceptionHandlerTest {
         // Missing userName and stars
 
         mockMvc.perform(post("/api/ratings")
-                        .header("Authorization", "Bearer " + authToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .header("Authorization", "Bearer " + authToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)));
     }
@@ -115,9 +114,9 @@ class ExceptionHandlerTest {
         invalidRequest.setComment("Invalid rating");
 
         mockMvc.perform(post("/api/ratings")
-                        .header("Authorization", "Bearer " + authToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .header("Authorization", "Bearer " + authToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)));
     }
@@ -132,9 +131,9 @@ class ExceptionHandlerTest {
         invalidRequest.setComment("Invalid rating");
 
         mockMvc.perform(post("/api/ratings")
-                        .header("Authorization", "Bearer " + authToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .header("Authorization", "Bearer " + authToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)));
     }
@@ -149,9 +148,9 @@ class ExceptionHandlerTest {
         request.setComment("Great movie!");
 
         mockMvc.perform(post("/api/ratings")
-                        .header("Authorization", "Bearer " + authToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .header("Authorization", "Bearer " + authToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.message", containsString("99999")));
@@ -168,9 +167,8 @@ class ExceptionHandlerTest {
     @DisplayName("Should return 404 when getting ratings for non-existent movie")
     void shouldReturn404WhenGettingRatingsForNonExistentMovie() throws Exception {
         mockMvc.perform(get("/api/ratings/movie/99999")
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status", is(404)));
     }
 }
-

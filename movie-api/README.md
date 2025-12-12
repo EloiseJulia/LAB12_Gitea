@@ -214,7 +214,7 @@ Development Environment
 
 ## Design decisions
 
-1. **Multi-stage Docker builds**: Reduce final image size and improve build efficiency
+1. **Lightweight Docker image**: Uses Eclipse Temurin JRE Alpine base image for minimal footprint and security (non-root user). The JAR is built by the CI/CD pipeline before Docker image creation.
 2. **H2 + PostgreSQL dual database configuration**: Use H2 for development and testing to improve efficiency, and PostgreSQL in production to ensure reliability
 3. **JWT stateless authentication**: Suitable for distributed deployment, no server-side session storage required
 4. **Environment variable configuration**: Do not hard-code sensitive information, in line with the 12-Factor App principles

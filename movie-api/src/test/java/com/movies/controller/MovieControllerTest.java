@@ -27,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@SuppressWarnings("null")
 class MovieControllerTest {
 
     @Autowired
@@ -58,8 +57,8 @@ class MovieControllerTest {
         // Register and login to get auth token
         RegisterRequest registerRequest = new RegisterRequest("testuser", "password123", "test@example.com");
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isOk());
 
         LoginRequest loginRequest = new LoginRequest();
@@ -67,8 +66,8 @@ class MovieControllerTest {
         loginRequest.setPassword("password123");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -80,7 +79,7 @@ class MovieControllerTest {
     @DisplayName("Should return all movies with valid authentication")
     void getAllMovies_ShouldReturnAllMoviesWithAuth() throws Exception {
         mockMvc.perform(get("/api/movies")
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(2)))
@@ -99,7 +98,7 @@ class MovieControllerTest {
     @DisplayName("Should return movie by ID with valid authentication")
     void getMovieById_ShouldReturnMovieWithAuth() throws Exception {
         mockMvc.perform(get("/api/movies/" + savedMovie.getId())
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.title", is("Inception")))
@@ -112,7 +111,7 @@ class MovieControllerTest {
     @DisplayName("Should return 404 when movie ID does not exist")
     void getMovieById_ShouldReturn404WhenNotFound() throws Exception {
         mockMvc.perform(get("/api/movies/99999")
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.message", containsString("99999")));
@@ -122,7 +121,7 @@ class MovieControllerTest {
     @DisplayName("Should return average rating for movie")
     void getAverageRating_ShouldReturnNullWhenNoRatings() throws Exception {
         mockMvc.perform(get("/api/movies/" + savedMovie.getId() + "/average")
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isOk());
     }
 
@@ -130,8 +129,7 @@ class MovieControllerTest {
     @DisplayName("Should return 403 when non-admin tries to delete movie")
     void deleteMovie_ShouldReturn403ForNonAdmin() throws Exception {
         mockMvc.perform(delete("/api/movies/" + savedMovie.getId())
-                        .header("Authorization", "Bearer " + authToken))
+                .header("Authorization", "Bearer " + authToken))
                 .andExpect(status().isForbidden());
     }
 }
-
