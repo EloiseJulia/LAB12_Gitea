@@ -12,26 +12,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. 检出代码
+      # 1. 检出代码 - 🌟 最终修正：使用 run 关键字执行 git clone
       - name: ⬇️ Checkout Code
-
+        run: |
+          # 克隆当前仓库，Runner 会自动处理认证
+          git clone $GITEA_SERVER_URL/$GITEA_REPOSITORY $GITEA_WORKSPACE
+          
       # ----------------------------------------------------
-      # ⚠️ 移除 setup-java 步骤：Runner 基础镜像通常预装了 Java
-      # ----------------------------------------------------
-
-      # 3. Maven Build & Test (Test Stage) - 假设 Java 和 Maven 已预装
+      # 2. Maven Build & Test (Test Stage)
       - name: 🧪 Run Maven Build and Unit Tests
         run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: ./movie-api
+        working-directory: $GITEA_WORKSPACE/movie-api # 使用 GITEA 环境变量
 
-      # 4. 🌟 关键：Package Stage - 构建 Docker 镜像
+      # 3. 🌟 关键：Package Stage - 构建 Docker 镜像
       - name: 🐳 Build Docker Image
         run: docker build -t movie-api:latest .
-        working-directory: ./movie-api
+        working-directory: $GITEA_WORKSPACE/movie-api
         
-      # 5. (可选) 上传构建产物
+      # 4. (可选) 上传构建产物
       - name: ⬆️ Upload JAR Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4 # 暂时保留，但如果再次失败，请删除
         with:
           name: movie-api-jar
           path: movie-api/target/*.jar
