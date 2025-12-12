@@ -50,10 +50,10 @@ jobs:
 
       - name: Maven compile (Dockerized)
         shell: bash
+        working-directory: repo/movie-api
         run: |
-          PROJECT_DIR="$(pwd)/repo/movie-api"
           docker run --rm \
-            -v "$PROJECT_DIR":/workspace \
+            -v "$(pwd)":/workspace \
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
@@ -84,10 +84,10 @@ jobs:
 
       - name: Maven test (Dockerized)
         shell: bash
+        working-directory: repo/movie-api
         run: |
-          PROJECT_DIR="$(pwd)/repo/movie-api"
           docker run --rm \
-            -v "$PROJECT_DIR":/workspace \
+            -v "$(pwd)":/workspace \
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
@@ -118,10 +118,10 @@ jobs:
 
       - name: Package jar (Dockerized)
         shell: bash
+        working-directory: repo/movie-api
         run: |
-          PROJECT_DIR="$(pwd)/repo/movie-api"
           docker run --rm \
-            -v "$PROJECT_DIR":/workspace \
+            -v "$(pwd)":/workspace \
             -v "$HOME/.m2":/root/.m2 \
             -w /workspace \
             maven:3.9-eclipse-temurin-21 \
