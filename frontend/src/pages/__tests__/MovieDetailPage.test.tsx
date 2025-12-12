@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi } from 'vitest';
+import { vi, type Mock } from 'vitest';
 import MovieDetailPage from '../MovieDetailPage';
 
 afterEach(() => {
@@ -37,10 +37,10 @@ test('loads movie detail and submits a rating', async () => {
     ];
 
     const client = await import('../../api/client');
-    (client.fetchMovie as unknown as vi.Mock).mockResolvedValue(movie);
-    const ratingsMock = client.fetchRatingsByMovie as unknown as vi.Mock;
+    (client.fetchMovie as unknown as Mock).mockResolvedValue(movie);
+    const ratingsMock = client.fetchRatingsByMovie as unknown as Mock;
     ratingsMock.mockResolvedValueOnce(initialRatings).mockResolvedValue(updatedRatings);
-    (client.addRating as unknown as vi.Mock).mockResolvedValue({});
+    (client.addRating as unknown as Mock).mockResolvedValue({});
 
     render(
         <MemoryRouter initialEntries={['/movies/1']}>
