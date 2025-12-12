@@ -13,10 +13,11 @@ env:
 jobs:
   build:
     name: Build Stage
-    runs-on: ubuntu-latest
+    runs-on: docker
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network
+
     steps:
       - name: Prepare Maven settings
         run: |
@@ -41,16 +42,18 @@ jobs:
 
       - name: Compile Code
         run: |
-          cd movie-api
+          if [ -d "movie-api" ]; then cd movie-api; fi
           mvn -DskipTests package
+
 
   test:
     name: Test Stage
-    runs-on: ubuntu-latest
+    runs-on: docker
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network
+
     steps:
       - name: Prepare Maven settings
         run: |
@@ -75,20 +78,34 @@ jobs:
 
       - name: Run JUnit Tests
         run: |
-          cd movie-api
+          if [ -d "movie-api" ]; then cd movie-api; fi
           mvn test
+
 
   package:
     name: Package Stage
-    runs-on: ubuntu-latest
+    runs-on: docker
     needs: test
     container:
-      image: docker:cli
+      image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network
+
     steps:
-      - name: Install git and maven (alpine)
+      - name: Prepare Maven settings
         run: |
-          apk add --no-cache git maven
+          mkdir -p /root/.m2
+          cat > /root/.m2/settings.xml <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>aliyun</id>
+                <mirrorOf>*</mirrorOf>
+                <name>Aliyun Maven</name>
+                <url>https://maven.aliyun.com/repository/public</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
 
       - name: Checkout Code
         run: |
@@ -97,7 +114,7 @@ jobs:
 
       - name: Build JAR
         run: |
-          cd movie-api
+          if [ -d "movie-api" ]; then cd movie-api; fi
           mvn -DskipTests package
 
       - name: Show artifact path
