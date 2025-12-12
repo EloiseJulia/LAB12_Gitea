@@ -9,23 +9,17 @@ on:
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
-    runs-on: ubuntu-latest
-    
-    # 🌟 关键：设置默认的工作目录为代码检出后的根目录
-    # Gitea Act Runner通常将代码放在 /workspace/<owner>/<repo>
-    # 但最安全的方式是让 Runner 自己找到它
-    defaults:
-      run:
-        working-directory: ./Jacob/lab12-gitea # 假设这是您的项目根目录
+    runs-on: ubuntu-latest # Runner 必须在具有 Docker CLI 的环境中运行
 
     steps:
-      # 1. 检出代码 (Checkout) - 保持 run 方式
+      # 1. 检出代码 (Checkout) - 🌟 修正：无需任何 run 或 uses
+      # Act Runner 会自动将代码克隆到它的工作空间。
+      # 这一步仅作为逻辑占位，不再执行任何命令。
       - name: ⬇️ Checkout Code
-        run: |
-          # 这一步通常在 act_runner 中会自动完成，但我们用 ls 检查
-          ls -R
+        run: echo "Code is automatically checked out by Runner."
           
       # 2. 🌟 关键修正：安装 Java 17 和 Maven
+      # 由于 Runner 镜像没有预装，我们必须手动安装
       - name: 🛠️ Setup Tools (Java & Maven)
         run: |
           apt-get update
@@ -34,10 +28,11 @@ jobs:
           mvn -version
 
       # 3. 编译 & 测试 (Build & Test Stage)
-      # 注意：工作目录调整为 ./movie-api (相对于项目根目录)
       - name: 🧪 Run Maven Build and Unit Tests
+        # 🌟 修正：使用最简单的相对路径，假设代码在 /workspace/movie-api 或 /workspace/repo/movie-api
+        # 实际路径是 /workspace/<repo-owner>/<repo-name>/<your-code>，所以我们回到最简路径。
         run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: ./movie-api
+        working-directory: ./movie-api 
 
       # 4. 🌟 关键：Docker Build (Package Stage)
       - name: 🐳 Build Docker Image
