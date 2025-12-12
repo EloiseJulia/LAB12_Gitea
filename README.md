@@ -33,4 +33,4 @@ This is a production-ready Movie Rating API for the System Administration & DevO
 ### Running Tests
 ```bash
 cd movie-api
-mvn test
+mvn test# Trigger CI/CD pipeline
