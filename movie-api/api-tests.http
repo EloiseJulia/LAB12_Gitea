@@ -1,0 +1,56 @@
+### Test 1: Get all movies
+GET http://localhost:8000/api/movies
+
+### Test 2: Get movie by ID
+GET http://localhost:8000/api/movies/1
+
+### Test 3: Get movie with invalid ID (should return 404)
+GET http://localhost:8000/api/movies/999
+
+### Test 4: Add a rating
+POST http://localhost:8000/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+### Test 5: Add invalid rating (test validation - should return 400)
+POST http://localhost:8000/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": ""
+}
+
+### Test 6: Get ratings for a movie
+GET http://localhost:8000/api/ratings/movie/1
+
+### Test 7: Get average rating
+GET http://localhost:8000/api/movies/1/average
+
+### Test 8: Add more ratings with different stars
+POST http://localhost:8000/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Jane Smith",
+    "stars": 4,
+    "comment": "Very good!"
+}
+
+### Test 9: Filter movies by genre
+GET http://localhost:8000/api/movies?genre=Sci-Fi
+
+### Test 10: Filter movies by year
+GET http://localhost:8000/api/movies?year=2010
+
+### Test 11: Get movie details (Bonus feature)
+GET http://localhost:8000/api/movies/1/details
