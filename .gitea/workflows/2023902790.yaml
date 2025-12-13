@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     container:
-      image: ghcr.io/catthehacker/ubuntu:act-latest
+      image: maven:3.8.5-openjdk-17
       options: --user root
 
     steps:
@@ -28,11 +28,14 @@ jobs:
         run: mvn test
         working-directory: lab14/movie-api
 
+      - name: Install Docker Client
+        run: |
+          apt-get update
+          apt-get install -y docker.io
+
       - name: Build Docker Image
         run: |
-          # 先构建 latest 标签
           docker build -t movie-api:latest .
-          # 再用 commit hash 构建唯一标签 (参考指南写法)
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
         working-directory: lab14/movie-api
