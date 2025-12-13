@@ -1,61 +1,135 @@
-name: Movie Rating API CI/CD
+name: Movie API CI/CD Pipeline
 
 on:
   push:
-    branches: [ "2023903114" ]
+    branches: ["2023903114"]
+  pull_request:
+    branches: ["2023903114"]
+
+env:
+  APP_NAME: "movie-api"
+  IMAGE_NAME: "movie-api:${{ gitea.sha }}"
 
 jobs:
-  build-test-package:
-    name: Build, Test and Package
-    runs-on: ubuntu-latest
-    container:
-      image: maven:3.8.6-eclipse-temurin-11  # 使用标准版，非alpine
+  build:
+    name: Build
+    runs-on: self-hosted
     steps:
-    - name: Check tools availability
-      run: |
-        echo "Checking available tools..."
-        git --version || echo "Git not found"
-        mvn --version
-        java --version
-        
-    - name: Checkout code
-      run: |
-        echo "Cloning repository..."
-        git clone --depth=1 --branch=${{ gitea.ref_name }} \
-          ${{ gitea.server_url }}/${{ gitea.repository }}.git \
-          /app 2>&1
-        cd /app/movie-api
-        echo "Current directory: $(pwd)"
-        ls -la
+      - name: Checkout code
+        run: |
+          echo "Cloning repository..."
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "Repository cloned to: $(pwd)"
+          ls -la
+          echo "Movie API directory:"
+          ls -la movie-api/
 
-    - name: Build with Maven
-      run: |
-        cd /app/movie-api
-        mvn clean compile -DskipTests
-        echo "✅ Maven build successful"
+      - name: Set up Java 11
+        run: |
+          java -version
+          echo "Java 11 is available"
 
-    - name: Run Unit Tests
-      run: |
-        cd /app/movie-api
-        mvn test
-        echo "✅ All tests passed"
+      - name: Build with Maven
+        run: |
+          echo "Building in movie-api directory..."
+          cd movie-api
+          mvn clean compile -DskipTests
+        env:
+          MAVEN_OPTS: "-Dmaven.repo.local=/tmp/.m2/repository"
 
-    - name: Package Application
-      run: |
-        cd /app/movie-api
-        mvn clean package -DskipTests
-        ls -lh target/*.jar
-        echo "✅ Application packaged successfully"
+      - name: Verify build
+        run: |
+          echo "Build verification..."
+          if [ -d "movie-api/target/classes" ]; then
+            echo "✅ Build successful - classes directory exists"
+          else
+            echo "❌ Build failed - classes directory not found"
+            exit 1
+          fi
 
-    - name: Build Docker Image
-      run: |
-        cd /app/movie-api
-        # 检查docker是否可用，如果不可用则跳过
-        if command -v docker &> /dev/null; then
-          docker build -t movie-api:${{ gitea.sha }} .
+  test:
+    name: Test
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "Repository ready for testing"
+
+      - name: Run tests
+        run: |
+          echo "Running tests..."
+          cd movie-api
+          mvn test
+        env:
+          MAVEN_OPTS: "-Dmaven.repo.local=/tmp/.m2/repository"
+
+      - name: Test results
+        run: |
+          echo "Checking test results..."
+          cd movie-api
+          if [ -f "target/surefire-reports/TEST-com.movies.service.MovieServiceTest.txt" ]; then
+            TESTS=$(grep "Tests run:" target/surefire-reports/TEST-com.movies.service.MovieServiceTest.txt)
+            echo "✅ MovieServiceTest: $TESTS"
+          else
+            echo "❌ MovieServiceTest report not found"
+          fi
+          
+          if [ -f "target/surefire-reports/TEST-com.movies.service.RatingServiceTest.txt" ]; then
+            TESTS=$(grep "Tests run:" target/surefire-reports/TEST-com.movies.service.RatingServiceTest.txt)
+            echo "✅ RatingServiceTest: $TESTS"
+          fi
+          
+          if [ -f "target/surefire-reports/TEST-com.movies.controller.MovieControllerTest.txt" ]; then
+            TESTS=$(grep "Tests run:" target/surefire-reports/TEST-com.movies.controller.MovieControllerTest.txt)
+            echo "✅ MovieControllerTest: $TESTS"
+          fi
+
+  package:
+    name: Package
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "Repository ready for packaging"
+
+      - name: Build JAR package
+        run: |
+          echo "Packaging JAR..."
+          cd movie-api
+          mvn clean package -DskipTests
+        env:
+          MAVEN_OPTS: "-Dmaven.repo.local=/tmp/.m2/repository"
+
+      - name: Verify JAR
+        run: |
+          echo "Verifying JAR file..."
+          cd movie-api
+          JAR_FILE=$(ls target/*.jar 2>/dev/null | head -1)
+          if [ -f "$JAR_FILE" ]; then
+            echo "✅ JAR file created: $JAR_FILE"
+            ls -lh "$JAR_FILE"
+          else
+            echo "❌ JAR file not found"
+            exit 1
+          fi
+
+      - name: Build Docker image
+        run: |
+          echo "Building Docker image..."
+          cd movie-api
+          docker build -t $IMAGE_NAME .
+          echo "✅ Docker image built: $IMAGE_NAME"
           docker images | grep movie-api
-          echo "✅ Docker image built successfully"
-        else
-          echo "⚠️ Docker not available in container, skipping Docker build"
-          echo "Docker build would succeed locally as verified earlier"
-        fi
+
+      - name: Clean up
+        if: always()
+        run: |
+          echo "Pipeline completed at $(date)"
+          echo "All stages: Build → Test → Package"
