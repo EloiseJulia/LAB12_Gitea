@@ -41,7 +41,3 @@ volumes:
 networks:
   movie-network:
     driver: bridge
-
-networks:
-  movie-network:
-    driver: bridge
