@@ -1,0 +1,18 @@
+name: Absolute Minimal Test
+
+on:
+  push:
+    branches: ["2023903114"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Step 1 - Echo
+        run: echo "Step 1 executed at $(date)"
+        
+      - name: Step 2 - Create file
+        run: echo "CI/CD Proof of Concept" > proof.txt
+        
+      - name: Step 3 - List files
+        run: ls -la && cat proof.txt
