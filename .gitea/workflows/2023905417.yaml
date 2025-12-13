@@ -10,6 +10,7 @@ jobs:
     runs-on: self-hosted
     container:
       image: eclipse-temurin:17-jdk
+      user: root # Run as root inside the container for potential permissions needed by mvnw
     steps:
       - name: Checkout code
         run: |
@@ -28,6 +29,7 @@ jobs:
     needs: build
     container:
       image: eclipse-temurin:17-jdk
+      user: root # Run as root inside the container for potential permissions needed by mvnw
     steps:
       - name: Checkout code
         run: |
@@ -44,17 +46,16 @@ jobs:
     name: Package
     runs-on: self-hosted
     needs: test
-    # Package stage needs docker, so we run on host (no container)
-    # but we need java to build the jar first
+    container:
+      image: eclipse-temurin:17-jdk
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock # Mount Docker socket for DinD
+      user: root # Run as root inside the container for Docker permissions
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-
-      - name: Install Java manually (since we need Docker)
-        run: |
-          apt-get update && apt-get install -y openjdk-17-jdk-headless
 
       - name: Build JAR
         run: |
@@ -66,6 +67,4 @@ jobs:
         run: |
           cd movie-api
           docker build -t movie-api:latest .
-          # In local Gitea act runner, we might not have permissions to tag with SHA properly or push
-          # But building is the requirement
           echo "Docker image built successfully"
