@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: Build Stage
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     
     steps:
       - name: Checkout code
@@ -32,7 +32,7 @@ jobs:
 
   test:
     name: Test Stage
-    runs-on: ubuntu-latest
+    runs-on: Avril
     needs: build
     
     steps:
@@ -53,7 +53,7 @@ jobs:
 
   package:
     name: Package Stage (Docker Build)
-    runs-on: ubuntu-latest
+    runs-on: Avril
     needs: test
     
     steps:
@@ -81,7 +81,7 @@ jobs:
 
   summary:
     name: Pipeline Summary
-    runs-on: ubuntu-latest
+    runs-on: Avril
     needs: [build, test, package]
     if: always()
     

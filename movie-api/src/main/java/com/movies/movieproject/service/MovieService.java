@@ -17,7 +17,6 @@ public class MovieService {
     private final MovieRepository movieRepository;
     private final RatingRepository ratingRepository;
     
-    // Constants for rating values
     private static final int MIN_RATING = 1;
     private static final int MAX_RATING = 5;
     
