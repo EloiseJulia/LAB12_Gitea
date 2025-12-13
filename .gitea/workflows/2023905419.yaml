@@ -8,6 +8,8 @@ jobs:
   build:
     name: Build
     runs-on: self-hosted
+    # 🔧 关键：在此处指定作业的运行容器
+    container: maven:3.9-eclipse-temurin-21
     steps:
       - name: Checkout code
         run: |
@@ -23,6 +25,8 @@ jobs:
   test:
     name: Test
     runs-on: self-hosted
+    # 🔧 同样在此处指定容器
+    container: maven:3.9-eclipse-temurin-21
     needs: build
     steps:
       - name: Checkout code
@@ -39,6 +43,8 @@ jobs:
   package:
     name: Package and Build Docker Image
     runs-on: self-hosted
+    # 🔧 同样在此处指定容器
+    container: maven:3.9-eclipse-temurin-21
     needs: test
     steps:
       - name: Checkout code
