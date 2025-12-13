@@ -42,6 +42,23 @@ services:
       db:
         condition: service_healthy
 
+  # 👇 这里的缩进（两个空格）非常重要！它属于 services 下面
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    environment:
+      GITEA_INSTANCE_URL: "http://gitea:3000"
+      GITEA_RUNNER_REGISTRATION_TOKEN: "eU2dy0BYNs4hYk4H2oZdgsT9MdtA50jk42niGLCF"
+      GITEA_RUNNER_NAME: "exam-runner"
+      GITEA_RUNNER_LABELS: "ubuntu-latest:docker://node:16-bullseye"
+    volumes:
+      - ./runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea
+    restart: always
+
+# 👇 这些网络和卷配置要放在最外面
 networks:
   gitea:
     external: false
