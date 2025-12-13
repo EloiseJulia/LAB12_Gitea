@@ -43,7 +43,7 @@ test('loads movie detail and submits a rating', async () => {
     (client.addRating as unknown as Mock).mockResolvedValue({});
 
     render(
-        <MemoryRouter initialEntries={['/movies/1']}>
+        <MemoryRouter initialEntries={['/movies/1']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Routes>
                 <Route path="/movies/:id" element={<MovieDetailPage />} />
             </Routes>

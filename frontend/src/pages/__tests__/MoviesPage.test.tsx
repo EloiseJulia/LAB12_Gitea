@@ -28,7 +28,7 @@ vi.mock('../../api/client', () => {
 
 test('renders movies list and detail link', async () => {
     render(
-        <MemoryRouter>
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <MoviesPage />
         </MemoryRouter>
     );
