@@ -5,21 +5,17 @@ on:
     branches:
       - '2023903990'
 
-env:
-  REPO_OWNER: alex
-  REPO_NAME: "111"
-  GITEA_URL: http://host.docker.internal:3000
-  CI_GITEA_TOKEN: ${{ secrets.CI_GITEA_TOKEN }}
-
 jobs:
   build:
     name: Build Stage
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
 
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
       - name: Prepare Maven settings
         run: |
           mkdir -p /root/.m2
@@ -35,11 +31,6 @@ jobs:
           </settings>
           EOF
 
-      - name: Checkout Code
-        run: |
-          git clone --depth 1 --branch 2023903990 \
-            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
-
       - name: Compile Code
         run: |
           cd movie-api
@@ -51,13 +42,10 @@ jobs:
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
-      options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
 
     steps:
       - name: Checkout Code
-        run: |
-          git clone --depth 1 --branch 2023903990 \
-            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
+        uses: actions/checkout@v4
 
       - name: Run Tests
         run: |
@@ -71,9 +59,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        run: |
-          git clone --depth 1 --branch 2023903990 \
-            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
+        uses: actions/checkout@v4
 
       - name: Build Docker Image
         run: |
