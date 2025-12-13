@@ -15,28 +15,34 @@ jobs:
       # 1. 🌟 关键修正：将所有操作合并到一个 run 块中，并手动使用 IP 地址进行克隆
       - name: 🚀 Complete CI/CD Pipeline
         run: |
-          # 1. 配置 Git：使用宿主机的 NAT IP (10.0.2.15) 来访问 Gitea
+          # 1. 配置 Git：使用宿主机的 NAT IP (10.0.2.15) 访问 Gitea
           GITEA_HOST_IP="10.0.2.15"
           GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
+          WORK_DIR="/workspace/Jacob/lab12-gitea"
           
           echo "Force-Cloning from: $GITEA_PULL_URL"
           
-          # 2. 手动 Git Clone 到 /workspace/Jacob/lab12-gitea 
-          # Act Runner 默认的工作目录
-          # 确保容器内有 git
-          rm -rf /workspace/Jacob/lab12-gitea
-          mkdir -p /workspace/Jacob/lab12-gitea
-          git clone $GITEA_PULL_URL /workspace/Jacob/lab12-gitea
+          # 2. 关键修正：清理工作目录内容，而不是删除目录本身
+          echo "Cleaning up directory content..."
+          # 删除目录下所有文件和子目录 (但不删除目录本身)
+          rm -rf ${WORK_DIR}/* # 3. 手动 Git Clone
+          # 将仓库内容克隆到 /workspace/Jacob/lab12-gitea 目录
+          git clone $GITEA_PULL_URL ${WORK_DIR}
           
-          # 3. 安装 Java 和 Maven
+          # 4. 安装 Java 和 Maven
+          echo "Installing Java and Maven..."
           apt-get update -y 
           apt-get install -y openjdk-17-jdk maven
 
-          # 4. 编译 & 测试 (Test Stage)
+          # 5. 编译 & 测试 (Test Stage)
           # 切换到项目子目录
-          cd /workspace/Jacob/lab12-gitea/movie-api
+          cd ${WORK_DIR}/movie-api
           
+          echo "Starting Maven Build and Unit Tests..."
           mvn clean verify -Dspring.profiles.active=test
 
-          # 5. Docker Build (Package Stage)
+          # 6. Docker Build (Package Stage)
+          echo "Building Docker Image..."
           docker build -t movie-api:latest .
+          
+          echo "Pipeline Completed Successfully!"
