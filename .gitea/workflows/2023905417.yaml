@@ -8,6 +8,8 @@ jobs:
   build:
     name: Build
     runs-on: self-hosted
+    container:
+      image: eclipse-temurin:17-jdk
     steps:
       - name: Checkout code
         run: |
@@ -24,6 +26,8 @@ jobs:
     name: Test
     runs-on: self-hosted
     needs: build
+    container:
+      image: eclipse-temurin:17-jdk
     steps:
       - name: Checkout code
         run: |
@@ -40,11 +44,17 @@ jobs:
     name: Package
     runs-on: self-hosted
     needs: test
+    # Package stage needs docker, so we run on host (no container)
+    # but we need java to build the jar first
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Install Java manually (since we need Docker)
+        run: |
+          apt-get update && apt-get install -y openjdk-17-jdk-headless
 
       - name: Build JAR
         run: |
@@ -56,5 +66,6 @@ jobs:
         run: |
           cd movie-api
           docker build -t movie-api:latest .
-          docker build -t movie-api:${{ gitea.sha }} .
+          # In local Gitea act runner, we might not have permissions to tag with SHA properly or push
+          # But building is the requirement
           echo "Docker image built successfully"
