@@ -1,12 +1,17 @@
 ### Movie Rating API Tests
 ### Make sure the application is running on http://localhost:8080
 
+### Variables (used throughout the file)
+@baseUrl = http://localhost:8080
+@token = {{login.response.body.token}}
+
 #########################################
 ### JWT Authentication Tests
 #########################################
 
 ### Login (get JWT token) - Admin User
-POST http://localhost:8080/auth/login
+# @name login
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
@@ -14,42 +19,40 @@ Content-Type: application/json
   "password": "admin123"
 }
 
-### Response: Save the "token" value and use it in Authorization headers below
-### Example: "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+### ✅ Token will be automatically extracted and used in all requests below!
 
 #########################################
 ### Get Demo Users List
-GET http://localhost:8080/auth/demo-users
+GET {{baseUrl}}/auth/demo-users
 
 #########################################
 ### Movie Query Tests (No Authentication Required)
 #########################################
 
 ### Test 1: Get all movies
-GET http://localhost:8080/api/movies
+GET {{baseUrl}}/api/movies
 
 #########################################
 ### Test 2: Get movie by ID
-GET http://localhost:8080/api/movies/1
+GET {{baseUrl}}/api/movies/1
 
 #########################################
 ### Test 3: Get movie by ID (ID = 2)
-GET http://localhost:8080/api/movies/2
+GET {{baseUrl}}/api/movies/2
 
 #########################################
 ### Test 4: Get movie by ID (ID = 3)
-GET http://localhost:8080/api/movies/3
+GET {{baseUrl}}/api/movies/3
 
 #########################################
 ### Rating Submission Tests (JWT Authentication Required)
 #########################################
-### ⚠️ IMPORTANT: Replace YOUR_JWT_TOKEN_HERE with the actual token from login response
-### Copy the token value from the login response above
+### ✅ Token is automatically used from login response above
 
 ### Test 5: Add rating to movie 1 (5 stars) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -60,9 +63,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 6: Add rating to movie 1 (4 stars) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -73,9 +76,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 7: Add rating to movie 1 (3 stars) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -86,9 +89,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 8: Add rating to movie 2 (5 stars) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 2,
@@ -99,9 +102,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 9: Add rating to movie 3 (5 stars) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 3,
@@ -112,32 +115,32 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 10: Get all ratings for movie 1
-GET http://localhost:8080/api/ratings/movie/1
+GET {{baseUrl}}/api/ratings/movie/1
 
 #########################################
 ### Test 11: Get all ratings for movie 2
-GET http://localhost:8080/api/ratings/movie/2
+GET {{baseUrl}}/api/ratings/movie/2
 
 #########################################
 ### Test 12: Get average rating for movie 1
-GET http://localhost:8080/api/movies/1/average
+GET {{baseUrl}}/api/movies/1/average
 
 #########################################
 ### Test 13: Get average rating for movie 2
-GET http://localhost:8080/api/movies/2/average
+GET {{baseUrl}}/api/movies/2/average
 
 #########################################
 ### Test 14: Get all movies (with ratings now)
-GET http://localhost:8080/api/movies
+GET {{baseUrl}}/api/movies
 
 #########################################
 ### Validation Error Tests (JWT Required)
 #########################################
 
 ### Test 15: Validation Error - Invalid stars (6) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -148,9 +151,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 16: Validation Error - Invalid stars (0) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -161,9 +164,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 17: Validation Error - Username too short - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -174,9 +177,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 18: Validation Error - Username empty - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 1,
@@ -187,9 +190,9 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 19: Validation Error - Missing required field (movieId) - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "userName": "Test User",
@@ -199,13 +202,13 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 20: 404 Error - Movie not found
-GET http://localhost:8080/api/movies/999
+GET {{baseUrl}}/api/movies/999
 
 #########################################
 ### Test 21: 404 Error - Add rating to non-existent movie - WITH JWT
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
-Authorization: Bearer YOUR_JWT_TOKEN_HERE
+Authorization: Bearer {{token}}
 
 {
   "movieId": 999,
@@ -216,18 +219,18 @@ Authorization: Bearer YOUR_JWT_TOKEN_HERE
 
 #########################################
 ### Test 22: 404 Error - Get ratings for non-existent movie
-GET http://localhost:8080/api/ratings/movie/999
+GET {{baseUrl}}/api/ratings/movie/999
 
 #########################################
 ### Test 23: 404 Error - Get average for non-existent movie
-GET http://localhost:8080/api/movies/999/average
+GET {{baseUrl}}/api/movies/999/average
 
 #########################################
 ### Security Tests - Unauthorized Access
 #########################################
 
 ### Test 24: Try to add rating WITHOUT JWT (should get 403 Forbidden)
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 
 {
@@ -239,7 +242,7 @@ Content-Type: application/json
 
 #########################################
 ### Test 25: Login with wrong credentials (should get 401 Unauthorized)
-POST http://localhost:8080/auth/login
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
@@ -249,7 +252,7 @@ Content-Type: application/json
 
 #########################################
 ### Test 26: Use invalid JWT token (should get 403 Forbidden)
-POST http://localhost:8080/api/ratings
+POST {{baseUrl}}/api/ratings
 Content-Type: application/json
 Authorization: Bearer invalid.jwt.token.here
 
