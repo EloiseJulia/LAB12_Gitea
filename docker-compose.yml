@@ -67,7 +67,7 @@ services:
       - gitea-network
       
 #add runner service
-runner:
+  runner:
     image: gitea/act_runner:latest
     container_name: gitea-runner
     restart: unless-stopped
