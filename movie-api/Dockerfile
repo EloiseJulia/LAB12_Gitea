@@ -1,6 +1,6 @@
 # 使用官方Maven镜像作为构建阶段
-FROM maven:3.8.4-openjdk-21 AS builder
-
+# FROM maven:3.8.4-openjdk-21 AS builder
+FROM maven:3.8.4 AS builder
 # 设置工作目录
 WORKDIR /app
 
@@ -12,7 +12,8 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # 使用OpenJDK运行时镜像
-FROM openjdk:21-jdk-slim
+# FROM openjdk:21-jdk-slim
+FROM openjdk:25-ea-21-jdk-slim
 
 # 设置工作目录
 WORKDIR /app
@@ -23,5 +24,5 @@ COPY --from=builder /app/target/*.jar app.jar
 # 暴露端口
 EXPOSE 8080
 
-# 运行应用
+# 运行应用d
 ENTRYPOINT ["java", "-jar", "app.jar"]
