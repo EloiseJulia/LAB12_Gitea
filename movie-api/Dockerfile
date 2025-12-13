@@ -6,7 +6,7 @@ WORKDIR /app
 
 # 1. 下载依赖
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
+
 
 # 2. 打包代码
 COPY src ./src
