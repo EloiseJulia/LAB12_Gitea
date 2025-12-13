@@ -1,0 +1,40 @@
+version: "3"
+
+services:
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea_app
+    restart: always
+    environment:
+      # 1. 数据库配置
+      - DB_TYPE=postgres
+      - DB_HOST=gitea_db:5432
+      - DB_NAME=gitea
+      - DB_USER=gitea
+      - DB_PASSWD=your_gitea_password # <<< ❗请替换为您的安全密码❗
+      # 2. Gitea URL 配置
+      - ROOT_URL=http://localhost:3000/
+    ports:
+      # Gitea HTTP 访问端口
+      - "3000:3000"  
+      # SSH 访问端口 (宿主机端口:容器端口)
+      - "2222:22"    
+    volumes:
+      # 将宿主机的数据目录映射到容器内的 /data 目录，用于持久化 Gitea 数据
+      - ./gitea_data:/data
+    depends_on:
+      # 确保 gitea_db 在 gitea 应用启动前运行
+      - gitea_db
+
+  gitea_db:
+    image: postgres:15
+    container_name: gitea_db
+    restart: always
+    environment:
+      # 数据库初始化配置 (必须与 gitea service 中的 DB_NAME/DB_USER/DB_PASSWD 一致)
+      - POSTGRES_USER=gitea
+      - POSTGRES_PASSWORD=your_gitea_password # <<< ❗请替换为您的安全密码❗
+      - POSTGRES_DB=gitea
+    volumes:
+      # 用于持久化 PostgreSQL 数据库数据
+      - ./postgres_data:/var/lib/postgresql/data
