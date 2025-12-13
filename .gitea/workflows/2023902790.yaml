@@ -10,6 +10,10 @@ jobs:
   exam-pipeline:
     runs-on: ubuntu-latest
 
+    container:
+      image: ghcr.io/catthehacker/ubuntu:act-latest
+      options: --user root
+
     steps:
       - name: Checkout code
         run: |
@@ -26,7 +30,9 @@ jobs:
 
       - name: Build Docker Image
         run: |
+          # 先构建 latest 标签
           docker build -t movie-api:latest .
+          # 再用 commit hash 构建唯一标签 (参考指南写法)
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
         working-directory: lab14/movie-api
