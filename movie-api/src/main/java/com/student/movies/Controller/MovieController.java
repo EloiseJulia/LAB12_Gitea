@@ -1,4 +1,4 @@
-package com.student.movies.Controller;
+package com.student.movies.controller;
 
 import com.student.movies.dto.MovieRequest;
 import com.student.movies.dto.MovieResponse;

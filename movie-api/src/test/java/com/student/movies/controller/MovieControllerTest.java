@@ -17,14 +17,14 @@ class MovieControllerTest {
 
     @Test
     void getAllMovies_returnsOk() {
-        ResponseEntity<String> resp = rest.getForEntity("/api/movies", String.class);
+        ResponseEntity<String> resp = rest.getForEntity("/movies", String.class);
         assertEquals(HttpStatus.OK, resp.getStatusCode());
         assertNotNull(resp.getBody());
     }
 
     @Test
     void getMovieByInvalidId_returns404() {
-        ResponseEntity<String> resp = rest.getForEntity("/api/movies/999999", String.class);
+        ResponseEntity<String> resp = rest.getForEntity("/movies/999999", String.class);
         assertEquals(HttpStatus.NOT_FOUND, resp.getStatusCode());
     }
 }
