@@ -17,24 +17,33 @@ public class MovieApiApplication {
         SpringApplication.run(MovieApiApplication.class, args);
     }
 
+    /**
+     * Initialize sample data
+     * - Disabled in test profile to avoid interfering with unit tests
+     * - All NOT NULL fields are explicitly set (PostgreSQL safe)
+     */
     @Bean
-    @Profile("!test") // 关键：测试环境不执行初始化数据
-    public CommandLineRunner initData(MovieRepository movieRepository, RatingRepository ratingRepository) {
+    @Profile("!test") // 不在 test 环境执行（CI / mvn test 安全）
+    public CommandLineRunner initData(
+            MovieRepository movieRepository,
+            RatingRepository ratingRepository
+    ) {
         return args -> {
-            // 添加示例电影
+
+            // ===== Movies =====
             Movie movie1 = new Movie();
             movie1.setTitle("Inception");
-            movie1.setYear(2010);
             movie1.setDirector("Christopher Nolan");
+            movie1.setYear(2010);
             movieRepository.save(movie1);
 
             Movie movie2 = new Movie();
             movie2.setTitle("The Dark Knight");
-            movie2.setYear(2008);
             movie2.setDirector("Christopher Nolan");
+            movie2.setYear(2008);
             movieRepository.save(movie2);
 
-            // 添加评分
+            // ===== Ratings =====
             Rating rating1 = new Rating();
             rating1.setScore(9);
             rating1.setComment("Mind-blowing!");
@@ -47,7 +56,7 @@ public class MovieApiApplication {
             rating2.setMovie(movie2);
             ratingRepository.save(rating2);
 
-            System.out.println("Sample data added!");
+            System.out.println("✅ Sample data successfully added");
         };
     }
 }
