@@ -2,7 +2,6 @@ package com.movies.service;
 
 import com.movies.dto.AddRatingRequest;
 import com.movies.dto.RatingResponse;
-import com.movies.exception.InvalidRatingException;
 import com.movies.exception.MovieNotFoundException;
 import com.movies.model.Movie;
 import com.movies.model.Rating;
@@ -56,12 +55,23 @@ class RatingServiceTest {
     }
 
     @Test
-    void addRating_1star_withoutComment_throwsInvalidRatingException() {
+    void addRating_1star_withoutComment_succeeds() {
+        Movie movie = new Movie("Title", "Dir", 2020, "G");
+        movie.setId(1L);
+
         AddRatingRequest req = new AddRatingRequest(1L, "sam", 1, null);
 
-        when(movieRepository.findById(1L)).thenReturn(Optional.of(new Movie()));
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        Rating saved = new Rating(movie, "sam", 1, null);
+        saved.setId(200L);
+        when(ratingRepository.save(any(Rating.class))).thenReturn(saved);
 
-        assertThrows(InvalidRatingException.class, () -> ratingService.addRating(req));
+        RatingResponse resp = ratingService.addRating(req);
+
+        assertNotNull(resp);
+        assertEquals(200L, resp.getId());
+        assertEquals(1, resp.getStars());
+        assertNull(resp.getComment());
     }
 
     @Test

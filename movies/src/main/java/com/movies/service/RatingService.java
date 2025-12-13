@@ -34,11 +34,6 @@ public class RatingService {
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() -> new MovieNotFoundException(request.getMovieId()));
 
-        // Example business rule validation
-        if (request.getStars() == 1 && (request.getComment() == null || request.getComment().trim().isEmpty())) {
-            throw new InvalidRatingException("Comment is required for 1-star ratings");
-        }
-
         // Create new Rating entity
         Rating rating = new Rating();
         rating.setMovie(movie);
