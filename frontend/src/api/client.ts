@@ -12,7 +12,7 @@ export function clearToken() {
     localStorage.removeItem('auth_token');
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}, allowRetry = true): Promise<T> {
     const headers = new Headers(options.headers);
     headers.set('Content-Type', 'application/json');
     const token = getToken();
@@ -21,6 +21,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     }
 
     const resp = await fetch(`${API_BASE}${path}`, { ...options, headers });
+
+    // If we sent a stale/invalid token, clear it and retry once without auth so public endpoints still load.
+    if (resp.status === 401 && token && allowRetry) {
+        clearToken();
+        return request<T>(path, options, false);
+    }
+
     if (!resp.ok) {
         const text = await resp.text();
         throw new Error(text || resp.statusText);
