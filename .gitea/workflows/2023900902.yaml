@@ -12,9 +12,8 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          GITEA_BASE_URL=http://172.17.0.1:3000
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${GITEA_BASE_URL}/${{ gitea.repository }}.git .
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Install JDK and Maven
         run: |
@@ -34,9 +33,8 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          GITEA_BASE_URL=http://172.17.0.1:3000
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${GITEA_BASE_URL}/${{ gitea.repository }}.git .
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Install JDK and Maven
         run: |
@@ -56,9 +54,8 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          GITEA_BASE_URL=http://172.17.0.1:3000
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${GITEA_BASE_URL}/${{ gitea.repository }}.git .
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Install JDK and Maven
         run: |
