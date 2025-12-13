@@ -1,6 +1,7 @@
 package com.movies.service;
 
 import com.movies.entity.Rating;
+import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,10 +18,13 @@ import static org.mockito.Mockito.verify;
 class RatingServiceTest {
 
     @Mock
+    private MovieRepository movieRepository;
+
+    @Mock
     private RatingRepository ratingRepository;
 
     @InjectMocks
-    private RatingServiceImpl ratingService;
+    private MovieServiceImpl movieService;
 
     private Rating rating;
 
@@ -36,10 +40,10 @@ class RatingServiceTest {
 
         // when + then
         assertThrows(RuntimeException.class, () ->
-                ratingService.addRating(rating)
+                movieService.addRating(1L, rating)
         );
 
-        // ✅ 验证：非法数据不会被保存
+        // 非法评分不应保存
         verify(ratingRepository, never()).save(rating);
     }
 }
