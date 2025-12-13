@@ -44,11 +44,11 @@ cd movies
 ```bash
 cd movies
 cp .env.example .env    # set DB creds and APP_JWT_SECRET
+SECRET=$(openssl rand -hex 32) && sed -i '' "s/^APP_JWT_SECRET=.*/APP_JWT_SECRET=$SECRET/" .env
 docker compose up --build
 ```
-- Services: `app` (Spring Boot, port 8081 -> 8080), `db` (PostgreSQL with volume `pgdata`), `frontend` (serves React UI on 5173 pointing to API 8081).
-- The app runs with `SPRING_PROFILES_ACTIVE=prod`, reading DB and JWT settings from `.env`.
-- Data persists via named volume `pgdata`; you can remove with `docker volume rm movies_pgdata` if you need a clean slate.
+- Frontend: http://localhost:5173
+- API base: http://localhost:8081 (swagger: http://localhost:8081/swagger-ui/index.html)
 
 ## CI/CD (Gitea Actions)
 - Workflow: `.gitea/workflows/2023905324.yaml` (branch `2023905324`).
@@ -78,15 +78,7 @@ docker compose up --build
 - Ratings: `POST /api/ratings` (JWT required)
 - Auth token: `POST /api/auth/token` (basic auth with seeded user) to obtain bearer JWT
 
-## Repository layout
-```
-movies/
-├── src/main/java/com/movies/...          # API code
-├── src/main/resources/application*.properties
-├── src/test/java/com/movies/...          # JUnit tests
-├── Dockerfile
-├── docker-compose.yml
-├── .env.example
-├── pom.xml
-└── README.md
-```
+## Troubleshooting
+- 500 on `/api/auth/token`: ensure `APP_JWT_SECRET` is 64 hex chars (32 bytes). Regenerate with `SECRET=$(openssl rand -hex 32)` then restart compose.
+- DB auth failures on startup: remove the volume with `docker volume rm movies_pgdata`, then rerun the compose commands.
+
