@@ -17,10 +17,18 @@ public class MoviesApplication {
 	@Bean
 	CommandLineRunner initDatabase(MovieRepository movieRepo) {
 		return args -> {
-			movieRepo.save(new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
-			movieRepo.save(new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
-			movieRepo.save(new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
+			seedOnce(movieRepo, new Movie("Amelie", "Jean-Pierre Jeunet", 2001, "Romance"));
+			seedOnce(movieRepo, new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi"));
+			seedOnce(movieRepo, new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama"));
 		};
+	}
+
+	private void seedOnce(MovieRepository movieRepo, Movie movie) {
+		boolean exists = movieRepo.existsByTitleAndDirectorAndReleaseYear(
+				movie.getTitle(), movie.getDirector(), movie.getReleaseYear());
+		if (!exists) {
+			movieRepo.save(movie);
+		}
 	}
 
 }

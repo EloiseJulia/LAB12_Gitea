@@ -12,4 +12,6 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
     List<Movie> findByGenre(String genre);
 
     List<Movie> findByReleaseYear(Integer releaseYear);
+
+    boolean existsByTitleAndDirectorAndReleaseYear(String title, String director, Integer releaseYear);
 }
