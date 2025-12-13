@@ -50,6 +50,9 @@ services:
       # 服务配置
       GITEA__service__DISABLE_REGISTRATION: "false"
       GITEA__service__REQUIRE_SIGNIN_VIEW: "false"
+
+      GITEA__actions__ENABLED: "true"
+
     volumes:
       - gitea-data:/data
       - /etc/timezone:/etc/timezone:ro
@@ -60,6 +63,27 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - gitea-network
+      
+#add runner service
+runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    restart: unless-stopped
+    depends_on:
+      - gitea
+    environment:
+      GITEA_INSTANCE_URL: "http://gitea:3000"
+      # 下面这一行填入了你刚才给的 Token
+      GITEA_RUNNER_REGISTRATION_TOKEN: "0i8JyrBCGTOkS5VhHao9JAeG4awd9xFIbRMEIq4c"
+      GITEA_RUNNER_NAME: "internal-runner"
+      # 设置 Runner 的标签，让它能接 ubuntu-latest 的任务
+      GITEA_RUNNER_LABELS: "ubuntu-latest:docker://node:16-bullseye,ubuntu-22.04:docker://node:16-bullseye"
+    volumes:
+      - ./runner-data:/data
+      # 挂载 Docker 套接字，允许 Runner 创建容器来运行构建任务
+      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - gitea-network
 
