@@ -5,18 +5,22 @@ on:
     branches:
       - '2023903990'
 
+env:
+  REPO_OWNER: alex
+  REPO_NAME: "111"
+  GITEA_URL: http://host.docker.internal:3000
+  CI_GITEA_TOKEN: ${{ secrets.CI_GITEA_TOKEN }}
+
 jobs:
   build:
     name: Build Stage
     runs-on: ubuntu-latest
     container:
       image: maven:3.9-eclipse-temurin-21
+      options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Prepare Maven settings
+      - name: Prepare Maven settings (Aliyun mirror)
         run: |
           mkdir -p /root/.m2
           cat > /root/.m2/settings.xml <<'EOF'
@@ -31,10 +35,15 @@ jobs:
           </settings>
           EOF
 
-      - name: Compile Code
+      - name: Checkout code from Gitea
+        run: |
+          git clone --depth 1 --branch 2023903990 \
+            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
+
+      - name: Compile project
         run: |
           cd movie-api
-          mvn -DskipTests package
+          mvn -B -DskipTests compile
 
   test:
     name: Test Stage
@@ -42,15 +51,18 @@ jobs:
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
+      options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - name: Checkout code from Gitea
+        run: |
+          git clone --depth 1 --branch 2023903990 \
+            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
 
-      - name: Run Tests
+      - name: Run unit and integration tests
         run: |
           cd movie-api
-          mvn test
+          mvn -B test
 
   package:
     name: Package Stage
@@ -58,10 +70,12 @@ jobs:
     needs: test
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - name: Checkout code from Gitea
+        run: |
+          git clone --depth 1 --branch 2023903990 \
+            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
 
-      - name: Build Docker Image
+      - name: Build Docker image
         run: |
           cd movie-api
           docker build -t movie-api:ci .
