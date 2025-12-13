@@ -9,30 +9,29 @@ jobs:
     name: Build
     runs-on: self-hosted
     container: maven:3.9-eclipse-temurin-21
+    timeout-minutes: 10
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ gitea.ref_name }}
-
-      - name: Change directory to movie-api
-        run: cd movie-api && pwd
-
-      - name: Build with Maven (skip tests)
+        run: |
+          # 使用 host.docker.internal 或宿主机的 Docker IP
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://host.docker.internal:3000/${{ gitea.repository }}.git .
+      
+      - name: Build with Maven
         run: cd movie-api && mvn compile -DskipTests
 
   test:
     name: Test
     runs-on: self-hosted
     container: maven:3.9-eclipse-temurin-21
+    timeout-minutes: 10
     needs: build
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Change directory to movie-api
-        run: cd movie-api && pwd
-
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://host.docker.internal:3000/${{ gitea.repository }}.git .
+      
       - name: Run JUnit tests
         run: cd movie-api && mvn test
 
@@ -40,19 +39,18 @@ jobs:
     name: Package and Build Docker Image
     runs-on: self-hosted
     container: maven:3.9-eclipse-temurin-21
+    timeout-minutes: 15
     needs: test
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Change directory to movie-api
-        run: cd movie-api && pwd
-
-      - name: Package JAR (skip tests)
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            http://host.docker.internal:3000/${{ gitea.repository }}.git .
+      
+      - name: Package JAR
         run: cd movie-api && mvn package -DskipTests
-
+      
       - name: Build Docker image
         run: |
           cd movie-api
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully for commit ${{ gitea.sha }}"
