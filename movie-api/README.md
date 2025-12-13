@@ -92,3 +92,80 @@ The pipeline consists of three distinct phases:
 
 ### 4. Security & Configuration
 **Decision:** Adhering to the **12-Factor App** methodology, all sensitive production configurations (database credentials) are decoupled from the source code. They are injected via environment variables (`.env`) rather than being hardcoded in `application.properties`.
+
+---
+
+## 🏆 Bonus Features Showcase (4/5 Completed)
+
+I have implemented **4 out of 5** optional bonus requirements. Below is the verification guide for each feature, demonstrating implementation details and how to validate them.
+
+### 🥇 Bonus 1: JWT Authentication
+**Goal:** Secure API endpoints so that only authenticated users can perform write operations (POST, DELETE).
+
+* **Implementation:**
+    * Used **Spring Security 6** with a custom `JwtAuthenticationFilter`.
+    * Passwords are encrypted using **BCrypt**.
+    * Token generation and validation logic is encapsulated in `JwtUtil`.
+* **👮‍♂️ How to Verify (Step-by-Step):**
+    1.  Start the app: `mvn spring-boot:run`
+    2.  Open Swagger UI: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+    3.  **Register:** Execute `POST /auth/register` with `{"username": "prof", "password": "123"}`.
+    4.  **Login:** Execute `POST /auth/login` with the same credentials.
+    5.  **Copy Token:** Copy the `token` string from the response body (without quotes).
+    6.  **Authorize:** Click the green **Authorize** button at the top right, paste the token, and click **Authorize**.
+    7.  **Test:** Now execute `POST /api/movies` to add a movie. It will succeed (200 OK).
+    8.  *(Optional)* Refresh the page (clearing the token) and try `POST /api/movies` again. It will fail (403 Forbidden).
+
+---
+
+### 🥈 Bonus 2: Database Migration (Flyway)
+**Goal:** Version control the database schema to ensure consistent deployments.
+
+* **Implementation:**
+    * Integrated **Flyway Core**.
+    * Created migration script at `src/main/resources/db/migration/V1__init.sql`.
+    * Disabled Hibernate's auto-ddl (`spring.jpa.hibernate.ddl-auto=validate`) to rely entirely on Flyway.
+* **🕵️‍♂️ How to Verify:**
+    1.  Run the application.
+    2.  Observe the console logs during startup. Look for these lines:
+        ```text
+        INFO ... o.f.c.i.database.base.DatabaseType     : Database: jdbc:h2:mem:moviedb ...
+        INFO ... o.f.c.i.command.DbMigrate              : Current version of schema "PUBLIC": << Empty Schema >>
+        INFO ... o.f.c.i.command.DbMigrate              : Migrating schema "PUBLIC" to version "1 - init"
+        ```
+    3.  Alternatively, check the **H2 Console** ([http://localhost:8080/h2-console](http://localhost:8080/h2-console)):
+        * Connect with default settings.
+        * Verify the existence of the `flyway_schema_history` table.
+
+---
+
+### 🥉 Bonus 3: Test Coverage Report (JaCoCo)
+**Goal:** Generate a visual report showing the percentage of code covered by automated tests.
+
+* **Implementation:**
+    * Configured `jacoco-maven-plugin` in `pom.xml`.
+    * Includes both Unit Tests (Service Layer) and Integration Tests (Controller Layer).
+* **📊 How to Verify:**
+    1.  Stop the application (if running).
+    2.  Run the test suite command:
+        ```bash
+        mvn test jacoco:report
+        ```
+    3.  Wait for the "BUILD SUCCESS" message.
+    4.  Navigate to the report folder: `target/site/jacoco/index.html`.
+    5.  Open `index.html` in your browser to view the detailed color-coded coverage analysis.
+
+---
+
+### 🏅 Bonus 4: API Documentation (Swagger/OpenAPI)
+**Goal:** Provide an interactive interface for testing and exploring the API.
+
+* **Implementation:**
+    * Integrated `springdoc-openapi-starter-webmvc-ui`.
+    * Configured `OpenApiConfig` class to support JWT Security schemes (the "Authorize" button).
+* **📖 How to Verify:**
+    1.  Ensure the application is running.
+    2.  Visit: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+    3.  You will see a complete list of all endpoints, data models (Schemas), and the security configuration.
+
+---
