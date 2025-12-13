@@ -1,0 +1,39 @@
+name: Final Exam CI/CD
+
+on:
+  push:
+    branches: ["*"]
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          git checkout ${{ gitea.sha }}
+
+      - name: Fix apt lock (China environment)
+        run: |
+          sudo killall unattended-upgr || true
+          sudo rm -f /var/lib/dpkg/lock*
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build and test
+        run: ./mvnw -B clean verify
+
+      - name: Build Docker image
+        run: docker build -t movie-api:latest .
+
+      - name: Integration test
+        run: |
+          docker compose up -d
+          sleep 20
+          curl -f http://localhost:8080/actuator/health || exit 1
+          docker compose down -v
