@@ -34,10 +34,10 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Maven Build
-        run: mvn clean package -DskipTests
+        run: ./mvnw clean package -DskipTests
 
       - name: Run JUnit Tests
-        run: mvn test
+        run: ./mvnw test
 
       - name: Build Docker Image
         run: docker build -t movie-api .
