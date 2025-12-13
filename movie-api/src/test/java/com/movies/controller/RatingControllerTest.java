@@ -165,6 +165,48 @@ class RatingControllerTest {
     }
 
     @Test
+    void addRating_WithNegativeMovieId_ShouldReturnBadRequest() throws Exception {
+        // Arrange - 负的movieId
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(-1L);
+        request.setUserName("Charlie");
+        request.setStars(3);
+        request.setComment("Test");
+
+        // Act & Assert - 现在应该被@Positive注解拦截，返回400
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Validation Failed")));
+        
+        // 验证服务层没有被调用
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
+    void addRating_WithZeroMovieId_ShouldReturnBadRequest() throws Exception {
+        // Arrange - movieId为0
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(0L);
+        request.setUserName("Charlie");
+        request.setStars(3);
+        request.setComment("Test");
+
+        // Act & Assert - 现在应该被@Positive注解拦截，返回400
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Validation Failed")));
+        
+        // 验证服务层没有被调用
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
     void getRatingsByMovie_WithValidMovieId_ShouldReturnRatings() throws Exception {
         // Arrange
         List<RatingResponse> ratings = Arrays.asList(rating1, rating2);
@@ -231,12 +273,20 @@ class RatingControllerTest {
 
     @Test
     void getRatingsByMovie_WithNegativeId_ShouldReturnBadRequest() throws Exception {
+        // Arrange
+        when(ratingService.getRatingsByMovieId(-1L)).thenThrow(
+            new IllegalArgumentException("Movie ID must be a positive number")
+        );
+
         // Act & Assert
         mockMvc.perform(get("/api/ratings/movie/-1")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)))
-                .andExpect(jsonPath("$.error", is("Bad Request")));
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", is("Movie ID must be a positive number")));
+        
+        verify(ratingService, times(1)).getRatingsByMovieId(-1L);
     }
 
     @Test
@@ -325,5 +375,23 @@ class RatingControllerTest {
                 .andExpect(jsonPath("$.status", is(400)));
         
         verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
+    void getRatingsByMovie_WithZeroId_ShouldReturnBadRequest() throws Exception {
+        // Arrange
+        when(ratingService.getRatingsByMovieId(0L)).thenThrow(
+            new IllegalArgumentException("Movie ID must be a positive number")
+        );
+
+        // Act & Assert
+        mockMvc.perform(get("/api/ratings/movie/0")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", is("Movie ID must be a positive number")));
+        
+        verify(ratingService, times(1)).getRatingsByMovieId(0L);
     }
 }

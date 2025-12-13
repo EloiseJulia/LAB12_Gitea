@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Movie Rating API</a> &gt; <a href="index.source.html" class="el_package">com.movies.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.movies.exception;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+@RestControllerAdvice
+<span class="fc" id="L13">public class GlobalExceptionHandler {</span>
+
+    @ExceptionHandler(MovieNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleMovieNotFound(MovieNotFoundException ex, HttpServletRequest request) {
+<span class="fc" id="L17">        ErrorResponse error = new ErrorResponse(</span>
+<span class="fc" id="L18">            HttpStatus.NOT_FOUND.value(),</span>
+            &quot;Not Found&quot;,
+<span class="fc" id="L20">            ex.getMessage(),</span>
+<span class="fc" id="L21">            request.getRequestURI()</span>
+        );
+<span class="fc" id="L23">        return new ResponseEntity&lt;&gt;(error, HttpStatus.NOT_FOUND);</span>
+    }
+
+    @ExceptionHandler(InvalidRatingException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleInvalidRating(InvalidRatingException ex, HttpServletRequest request) {
+<span class="nc" id="L28">        ErrorResponse error = new ErrorResponse(</span>
+<span class="nc" id="L29">            HttpStatus.BAD_REQUEST.value(),</span>
+            &quot;Bad Request&quot;,
+<span class="nc" id="L31">            ex.getMessage(),</span>
+<span class="nc" id="L32">            request.getRequestURI()</span>
+        );
+<span class="nc" id="L34">        return new ResponseEntity&lt;&gt;(error, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleValidationErrors(MethodArgumentNotValidException ex, HttpServletRequest request) {
+<span class="fc" id="L39">        String errors = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L40">            .map(error -&gt; error.getField() + &quot;: &quot; + error.getDefaultMessage())</span>
+<span class="fc" id="L41">            .reduce((a, b) -&gt; a + &quot;, &quot; + b)</span>
+<span class="fc" id="L42">            .orElse(&quot;Validation error&quot;);</span>
+
+<span class="fc" id="L44">        ErrorResponse error = new ErrorResponse(</span>
+<span class="fc" id="L45">            HttpStatus.BAD_REQUEST.value(),</span>
+            &quot;Validation Failed&quot;,
+            errors,
+<span class="fc" id="L48">            request.getRequestURI()</span>
+        );
+<span class="fc" id="L50">        return new ResponseEntity&lt;&gt;(error, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        
+<span class="fc" id="L57">        String message = String.format(&quot;Invalid value '%s' for parameter '%s'. Expected type: %s&quot;,</span>
+<span class="fc" id="L58">                ex.getValue(),</span>
+<span class="fc" id="L59">                ex.getName(),</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : &quot;unknown&quot;);</span>
+        
+<span class="fc" id="L62">        ErrorResponse error = new ErrorResponse(</span>
+<span class="fc" id="L63">            HttpStatus.BAD_REQUEST.value(),</span>
+            &quot;Bad Request&quot;,
+            message,
+<span class="fc" id="L66">            request.getRequestURI()</span>
+        );
+<span class="fc" id="L68">        return new ResponseEntity&lt;&gt;(error, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleIllegalArgumentException(
+            IllegalArgumentException ex, HttpServletRequest request) {
+        
+<span class="fc" id="L75">        ErrorResponse error = new ErrorResponse(</span>
+<span class="fc" id="L76">            HttpStatus.BAD_REQUEST.value(),</span>
+            &quot;Bad Request&quot;,
+<span class="fc" id="L78">            ex.getMessage(),</span>
+<span class="fc" id="L79">            request.getRequestURI()</span>
+        );
+<span class="fc" id="L81">        return new ResponseEntity&lt;&gt;(error, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNoResourceFound(
+            NoResourceFoundException ex, HttpServletRequest request) {
+        
+<span class="fc" id="L88">        ErrorResponse error = new ErrorResponse(</span>
+<span class="fc" id="L89">            HttpStatus.NOT_FOUND.value(),</span>
+            &quot;Not Found&quot;,
+<span class="fc" id="L91">            &quot;The requested resource was not found: &quot; + request.getRequestURI(),</span>
+<span class="fc" id="L92">            request.getRequestURI()</span>
+        );
+<span class="fc" id="L94">        return new ResponseEntity&lt;&gt;(error, HttpStatus.NOT_FOUND);</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleGenericException(Exception ex, HttpServletRequest request) {
+        // 记录完整的异常信息用于调试
+<span class="nc" id="L100">        ex.printStackTrace();</span>
+        
+<span class="nc" id="L102">        ErrorResponse error = new ErrorResponse(</span>
+<span class="nc" id="L103">            HttpStatus.INTERNAL_SERVER_ERROR.value(),</span>
+            &quot;Internal Server Error&quot;,
+            &quot;An unexpected error occurred&quot;,
+<span class="nc" id="L106">            request.getRequestURI()</span>
+        );
+<span class="nc" id="L108">        return new ResponseEntity&lt;&gt;(error, HttpStatus.INTERNAL_SERVER_ERROR);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

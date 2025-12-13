@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovieController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Movie Rating API</a> &gt; <a href="index.source.html" class="el_package">com.movies.controller</a> &gt; <span class="el_source">MovieController.java</span></div><h1>MovieController.java</h1><pre class="source lang-java linenums">package com.movies.controller;
+
+import com.movies.dto.MovieResponse;
+import com.movies.service.MovieService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/movies&quot;)
+public class MovieController {
+    private final MovieService movieService;
+
+<span class="fc" id="L14">    public MovieController(MovieService movieService) {</span>
+<span class="fc" id="L15">        this.movieService = movieService;</span>
+<span class="fc" id="L16">    }</span>
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;MovieResponse&gt;&gt; getAllMovies() {
+<span class="fc" id="L20">        return ResponseEntity.ok(movieService.getAllMovies());</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;MovieResponse&gt; getMovieById(@PathVariable Long id) {
+<span class="fc" id="L25">        return ResponseEntity.ok(movieService.getMovieById(id));</span>
+    }
+
+    @GetMapping(&quot;/{id}/average&quot;)
+    public ResponseEntity&lt;Double&gt; getAverageRating(@PathVariable Long id) {
+<span class="fc" id="L30">        return ResponseEntity.ok(movieService.getAverageRating(id));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

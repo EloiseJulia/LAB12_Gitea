@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.movies.controller.RatingControllerTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.023 s - in com.movies.controller.RatingControllerTest
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.786 s - in com.movies.controller.RatingControllerTest

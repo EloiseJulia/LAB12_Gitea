@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AddRatingRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Movie Rating API</a> &gt; <a href="index.source.html" class="el_package">com.movies.dto</a> &gt; <span class="el_source">AddRatingRequest.java</span></div><h1>AddRatingRequest.java</h1><pre class="source lang-java linenums">package com.movies.dto;
+
+import jakarta.validation.constraints.*;
+
+<span class="fc" id="L5">public class AddRatingRequest {</span>
+    @NotNull(message = &quot;Movie ID is required&quot;)
+    @Positive(message = &quot;Movie ID must be positive&quot;)
+    private Long movieId;
+    
+    @NotBlank(message = &quot;Username is required&quot;)
+    @Size(min = 2, max = 50, message = &quot;Username must be 2-50 characters&quot;)
+    private String userName;
+    
+    @NotNull(message = &quot;Stars are required&quot;)
+    @Min(value = 1, message = &quot;Minimum rating is 1&quot;)
+    @Max(value = 5, message = &quot;Maximum rating is 5&quot;)
+    private Integer stars;
+    
+    @Size(max = 500, message = &quot;Comment cannot exceed 500 characters&quot;)
+    private String comment;
+
+    // Getters和Setters
+<span class="fc" id="L23">    public Long getMovieId() { return movieId; }</span>
+<span class="fc" id="L24">    public void setMovieId(Long movieId) { this.movieId = movieId; }</span>
+<span class="fc" id="L25">    public String getUserName() { return userName; }</span>
+<span class="fc" id="L26">    public void setUserName(String userName) { this.userName = userName; }</span>
+<span class="fc" id="L27">    public Integer getStars() { return stars; }</span>
+<span class="fc" id="L28">    public void setStars(Integer stars) { this.stars = stars; }</span>
+<span class="fc" id="L29">    public String getComment() { return comment; }</span>
+<span class="fc" id="L30">    public void setComment(String comment) { this.comment = comment; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

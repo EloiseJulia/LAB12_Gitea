@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovieService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Movie Rating API</a> &gt; <a href="index.source.html" class="el_package">com.movies.service</a> &gt; <span class="el_source">MovieService.java</span></div><h1>MovieService.java</h1><pre class="source lang-java linenums">package com.movies.service;
+
+import com.movies.dto.MovieResponse;
+import com.movies.exception.MovieNotFoundException;
+import com.movies.model.Movie;
+import com.movies.model.Rating;
+import com.movies.repository.MovieRepository;
+import com.movies.repository.RatingRepository;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class MovieService {
+    private final MovieRepository movieRepository;
+    private final RatingRepository ratingRepository;
+
+    // 构造函数注入
+<span class="fc" id="L19">    public MovieService(MovieRepository movieRepository, RatingRepository ratingRepository) {</span>
+<span class="fc" id="L20">        this.movieRepository = movieRepository;</span>
+<span class="fc" id="L21">        this.ratingRepository = ratingRepository;</span>
+<span class="fc" id="L22">    }</span>
+
+    public List&lt;MovieResponse&gt; getAllMovies() {
+<span class="fc" id="L25">        return movieRepository.findAll().stream()</span>
+<span class="fc" id="L26">                .map(this::convertToResponse)</span>
+<span class="fc" id="L27">                .collect(Collectors.toList());</span>
+    }
+
+    public MovieResponse getMovieById(Long id) {
+        // 验证ID是否有效
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">        if (id == null || id &lt;= 0) {</span>
+<span class="nc" id="L33">            throw new IllegalArgumentException(&quot;Movie ID must be a positive number&quot;);</span>
+        }
+        
+<span class="fc" id="L36">        Movie movie = movieRepository.findById(id)</span>
+<span class="fc" id="L37">                .orElseThrow(() -&gt; new MovieNotFoundException(id));</span>
+<span class="fc" id="L38">        return convertToResponse(movie);</span>
+    }
+
+    public Double getAverageRating(Long movieId) {
+        // 验证ID是否有效
+<span class="pc bpc" id="L43" title="2 of 4 branches missed.">        if (movieId == null || movieId &lt;= 0) {</span>
+<span class="nc" id="L44">            throw new IllegalArgumentException(&quot;Movie ID must be a positive number&quot;);</span>
+        }
+        
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (!movieRepository.existsById(movieId)) {</span>
+<span class="fc" id="L48">            throw new MovieNotFoundException(movieId);</span>
+        }
+        
+<span class="fc" id="L51">        List&lt;Rating&gt; ratings = ratingRepository.findByMovieId(movieId);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (ratings.isEmpty()) {</span>
+<span class="fc" id="L53">            return null;</span>
+        }
+        
+<span class="fc" id="L56">        double sum = ratings.stream()</span>
+<span class="fc" id="L57">                .mapToInt(Rating::getStars)</span>
+<span class="fc" id="L58">                .sum();</span>
+<span class="fc" id="L59">        return sum / ratings.size();</span>
+    }
+
+    // 转换实体到DTO
+    private MovieResponse convertToResponse(Movie movie) {
+<span class="fc" id="L64">        List&lt;Rating&gt; ratings = ratingRepository.findByMovieId(movie.getId());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        Double average = ratings.isEmpty() ? null : </span>
+<span class="fc" id="L66">                ratings.stream().mapToInt(Rating::getStars).average().getAsDouble();</span>
+        
+<span class="fc" id="L68">        return new MovieResponse(</span>
+<span class="fc" id="L69">                movie.getId(),</span>
+<span class="fc" id="L70">                movie.getTitle(),</span>
+<span class="fc" id="L71">                movie.getDirector(),</span>
+<span class="fc" id="L72">                movie.getReleaseYear(),</span>
+<span class="fc" id="L73">                movie.getGenre(),</span>
+                average,
+<span class="fc" id="L75">                ratings.size()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

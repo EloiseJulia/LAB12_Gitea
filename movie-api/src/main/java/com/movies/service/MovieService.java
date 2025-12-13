@@ -28,12 +28,22 @@ public class MovieService {
     }
 
     public MovieResponse getMovieById(Long id) {
+        // 验证ID是否有效
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Movie ID must be a positive number");
+        }
+        
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() -> new MovieNotFoundException(id));
         return convertToResponse(movie);
     }
 
     public Double getAverageRating(Long movieId) {
+        // 验证ID是否有效
+        if (movieId == null || movieId <= 0) {
+            throw new IllegalArgumentException("Movie ID must be a positive number");
+        }
+        
         if (!movieRepository.existsById(movieId)) {
             throw new MovieNotFoundException(movieId);
         }

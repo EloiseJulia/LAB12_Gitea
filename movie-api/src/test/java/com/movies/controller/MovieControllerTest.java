@@ -180,12 +180,56 @@ class MovieControllerTest {
 
     @Test
     void getMovieById_WithNegativeId_ShouldReturnBadRequest() throws Exception {
+        // Arrange
+        when(movieService.getMovieById(-1L)).thenThrow(
+            new IllegalArgumentException("Movie ID must be a positive number")
+        );
+
         // Act & Assert
         mockMvc.perform(get("/api/movies/-1")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)))
-                .andExpect(jsonPath("$.error", is("Bad Request")));
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", is("Movie ID must be a positive number")));
+        
+        verify(movieService, times(1)).getMovieById(-1L);
+    }
+
+    @Test
+    void getMovieById_WithZeroId_ShouldReturnBadRequest() throws Exception {
+        // Arrange
+        when(movieService.getMovieById(0L)).thenThrow(
+            new IllegalArgumentException("Movie ID must be a positive number")
+        );
+
+        // Act & Assert
+        mockMvc.perform(get("/api/movies/0")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", is("Movie ID must be a positive number")));
+        
+        verify(movieService, times(1)).getMovieById(0L);
+    }
+
+    @Test
+    void getAverageRating_WithNegativeId_ShouldReturnBadRequest() throws Exception {
+        // Arrange
+        when(movieService.getAverageRating(-1L)).thenThrow(
+            new IllegalArgumentException("Movie ID must be a positive number")
+        );
+
+        // Act & Assert
+        mockMvc.perform(get("/api/movies/-1/average")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", is("Movie ID must be a positive number")));
+        
+        verify(movieService, times(1)).getAverageRating(-1L);
     }
 
     @Test

@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 
 public class AddRatingRequest {
     @NotNull(message = "Movie ID is required")
+    @Positive(message = "Movie ID must be positive")
     private Long movieId;
     
     @NotBlank(message = "Username is required")

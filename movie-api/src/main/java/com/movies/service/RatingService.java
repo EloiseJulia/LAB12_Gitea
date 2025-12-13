@@ -23,16 +23,43 @@ public class RatingService {
     }
 
     public RatingResponse addRating(AddRatingRequest request) {
+        // 验证movieId是否有效
+        Long movieId = request.getMovieId();
+        if (movieId == null || movieId <= 0) {
+            throw new IllegalArgumentException("Movie ID must be a positive number");
+        }
+        
         // 验证电影是否存在
-        Movie movie = movieRepository.findById(request.getMovieId())
-                .orElseThrow(() -> new MovieNotFoundException(request.getMovieId()));
+        Movie movie = movieRepository.findById(movieId)
+                .orElseThrow(() -> new MovieNotFoundException(movieId));
+        
+        // 验证星星评分
+        Integer stars = request.getStars();
+        if (stars == null || stars < 1 || stars > 5) {
+            throw new IllegalArgumentException("Stars must be between 1 and 5");
+        }
+        
+        // 验证用户名
+        String userName = request.getUserName();
+        if (userName == null || userName.trim().isEmpty()) {
+            throw new IllegalArgumentException("User name is required");
+        }
+        if (userName.length() < 2 || userName.length() > 50) {
+            throw new IllegalArgumentException("User name must be 2-50 characters");
+        }
+        
+        // 验证评论长度
+        String comment = request.getComment();
+        if (comment != null && comment.length() > 500) {
+            throw new IllegalArgumentException("Comment cannot exceed 500 characters");
+        }
         
         // 创建评分实体
         Rating rating = new Rating();
         rating.setMovie(movie);
-        rating.setUserName(request.getUserName());
-        rating.setStars(request.getStars());
-        rating.setComment(request.getComment());
+        rating.setUserName(userName.trim());
+        rating.setStars(stars);
+        rating.setComment(comment != null ? comment.trim() : null);
         rating.setCreatedAt(LocalDateTime.now());
         
         // 保存评分
@@ -43,6 +70,11 @@ public class RatingService {
     }
 
     public List<RatingResponse> getRatingsByMovieId(Long movieId) {
+        // 验证ID是否有效
+        if (movieId == null || movieId <= 0) {
+            throw new IllegalArgumentException("Movie ID must be a positive number");
+        }
+        
         if (!movieRepository.existsById(movieId)) {
             throw new MovieNotFoundException(movieId);
         }
