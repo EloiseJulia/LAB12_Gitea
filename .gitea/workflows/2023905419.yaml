@@ -13,9 +13,9 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          # 使用 host.docker.internal 或宿主机的 Docker IP
+          # 使用宿主机的Docker网关IP
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://host.docker.internal:3000/${{ gitea.repository }}.git .
+            http://172.17.0.1:3000/${{ gitea.repository }}.git .
       
       - name: Build with Maven
         run: cd movie-api && mvn compile -DskipTests
@@ -30,7 +30,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://host.docker.internal:3000/${{ gitea.repository }}.git .
+            http://172.17.0.1:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
         run: cd movie-api && mvn test
@@ -45,7 +45,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://host.docker.internal:3000/${{ gitea.repository }}.git .
+            http://172.17.0.1:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
         run: cd movie-api && mvn package -DskipTests
