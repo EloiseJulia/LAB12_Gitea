@@ -44,6 +44,8 @@ gitea_data/
 *.p12
 *.pfx
 *.cer
+gitea-runner/
+
 
 # ==========================
 # Node / Python accidental folders
