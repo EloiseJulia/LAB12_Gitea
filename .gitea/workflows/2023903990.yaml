@@ -7,8 +7,9 @@ on:
 
 env:
   REPO_OWNER: alex
-  REPO_NAME: moveie
+  REPO_NAME: "111"
   GITEA_URL: http://host.docker.internal:3000
+  CI_GITEA_TOKEN: ${{ secrets.CI_GITEA_TOKEN }}   # ✅ 使用你新建的 Secret
 
 jobs:
   build:
@@ -17,6 +18,7 @@ jobs:
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
+
     steps:
       - name: Prepare Maven settings
         run: |
@@ -36,12 +38,13 @@ jobs:
       - name: Checkout Code
         run: |
           git clone --depth 1 --branch 2023903990 \
-            ${GITEA_URL}/${REPO_OWNER}/${REPO_NAME}.git .
+            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
 
       - name: Compile Code
         run: |
           cd movie-api
           mvn -DskipTests package
+
 
   test:
     name: Test Stage
@@ -50,11 +53,12 @@ jobs:
     container:
       image: maven:3.9-eclipse-temurin-21
       options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
+
     steps:
       - name: Checkout Code
         run: |
           git clone --depth 1 --branch 2023903990 \
-            ${GITEA_URL}/${REPO_OWNER}/${REPO_NAME}.git .
+            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
 
       - name: Run Tests
         run: |
