@@ -41,3 +41,12 @@ buildNumber.properties
 
 # Compiled class files
 *.class
+
+# Lab 14 cleanup
+temp-backup-safe/
+gitea-test.txt
+pipeline_update.md
+*.save
+DOCKER_PROOF.md
+Dockerfile.*
+simulate_*.py

@@ -1,2 +1,0 @@
-FROM busybox:latest
-CMD ["echo", "Test container is working!"]

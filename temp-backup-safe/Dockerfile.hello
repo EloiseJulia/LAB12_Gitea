@@ -1,3 +1,0 @@
-FROM scratch
-CMD ["echo", "Hello from minimal container"]
-LABEL created="manual-workaround"
