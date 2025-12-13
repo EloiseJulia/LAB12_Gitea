@@ -157,6 +157,8 @@ Integration Tests: Verify REST endpoints in MovieController using @WebMvcTest to
 Exception Handling: Verifies that invalid inputs (e.g., negative ratings) or missing resources return the correct HTTP 400/404 status codes.
 
 🚀 CI/CD Pipeline & Submission
+The Continuous Integration pipeline is hosted on the local Gitea server.
+**Pipeline URL:** [http://localhost:3000/john/movie-api.git]Branch 2023902040
 This project includes a Gitea Actions workflow to automate the Build, Test, and Package process.
 
 Workflow Structure
