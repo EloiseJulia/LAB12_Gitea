@@ -1,8 +1,8 @@
 # Build stage
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
-# Copy Maven settings with Aliyun mirror for better network reliability
-COPY maven-settings.xml /root/.m2/settings.xml
+# Copy Maven settings with Aliyun mirror for network reliability
+COPY mvn-settings.xml /root/.m2/settings.xml
 COPY pom.xml .
 COPY src ./src
 RUN mvn clean package -DskipTests
