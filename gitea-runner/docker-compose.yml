@@ -1,26 +1,14 @@
-services:
-  runner:
-    image: gitea/act_runner:latest
-    container_name: gitea-runner
-    restart: always
-    command: ["act_runner", "daemon"]
-    environment:
-      - GITEA_RUNNER_UID=1000
-      - GITEA_RUNNER_GID=1000
+log:
+  level: info
 
-      # Gitea 服务地址（容器间用 hostname，不要用 localhost）
-      - GITEA_INSTANCE_URL=http://gitea-app:3000/
+runner:
+  name: my-runner
+  labels:
+    - ubuntu-latest:docker://docker.gitea.com/runner-images:ubuntu-latest
 
-      # Runner 注册 Token（必须从 Gitea → Admin → Runners 页面生成）
-      - GITEA_RUNNER_REGISTRATION_TOKEN=uM0dN1YVoXzJgzDZivRhtOMnVOYh8J8Z6DneUka6
+container:
+  network: gitea_network
+  privileged: true
 
-    volumes:
-      - ./runner-data:/data
-      - /var/run/docker.sock:/var/run/docker.sock
-
-    networks:
-      - lab12_-gitea_gitea_network
-
-networks:
-  lab12_-gitea_gitea_network:
-    external: true
+cache:
+  enabled: false

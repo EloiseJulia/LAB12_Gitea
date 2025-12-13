@@ -237,6 +237,8 @@ nc -zv localhost 2222
 **Expected Output:** `localhost [127.0.0.1] 2222 (?) open`  
 **Result:** Succeeded; confirms SSH daemon active (via port map 2222:22). Follow-up: `telnet localhost 2222` → "SSH-2.0-OpenSSH..." banner.
 
+11
+11
 ### Test Git Operations
 
 ```bash

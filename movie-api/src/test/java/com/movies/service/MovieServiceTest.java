@@ -1,7 +1,6 @@
 package com.movies.service;
 
 import com.movies.entity.Movie;
-import com.movies.entity.Rating;
 import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class MovieServiceTest {
+class MovieServiceTest {
 
     @Mock
     private MovieRepository movieRepository;
@@ -30,8 +29,9 @@ public class MovieServiceTest {
     private MovieServiceImpl movieService;
 
     @Test
-    void testAddMovie() {
+    void shouldAddMovieSuccessfully() {
         Movie movie = new Movie("Test Movie", 2023, "Director");
+
         when(movieRepository.save(any(Movie.class))).thenReturn(movie);
 
         Movie result = movieService.addMovie(movie);
@@ -41,38 +41,25 @@ public class MovieServiceTest {
     }
 
     @Test
-    void testGetAllMovies() {
+    void shouldReturnAllMovies() {
         when(movieRepository.findAll()).thenReturn(
                 List.of(new Movie(1L, "Movie A", 2024, "Director A"))
         );
 
         List<Movie> movies = movieService.getAllMovies();
+
         assertEquals(1, movies.size());
         assertEquals("Movie A", movies.get(0).getTitle());
     }
 
     @Test
-    void testAddRatingSuccess() {
-        Movie movie = new Movie(1L, "Test", 2023, "Dir");
-        Rating rating = new Rating();
-        rating.setScore(8);
-
+    void shouldReturnMovieWhenFound() {
+        Movie movie = new Movie(1L, "Movie", 2022, "Dir");
         when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
-        when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
 
-        Rating r = movieService.addRating(1L, rating);
+        Movie result = movieService.getMovieById(1L);
 
-        assertEquals(8, r.getScore());
-    }
-
-    @Test
-    void testAddRatingMovieNotFound() {
-        when(movieRepository.findById(99L)).thenReturn(Optional.empty());
-
-        RuntimeException ex = assertThrows(RuntimeException.class, () ->
-                movieService.addRating(99L, new Rating())
-        );
-
-        assertTrue(ex.getMessage().contains("Movie not found"));
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
     }
 }

@@ -17,7 +17,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RatingServiceTest {
+class RatingServiceTest {
 
     @Mock
     private MovieRepository movieRepository;
@@ -26,13 +26,13 @@ public class RatingServiceTest {
     private RatingRepository ratingRepository;
 
     @InjectMocks
-    private MovieServiceImpl movieService; // addRating 在这个类里
+    private MovieServiceImpl movieService;
 
     @Test
-    void testAddRatingSuccess() {
-        Movie movie = new Movie(1L, "Test", 2023, "Director");
+    void shouldAddRatingSuccessfully() {
+        Movie movie = new Movie(1L, "Movie", 2023, "Director");
         Rating rating = new Rating();
-        rating.setScore(9);
+        rating.setScore(8);
 
         when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
         when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
@@ -40,12 +40,12 @@ public class RatingServiceTest {
         Rating result = movieService.addRating(1L, rating);
 
         assertNotNull(result);
-        assertEquals(9, result.getScore());
+        assertEquals(8, result.getScore());
         assertEquals(movie, result.getMovie());
     }
 
     @Test
-    void testAddRatingMovieNotFound() {
+    void shouldThrowExceptionWhenMovieNotFound() {
         Rating rating = new Rating();
         rating.setScore(5);
 
@@ -56,5 +56,20 @@ public class RatingServiceTest {
         );
 
         assertTrue(ex.getMessage().contains("Movie not found"));
+    }
+
+    @Test
+    void shouldRejectNegativeRating() {
+        Movie movie = new Movie(1L, "Movie", 2023, "Director");
+        Rating rating = new Rating();
+        rating.setScore(-1);
+
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+
+        RuntimeException ex = assertThrows(RuntimeException.class, () ->
+                movieService.addRating(1L, rating)
+        );
+
+        assertTrue(ex.getMessage().toLowerCase().contains("rating"));
     }
 }

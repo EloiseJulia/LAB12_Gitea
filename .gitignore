@@ -33,7 +33,6 @@ postgres_data/
 gitea_data/
 
 # Gitea docker internal directory (very important)
-.gitea/
 
 # ==========================
 # Secrets and environment
@@ -51,3 +50,4 @@ gitea_data/
 # ==========================
 node_modules/
 __pycache__/
+.gitea/
