@@ -13,18 +13,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: gitea.com/actions/checkout@v3
         with:
           fetch-depth: 0
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v3
+        uses: gitea.com/actions/setup-java@v3
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Cache Maven packages
-        uses: actions/cache@v3
+        uses: gitea.com/actions/cache@v3
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
