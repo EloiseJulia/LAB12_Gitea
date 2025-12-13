@@ -2,7 +2,8 @@ name: Final Exam CI/CD
 
 on:
   push:
-    branches: ["*"]
+    branches:
+      - "*"
 
 jobs:
   build-and-test:
@@ -17,7 +18,10 @@ jobs:
       - name: Fix apt lock (China environment)
         run: |
           sudo killall unattended-upgr || true
-          sudo rm -f /var/lib/dpkg/lock*
+          sudo rm -f /var/lib/dpkg/lock-frontend
+          sudo rm -f /var/lib/dpkg/lock
+          sudo rm -f /var/cache/apt/archives/lock
+          sudo dpkg --configure -a || true
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -26,14 +30,15 @@ jobs:
           java-version: 21
 
       - name: Build and test
-        run: ./mvnw -B clean verify
+        run: cd movie-api && ./mvnw -B clean verify
 
       - name: Build Docker image
-        run: docker build -t movie-api:latest .
+        run: cd movie-api && docker build -t movie-api:latest .
 
       - name: Integration test
         run: |
+          cd movie-api
           docker compose up -d
-          sleep 20
+          sleep 25
           curl -f http://localhost:8080/actuator/health || exit 1
           docker compose down -v
