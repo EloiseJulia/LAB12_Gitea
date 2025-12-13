@@ -9,27 +9,24 @@ on:
 jobs:
   exam-pipeline:
     runs-on: ubuntu-latest
-    
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v3
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v3
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'maven'
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Build with Maven
         run: mvn clean compile
         working-directory: lab14/movie-api
 
-      # 4. 测试 (Test) - 这里失败流水线就会停
       - name: Run JUnit Tests
         run: mvn test
         working-directory: lab14/movie-api
 
       - name: Build Docker Image
-        run: docker build -t movie-api:latest .
+        run: |
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully"
         working-directory: lab14/movie-api
