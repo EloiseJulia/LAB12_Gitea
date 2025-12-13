@@ -10,6 +10,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class ApiIntegrationTests {
@@ -21,16 +22,20 @@ public class ApiIntegrationTests {
     public void testGetAllMovies() {
         ResponseEntity<MovieResponse[]> response = restTemplate.getForEntity("/api/movies", MovieResponse[].class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().length).isGreaterThanOrEqualTo(3);
+        MovieResponse[] body = response.getBody();
+        assertNotNull(body);
+        assertThat(body).isNotNull();
+        assertThat(body.length).isGreaterThanOrEqualTo(3);
     }
 
     @Test
     public void testGetMovieByIdFound() {
         ResponseEntity<MovieResponse> response = restTemplate.getForEntity("/api/movies/1", MovieResponse.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getId()).isNotNull();
+        MovieResponse body = response.getBody();
+        assertNotNull(body);
+        assertThat(body).isNotNull();
+        assertThat(body.getId()).isNotNull();
     }
 
     @Test
@@ -49,14 +54,18 @@ public class ApiIntegrationTests {
 
         ResponseEntity<RatingResponse> postResponse = restTemplate.postForEntity("/api/ratings", request, RatingResponse.class);
         assertThat(postResponse.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(postResponse.getBody()).isNotNull();
-        Long ratingId = postResponse.getBody().getId();
+        RatingResponse created = postResponse.getBody();
+        assertNotNull(created);
+        assertThat(created).isNotNull();
+        Long ratingId = created.getId();
         assertThat(ratingId).isNotNull();
 
         ResponseEntity<RatingResponse[]> getResponse = restTemplate.getForEntity("/api/ratings/movie/1", RatingResponse[].class);
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(getResponse.getBody()).isNotNull();
-        assertThat(getResponse.getBody().length).isGreaterThanOrEqualTo(1);
+        RatingResponse[] list = getResponse.getBody();
+        assertNotNull(list);
+        assertThat(list).isNotNull();
+        assertThat(list.length).isGreaterThanOrEqualTo(1);
     }
 
     @Test
