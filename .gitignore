@@ -50,3 +50,27 @@ pipeline_update.md
 DOCKER_PROOF.md
 Dockerfile.*
 simulate_*.py
+
+# Build outputs
+target/
+build/
+*.class
+*.jar
+*.war
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+temp_backup/
+act_runner_build/
