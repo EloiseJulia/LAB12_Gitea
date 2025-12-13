@@ -102,6 +102,22 @@ movie-api/
 └── pom.xml            # Maven dependencies
 ```
 
+## 🎁 Bonus Features
+
+### Test Coverage Report (JaCoCo)
+JaCoCo is integrated into the build process. After running tests, a coverage report is generated:
+```bash
+mvn test
+# Report available at: target/site/jacoco/index.html
+```
+
+### API Documentation (Swagger/OpenAPI)
+Interactive API documentation is available when the application is running:
+- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
+- **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
+
+---
+
 ## 📝 Design Decisions
 - **Database Isolation**: Used H2 for tests to ensure fast, isolated execution, while using PostgreSQL for production to match real-world scenarios.
 - **Atomic Commits**: Followed a strict TDD cycle with atomic Git commits for every feature and test.
