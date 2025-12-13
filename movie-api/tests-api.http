@@ -1,0 +1,273 @@
+### Basic Configuration
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### Test 1: Get All Movies
+GET {{baseUrl}}/api/movies
+Accept: {{contentType}}
+
+### Test 2: Get Specific Movie (ID=1)
+GET {{baseUrl}}/api/movies/1
+Accept: {{contentType}}
+
+### Test 3: Get Non-Existent Movie (ID=999) - Should Return 404
+GET {{baseUrl}}/api/movies/999
+Accept: {{contentType}}
+
+### Test 4: Add Rating - Normal Case
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "John Doe",
+  "stars": 5,
+  "comment": "Amazing movie!"
+}
+
+### Test 5: Add Rating - Invalid Data Test (Username Too Short)
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "A",
+  "stars": 6,
+  "comment": ""
+}
+
+### Test 6: Add Rating - Invalid Data Test (Stars Out of Range)
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Valid User",
+  "stars": 0,
+  "comment": "Too low rating"
+}
+
+### Test 7: Get Movie Ratings List
+GET {{baseUrl}}/api/ratings/movie/1
+Accept: {{contentType}}
+
+### Test 8: Get Movie Average Rating
+GET {{baseUrl}}/api/movies/1/average
+Accept: {{contentType}}
+
+### Test 9: Add Second Rating
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Jane Smith",
+  "stars": 4,
+  "comment": "Good but a bit long"
+}
+
+### Test 10: Add Third Rating
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Bob Johnson",
+  "stars": 3,
+  "comment": "It was okay"
+}
+
+### Test 11: Check Average Rating Again (Should be 4.0)
+GET {{baseUrl}}/api/movies/1/average
+Accept: {{contentType}}
+
+### Test 12: Get Movies by Genre
+GET {{baseUrl}}/api/movies/genre/Drama
+Accept: {{contentType}}
+
+### Test 13: Get Movies by Year
+GET {{baseUrl}}/api/movies/year/1994
+Accept: {{contentType}}
+
+### Test 14: Get Movie Count
+GET {{baseUrl}}/api/movies/count
+Accept: {{contentType}}
+
+### Test 15: Get Rating Count
+GET {{baseUrl}}/api/ratings/count
+Accept: {{contentType}}
+
+### Test 16: Get Ratings by User
+GET {{baseUrl}}/api/ratings/user/John%20Doe
+Accept: {{contentType}}
+
+### Test 17: Get Ratings by Non-Existent User
+GET {{baseUrl}}/api/ratings/user/NonExistentUser
+Accept: {{contentType}}
+
+### Test 18: Add Rating to Non-Existent Movie
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 999,
+  "userName": "Test User",
+  "stars": 5,
+  "comment": "This movie doesn't exist"
+}
+
+### Test 19: Add Rating - Long Comment Test
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Movie Critic",
+  "stars": 4,
+  "comment": "This is a very long comment that should still be valid because it is under 500 characters. The movie had great cinematography and acting, but the plot was a bit predictable. Overall, an enjoyable experience that I would recommend to fans of the genre."
+}
+
+### Test 20: Add Rating - Empty Comment
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Anonymous",
+  "stars": 2,
+  "comment": ""
+}
+
+### Test 21: Add Rating - Comment as null (Optional Field)
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Simple Rater",
+  "stars": 3
+}
+
+### Test 22: Test Movie ID 2 Details
+GET {{baseUrl}}/api/movies/2
+Accept: {{contentType}}
+
+### Test 23: Add Rating for Movie 2
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 2,
+  "userName": "Film Buff",
+  "stars": 5,
+  "comment": "A masterpiece of cinema!"
+}
+
+### Test 24: Get Ratings for Movie 2
+GET {{baseUrl}}/api/ratings/movie/2
+Accept: {{contentType}}
+
+### Test 25: Get Average Rating for Movie 2
+GET {{baseUrl}}/api/movies/2/average
+Accept: {{contentType}}
+
+### Test 26: Add Multiple Ratings for Average Calculation Test
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "User1",
+  "stars": 5,
+  "comment": "Excellent!"
+}
+
+###
+
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "User2",
+  "stars": 4,
+  "comment": "Very good"
+}
+
+###
+
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "User3",
+  "stars": 3,
+  "comment": "Average"
+}
+
+###
+
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "User4",
+  "stars": 2,
+  "comment": "Below average"
+}
+
+###
+
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "User5",
+  "stars": 1,
+  "comment": "Poor"
+}
+
+### Test 27: Test Health Check Endpoint
+GET {{baseUrl}}/actuator/health
+Accept: {{contentType}}
+
+### Test 28: Test Application Info Endpoint
+GET {{baseUrl}}/actuator/info
+Accept: {{contentType}}
+
+### Test 29: Test H2 Console (Development)
+GET {{baseUrl}}/h2-console
+
+### Test 30: Test Edge Cases - Maximum Valid Stars
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Maximum Rater",
+  "stars": 5,
+  "comment": "Perfect score!"
+}
+
+### Test 31: Test Edge Cases - Minimum Valid Stars
+POST {{baseUrl}}/api/ratings
+Content-Type: {{contentType}}
+
+{
+  "movieId": 1,
+  "userName": "Minimum Rater",
+  "stars": 1,
+  "comment": "Not good at all"
+}
+
+### Test 32: Test Movie Filter - Multiple Genres
+GET {{baseUrl}}/api/movies/genre/Crime
+Accept: {{contentType}}
+
+###
+
+GET {{baseUrl}}/api/movies/genre/Action
+Accept: {{contentType}}
