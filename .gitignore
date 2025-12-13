@@ -1,0 +1,23 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!mvnw
+!mvnw.cmd
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+*.log
+
+# Environment secrets - NEVER commit real credentials
+.env
+
+# Docker
+.docker/
+
+# OS
+.DS_Store
+Thumbs.db
