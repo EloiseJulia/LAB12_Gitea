@@ -1,86 +1,112 @@
-📚 **README: Movie API & Gitea Deployment**  
-**Student:** Danny  
-**Student ID:** 2023905333  
-**Date:** 2025-12-09  
+📚 **README: Movie API & Gitea CI/CD Deployment**
+**Student:** Danny
+**Student ID:** 2023905333
+**Date:** 2025-12-09
 
 ---
 
-### 1. 🎬 Project Overview: Movie API  
-This repository contains a containerized Spring Boot RESTful API for managing movie data, utilizing PostgreSQL for persistence.  
+### 1. 🎬 Project Overview & Scope
+This project features a containerized Spring Boot RESTful API for movie data management, integrated with Gitea Actions for Continuous Integration and Continuous Deployment (CI/CD).
 
-#### **Core Technologies**  
-- **Backend:** Spring Boot 3.x (Java)  
-- **Persistence:** PostgreSQL  
-- **Containerization:** Docker & Docker Compose  
+#### **Core Functionality (CRUD)**
+The API provides **full CRUD** (Create, Read, Update, Delete) capabilities for managing a movie catalog.
 
-#### **API Endpoints**  
-| HTTP Method | Endpoint             | Description                     | Request Body Example                                                                 |
-|-------------|----------------------|---------------------------------|--------------------------------------------------------------------------------------|
-| `POST`      | `/api/movies`        | Creates a new movie entry.      | `{"title": "Inception", "director": "...", "release_year": 2010, "genre": "Sci-Fi"}` |
-| `GET`       | `/api/movies/{id}`   | Retrieves a movie by ID.        | *N/A*                                                                                |
-| `GET`       | `/api/movies`        | Retrieves all movies.           | *N/A*                                                                                |
+#### **Core Technology Stack**
+* **Backend:** Spring Boot 3.x (Java 21)
+* **Persistence:** PostgreSQL
+* **Containerization:** Docker & Docker Compose
+* **CI/CD Platform:** Gitea Actions (using Act Runner)
 
 ---
 
-### 2. ⚙️ Deployment & Running Locally  
-The project uses Docker Compose to manage two services: `movie-api-app` (Spring Boot) and `movie-api-db` (PostgreSQL).  
+### 2. 🌐 Movie API Endpoints
+The following table details the key RESTful endpoints provided by the Movie API:
 
-#### **Prerequisites**  
-- Docker Engine & Docker Compose v2  
-- Git client  
-- Maven (for initial build)  
-
-#### **Deployment Steps**  
-1. **Clone the Repository** (if needed):  
-   ```bash
-   git clone <repo-url>
-   cd movie-api
-   ```
-
-2. **Configure Environment Variables**:  
-   ```bash
-   cp .env.example .env
-   # Edit .env: Set strong passwords for DB_USER and DB_PASSWORD
-   ```
-
-3. **Build and Start Services**:  
-   ```bash
-   mvn clean package
-   docker compose up -d --build
-   ```
-
-> **ℹ️ Running Gitea (Optional Context)**  
-> The project structure supports a separate Gitea deployment for version control history (as demonstrated in previous steps).  
+| HTTP Method | Endpoint           | Description                                | Request Body Example                                         |
+| :---------- | :----------------- | :----------------------------------------- | :----------------------------------------------------------- |
+| `POST`      | `/api/movies`      | **Creates** a new movie entry.             | `{"title": "Inception", "director": "...", "release_year": 2010, "genre": "Sci-Fi"}` |
+| `GET`       | `/api/movies/{id}` | **Retrieves** a single movie by ID.        | *N/A*                                                        |
+| `GET`       | `/api/movies`      | **Retrieves** a list of all movies.        | *N/A*                                                        |
+| `PUT`       | `/api/movies/{id}` | **Updates** an existing movie entry by ID. | (Same as POST request body format)                           |
+| `DELETE`    | `/api/movies/{id}` | **Deletes** a movie entry by ID.           | *N/A*                                                        |
 
 ---
 
-### 3. ✅ Verification (API Functional Check)  
-After running `docker compose up -d`, verify functionality on port `8080`:  
+### 3. ⚙️ Local Deployment and Execution
+The project utilizes Docker Compose to orchestrate two services: `movie-api-app` (Spring Boot) and `movie-api-db` (PostgreSQL).
 
-1. **Check Application Health** (Should return status `UP`):  
-   ```bash
-   curl http://localhost:8080/actuator/health
-   ```
+#### **Prerequisites**
+* Docker Engine & Docker Compose v2 (using the `docker compose` command)
+* Git client
+* Maven (for initial packaging)
 
-2. **Test Movie Creation** (`POST`):  
-   ```bash
-   curl -X POST http://localhost:8080/api/movies \
-     -H 'Content-Type: application/json' \
-     -d '{"title": "Inception", "director": "Christopher Nolan", "release_year": 2010, "genre": "Sci-Fi"}'
-   ```
-   **Expected Output:**  
-   Returns the created JSON object with a unique ID (e.g., `"id": 1`).  
+#### **Deployment Steps**
+1.  **Clone and Configure Environment** (within the project root):
+    ```bash
+    git clone <repo-url>
+    cd movie-api
+    cp .env.example .env
+    # Edit .env file to set database credentials
+    ```
 
-3. **Test Movie Retrieval** (`GET`):  
-   ```bash
-   curl http://localhost:8080/api/movies/1
-   ```
-   **Expected Output:**  
-   Returns details for the movie with ID `1` (e.g., `{"id":1, "title":"Inception", ...}`).  
+2.  **Package the Application**:
+    ```bash
+    mvn clean package
+    ```
+
+3.  **Start Services**:
+    ```bash
+    docker compose up -d --build
+    ```
 
 ---
 
-### 4. 🛑 Cleanup  
-To stop and **completely remove** containers, networks, and database volumes:  
+### 4. ✅ API Functional Verification
+After successful service startup, verify functionality on port `8080` using `curl`:
+
+1.  **Check Application Health** (Expected status: `UP`):
+    ```bash
+    curl http://localhost:8080/actuator/health
+    ```
+
+2.  **Test Movie Creation** (`POST` - Expected status: **201 Created**):
+    ```bash
+    curl -X POST http://localhost:8080/api/movies \
+      -H 'Content-Type: application/json' \
+      -d '{"title": "Inception", "director": "Christopher Nolan", "release_year": 2010, "genre": "Sci-Fi"}'
+    ```
+
+3.  **Test Movie Retrieval** (`GET` - Expected: Movie with ID 1 details):
+    ```bash
+    curl http://localhost:8080/api/movies/1
+    ```
+
+---
+
+### 5. 🚀 Gitea Actions CI/CD Pipeline
+The project implements a Gitea Actions pipeline to automate code validation and build processes.
+
+* **Trigger Condition (`on`)**: Any push to the dedicated testing branch, `2023905333`.
+* **Pipeline Name**: `Movie API CI/CD` (Run name: `Testing branch 2023905333 with Java 21`).
+* **Pipeline Steps**:
+    1.  `Check out repository code`
+    2.  `Install Docker CLI`
+    3.  `Run Tests with Java 21`: Executes project tests using Maven (Java 21) by copying the source code into a runner container.
+    4.  `Build Docker Image`: Builds the final `movie-api` container image and tags it with the commit SHA.
+
+#### **Verification of CI/CD Execution**
+
+![](C:\Users\lenovo\Desktop\image-20251214022603490.png)
+
+The successful completion of the pipeline demonstrates that the CI/CD configuration is robust and fully functional:
+
+**Pipeline Success Proof:**
+* All steps executed successfully (green checkmarks).
+* Final logs confirm `Job succeeded`.
+
+---
+
+### 6. 🛑 Cleanup
+To stop and **completely remove** all containers, networks, and persistent database volumes, run the following command from the project root:
 ```bash
 docker compose down -v
