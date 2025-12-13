@@ -1,0 +1,27 @@
+name: Movie API CI/CD
+
+on:
+  push:
+    branches: ["*"]
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build
+        run: mvn -f movie-api/pom.xml compile
+
+      
+      - name: Test
+        run: mvn -f movie-api/pom.xml test
+
+      - name: Package Docker
+        run: |
+          cd movie-api
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Build and Test Success!"
