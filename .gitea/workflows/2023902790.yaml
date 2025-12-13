@@ -1,52 +1,67 @@
-name: Movie API CI/CD
-run-name: Pipeline for 2023902790
+name: Movie API CI/CD Pipeline
+run-name: Exam Pipeline for 2023902790
 
+# 触发条件：推送到你的学号分支
 on:
   push:
     branches:
-      - '2023902790'  # 1. 修改为你自己的学号分支
+      - '2023902790'
 
 jobs:
+  # 我们把三个阶段合并在一个 Job 里，因为它们需要共享代码文件
+  # 如果分开写 (needs: build)，每次都要重新 clone 代码，很慢且容易出错
   build-test-package:
     name: Build, Test and Package
-    runs-on: ubuntu-latest  # 2. 对应你 Runner 的标签
+    runs-on: ubuntu-latest
     
-    # 3. 关键配置：使用 Alpine 镜像 (解决 mvn not found 和网络超时)
+    # 🌟 核心配置：使用 Alpine 镜像 (解决 EOF 和 mvn not found)
     container:
       image: maven:3.8.5-eclipse-temurin-17-alpine
       options: --user root
 
     steps:
-      # 4. 安装必要工具 (因为是 Alpine 系统，要用 apk 安装 git 和 docker)
-      - name: Install Tools
+      # 1. 准备环境 (安装 git 和 docker)
+      - name: Install System Tools
         run: apk add --no-cache git docker
 
-      # 5. 拉取代码 (使用 Gitea 原生方式，不走 GitHub)
-      - name: Checkout code
+      # 2. 拉取代码 (使用 Gitea 变量，自动适配你的 IP 和仓库名)
+      - name: Checkout Code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      # 6. 编译 (注意：路径改成了 lab14/movie-api)
-      - name: Build with Maven
-        run: mvn compile -DskipTests
+      # 3. 阶段一：构建 (Build)
+      - name: Stage 1 - Build
         working-directory: lab14/movie-api
-
-      # 7. 测试 (JUnit)
-      - name: Run tests
-        run: mvn test
-        working-directory: lab14/movie-api
-
-      # 8. 打包 JAR
-      - name: Package JAR
-        run: mvn package -DskipTests
-        working-directory: lab14/movie-api
-
-      # 9. 构建 Docker 镜像
-      - name: Build Docker image
         run: |
-          # 既打 latest 标签，也打 commit ID 标签(满足指南建议)
+          mvn clean compile -DskipTests -B
+          echo "✅ Build stage completed successfully"
+
+      # 4. 阶段二：测试 (Test)
+      - name: Stage 2 - Test
+        working-directory: lab14/movie-api
+        run: |
+          mvn test -B
+          echo "✅ Test stage completed: All JUnit tests passed"
+
+      # 5. 阶段三：打包 (Package)
+      - name: Stage 3 - Package (Docker)
+        working-directory: lab14/movie-api
+        run: |
+          # 先打 JAR 包
+          mvn package -DskipTests -B
+          
+          # 再打 Docker 镜像
+          # 既打 latest 标签，也打 commit ID 标签
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully"
-        working-directory: lab14/movie-api
+          
+          echo "✅ Package stage completed: Docker image built"
+
+      # 6. 总结
+      - name: Pipeline Summary
+        run: |
+          echo "================================================"
+          echo "🎉 CI/CD Pipeline completed successfully!"
+          echo "================================================"
+          
