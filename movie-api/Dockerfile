@@ -1,5 +1,5 @@
 # 阶段 1: 构建阶段 (使用 Maven 官方镜像)
-FROM maven:3.9.5-eclipse-temurin-17-alpine AS build
+FROM maven:3-openjdk-17 AS build
 
 # 设置工作目录
 WORKDIR /app
@@ -14,7 +14,7 @@ RUN mvn clean package -DskipTests
 
 # 阶段 2: 运行阶段 (使用轻量级的 JRE 镜像)
 # 使用 temurin:17-jre-alpine 是标准的生产环境优化
-FROM eclipse-temurin:17-jre-alpine
+FROM openjdk:17-jdk-slim-buster
 
 # 将应用 JAR 包添加到容器中
 # 从构建阶段复制生成的 JAR 文件

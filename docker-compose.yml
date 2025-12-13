@@ -1,0 +1,101 @@
+version: '3.9'
+
+services:
+  # ----------------------------------------------------
+  # 1. 数据库服务: PostgreSQL
+  # ----------------------------------------------------
+  db:
+    image: postgres:15
+    container_name: lab12_db
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - lab12_network
+    restart: always
+
+  # ----------------------------------------------------
+  # 2. Web 应用服务: Java Spring Boot (已修正构建路径)
+  # ----------------------------------------------------
+  web:
+    build: 
+      context: ./movie-api # 👈 修正构建上下文：指向 movie-api 目录
+      dockerfile: Dockerfile # 👈 显式指定 Dockerfile 名称
+    container_name: lab12_java_app
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod 
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "5000:8080"
+    depends_on:
+      - db
+    networks:
+      - lab12_network
+    restart: always
+  
+  # ----------------------------------------------------
+  # 3. 代码托管服务: Gitea
+  # ----------------------------------------------------
+  gitea:
+    image: gitea/gitea:latest 
+    container_name: lab12_gitea 
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - GITEA__database__TYPE=postgres
+      - GITEA__database__HOST=db:5432
+      - GITEA__database__NAME=${POSTGRES_DB} 
+      - GITEA__database__USER=${POSTGRES_USER} 
+      - GITEA__database__PASSWD=${POSTGRES_PASSWORD} 
+      - GITEA__server__ROOT_URL=http://localhost:3000/
+      - GITEA__server__DISABLE_SSH=false 
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    volumes:
+      - gitea_data:/data
+    networks:
+      - lab12_network
+    depends_on:
+      - db
+
+  # ----------------------------------------------------
+  # 4. Runner 服务: Act Runner (已修正镜像名称，并移除多余的 environment 块)
+  # ----------------------------------------------------
+  runner:
+    image: gitea/gitea-act-runner:latest # 👈 修正镜像名称为正确的官方镜像
+    container_name: lab12_runner 
+    restart: always
+    env_file: # 👈 从这里加载所有 Runner 变量
+      - .env
+    volumes:
+      - runner_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock 
+    networks:
+      - lab12_network
+    depends_on:
+      - gitea
+    command: >
+      sh -c "act_runner register --instance $GITEA_INSTANCE_URL --token $GITEA_RUNNER_TOKEN --name $GITEA_RUNNER_NAME --labels $GITEA_RUNNER_LABELS && touch /data/.runner && act_runner daemon"
+
+# ----------------------------------------------------
+# 数据卷 (Volumes)
+# ----------------------------------------------------
+volumes:
+  postgres_data:
+  gitea_data:
+  runner_data:
+
+# ----------------------------------------------------
+# 网络 (Networks)
+# ----------------------------------------------------
+networks:
+  lab12_network:
