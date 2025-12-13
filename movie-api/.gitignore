@@ -1,0 +1,32 @@
+target/
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# eclipse
+.settings/
+.classpath
+.project
+bin/
+
+# idea
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# netbeans
+nbproject/
+
+# log files
+*.log
+
+# temp files
+*.tmp
+*.temp
+
+# env files
+.env

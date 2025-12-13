@@ -1,19 +1,43 @@
-# Environment files
+# Ignore Gitea data directory (permission issues)
+gitea-data/
+
+# Ignore build directories
+target/
+build/
+out/
+bin/
+
+# Ignore IDE files
+.idea/
+*.iml
+.vscode/
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore Docker temporary files
+docker-compose.override.yml
+
+# Ignore test and temp files
+*.log
+logs/
+temp_backup/
+act_runner_build/
+
+# Ignore environment files (except example)
 .env
 *.env.local
 
-# Docker Compose
-docker-compose.override.yml
+# Maven
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
 
-# Logs
-*.log
-
-# IDE files
-.vscode/
-.idea/
-
-# System files
-.DS_Store
-
-# Temporary files
-tmp/
+# Compiled class files
+*.class

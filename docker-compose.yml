@@ -13,6 +13,7 @@ services:
       - GITEA__server__ROOT_URL=http://localhost:3000/
       - GITEA__server__SSH_PORT=22
       - GITEA__server__HTTP_PORT=3000
+      - GITEA__actions__ENABLED=true
     volumes:
       - gitea-data:/data
       - /etc/timezone:/etc/timezone:ro
@@ -21,6 +22,24 @@ services:
       - "3000:3000"
       - "2222:22"
 
+  act_runner:
+    image: gitea/act_runner:latest
+    container_name: act_runner-2023903114
+    depends_on:
+      - gitea
+    volumes:
+      - act_runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=HxnztbRVUgiaqfBQ0GNgyoQQA1VRoN4dDHwl6Xlz
+      - GITEA_RUNNER_NAME=student-runner-2023903114
+      - GITEA_RUNNER_LABELS=self-hosted:docker
+    restart: unless-stopped
+
 volumes:
   gitea-data:
     name: gitea-app-data-2023903114
+  act_runner-data:
+    name: act-runner-data-2023903114
