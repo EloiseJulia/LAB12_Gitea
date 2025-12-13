@@ -1863,12 +1863,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
-@ActiveProfiles("test") // ✅ 使用 test 配置，避免 initData 执行
+@ActiveProfiles("test")
 class MovieApiApplicationTests {
 
     @Test
     void contextLoads() {
-        // 仅测试 Spring 上下文是否能启动
+        // 验证 Spring Context 能启动
     }
 }
 
@@ -1882,54 +1882,48 @@ package com.movies.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.movies.entity.Movie;
-import com.movies.entity.Rating;
-import com.movies.service.MovieService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ActiveProfiles("test")
-@WebMvcTest(MovieController.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test") // 使用 H2
 class MovieControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    private MovieService movieService;
-
-    private final ObjectMapper mapper = new ObjectMapper();
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
-    void testGetMovies() throws Exception {
-        when(movieService.getAllMovies()).thenReturn(
-                List.of(new Movie(1L, "Test Movie", 2025, "Director"))
-        );
-
+    void shouldGetMoviesSuccessfully() throws Exception {
         mockMvc.perform(get("/api/movies"))
-               .andExpect(status().isOk());
+                .andExpect(status().isOk());
     }
 
     @Test
-    void testAddMovie() throws Exception {
-        Movie movie = new Movie("Test Movie", 2024, "Dir");
-        when(movieService.addMovie(any(Movie.class))).thenReturn(movie);
+    void shouldAddMovieSuccessfully() throws Exception {
+        Movie movie = new Movie("Integration Movie", 2024, "Director");
 
         mockMvc.perform(post("/api/movies")
-                .contentType("application/json")
-                .content(mapper.writeValueAsString(movie)))
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(movie)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldReturn404WhenMovieNotFound() throws Exception {
+        mockMvc.perform(get("/api/movies/99999"))
+                .andExpect(status().isNotFound());
     }
 }
 
@@ -1941,24 +1935,22 @@ class MovieControllerTest {
 
 package com.movies.service;
 
-import com.movies.entity.Movie;
 import com.movies.entity.Rating;
 import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-public class RatingServiceTest {
+class RatingServiceTest {
 
     @Mock
     private MovieRepository movieRepository;
@@ -1967,36 +1959,27 @@ public class RatingServiceTest {
     private RatingRepository ratingRepository;
 
     @InjectMocks
-    private MovieServiceImpl movieService; // addRating 在这个类里
+    private MovieServiceImpl movieService;
 
-    @Test
-    void testAddRatingSuccess() {
-        Movie movie = new Movie(1L, "Test", 2023, "Director");
-        Rating rating = new Rating();
-        rating.setScore(9);
+    private Rating rating;
 
-        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
-        when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
-
-        Rating result = movieService.addRating(1L, rating);
-
-        assertNotNull(result);
-        assertEquals(9, result.getScore());
-        assertEquals(movie, result.getMovie());
+    @BeforeEach
+    void setUp() {
+        rating = new Rating();
     }
 
     @Test
-    void testAddRatingMovieNotFound() {
-        Rating rating = new Rating();
-        rating.setScore(5);
+    void shouldRejectNegativeRating() {
+        // given
+        rating.setScore(-1);
 
-        when(movieRepository.findById(99L)).thenReturn(Optional.empty());
-
-        RuntimeException ex = assertThrows(RuntimeException.class, () ->
-                movieService.addRating(99L, rating)
+        // when + then
+        assertThrows(RuntimeException.class, () ->
+                movieService.addRating(1L, rating)
         );
 
-        assertTrue(ex.getMessage().contains("Movie not found"));
+        // 非法评分不应保存
+        verify(ratingRepository, never()).save(rating);
     }
 }
 
@@ -2012,6 +1995,7 @@ import com.movies.entity.Movie;
 import com.movies.entity.Rating;
 import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -2022,11 +2006,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class MovieServiceTest {
+class MovieServiceTest {
 
     @Mock
     private MovieRepository movieRepository;
@@ -2037,51 +2020,66 @@ public class MovieServiceTest {
     @InjectMocks
     private MovieServiceImpl movieService;
 
-    @Test
-    void testAddMovie() {
-        Movie movie = new Movie("Test Movie", 2023, "Director");
-        when(movieRepository.save(any(Movie.class))).thenReturn(movie);
+    private Movie movie;
+    private Rating rating;
 
-        Movie result = movieService.addMovie(movie);
+    @BeforeEach
+    void setUp() {
+        movie = new Movie();
+        movie.setId(1L);
+        movie.setTitle("Inception");
 
-        assertNotNull(result);
-        assertEquals("Test Movie", result.getTitle());
+        rating = new Rating();
+        rating.setScore(5);
     }
 
     @Test
-    void testGetAllMovies() {
-        when(movieRepository.findAll()).thenReturn(
-                List.of(new Movie(1L, "Movie A", 2024, "Director A"))
-        );
+    void addMovie_shouldSaveAndReturnMovie() {
+        when(movieRepository.save(movie)).thenReturn(movie);
+
+        Movie savedMovie = movieService.addMovie(movie);
+
+        assertNotNull(savedMovie);
+        assertEquals("Inception", savedMovie.getTitle());
+        verify(movieRepository, times(1)).save(movie);
+    }
+
+    @Test
+    void getAllMovies_shouldReturnMovieList() {
+        when(movieRepository.findAll()).thenReturn(List.of(movie));
 
         List<Movie> movies = movieService.getAllMovies();
+
         assertEquals(1, movies.size());
-        assertEquals("Movie A", movies.get(0).getTitle());
+        assertEquals("Inception", movies.get(0).getTitle());
+        verify(movieRepository, times(1)).findAll();
     }
 
     @Test
-    void testAddRatingSuccess() {
-        Movie movie = new Movie(1L, "Test", 2023, "Dir");
-        Rating rating = new Rating();
-        rating.setScore(8);
-
+    void addRating_shouldAttachMovieAndSaveRating() {
         when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
-        when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
+        when(ratingRepository.save(any(Rating.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Rating r = movieService.addRating(1L, rating);
+        Rating savedRating = movieService.addRating(1L, rating);
 
-        assertEquals(8, r.getScore());
+        assertNotNull(savedRating);
+        assertEquals(movie, savedRating.getMovie());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, times(1)).save(rating);
     }
 
     @Test
-    void testAddRatingMovieNotFound() {
+    void addRating_shouldThrowExceptionWhenMovieNotFound() {
         when(movieRepository.findById(99L)).thenReturn(Optional.empty());
 
-        RuntimeException ex = assertThrows(RuntimeException.class, () ->
-                movieService.addRating(99L, new Rating())
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> movieService.addRating(99L, rating)
         );
 
-        assertTrue(ex.getMessage().contains("Movie not found"));
+        assertTrue(exception.getMessage().contains("Movie not found"));
+        verify(movieRepository, times(1)).findById(99L);
+        verify(ratingRepository, never()).save(any());
     }
 }
 
@@ -2395,35 +2393,47 @@ import java.util.List;
 
 @Service
 public class MovieServiceImpl implements MovieService {
-    
+
     private final MovieRepository movieRepository;
     private final RatingRepository ratingRepository;
-    
-    public MovieServiceImpl(MovieRepository movieRepository, RatingRepository ratingRepository) {
+
+    public MovieServiceImpl(MovieRepository movieRepository,
+                            RatingRepository ratingRepository) {
         this.movieRepository = movieRepository;
         this.ratingRepository = ratingRepository;
     }
-    
+
     @Override
     public Movie addMovie(Movie movie) {
         return movieRepository.save(movie);
     }
-    
+
     @Override
     public List<Movie> getAllMovies() {
         return movieRepository.findAll();
     }
-    
+
     @Override
     @Transactional
     public Rating addRating(Long movieId, Rating rating) {
+
+        // ✅ 1. 评分合法性校验（解决 CI 失败的关键）
+        if (rating.getScore() < 0) {
+            throw new RuntimeException("Rating score cannot be negative");
+        }
+
+        // ✅ 2. 校验电影是否存在
         Movie movie = movieRepository.findById(movieId)
-                .orElseThrow(() -> new RuntimeException("Movie not found with id: " + movieId));
-        
+                .orElseThrow(() ->
+                        new RuntimeException("Movie not found with id: " + movieId)
+                );
+
+        // ✅ 3. 关联电影并保存评分
         rating.setMovie(movie);
         return ratingRepository.save(rating);
     }
 }
+
 
 ================================================================================
 文件: src/main/resources/application-prod.properties
