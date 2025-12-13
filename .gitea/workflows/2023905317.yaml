@@ -12,34 +12,31 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. 🌟 关键修正：安装 DNS 解析工具，确保能解析 'gitea'
-      - name: 🛠️ Setup DNS Tools
+      # 1. 🌟 关键修正：将所有操作合并到一个 run 块中，并手动使用 IP 地址进行克隆
+      - name: 🚀 Complete CI/CD Pipeline
         run: |
-          apt-get update -y 
-          # 安装 dnsutils，其中包含 host/dig/nslookup/getent 等命令
-          apt-get install -y dnsutils
-
-      # 2. 🌟 关键修正：重新使用 actions/checkout@v4
-      # 此时 Runner 容器应该具备 DNS 解析能力
-      - name: ⬇️ Checkout Code
-        uses: actions/checkout@v4
-
-      # 3. 安装 Java 和 Maven
-      - name: 🛠️ Setup Tools (Java & Maven)
-        run: |
+          # 1. 配置 Git：使用宿主机的 NAT IP (10.0.2.15) 来访问 Gitea
+          GITEA_HOST_IP="10.0.2.15"
+          GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
+          
+          echo "Force-Cloning from: $GITEA_PULL_URL"
+          
+          # 2. 手动 Git Clone 到 /workspace/Jacob/lab12-gitea 
+          # Act Runner 默认的工作目录
+          # 确保容器内有 git
+          rm -rf /workspace/Jacob/lab12-gitea
+          mkdir -p /workspace/Jacob/lab12-gitea
+          git clone $GITEA_PULL_URL /workspace/Jacob/lab12-gitea
+          
+          # 3. 安装 Java 和 Maven
           apt-get update -y 
           apt-get install -y openjdk-17-jdk maven
 
-      # 4. 编译 & 测试 (Test Stage)
-      - name: 🧪 Run Maven Build and Unit Tests
-        run: mvn clean verify -Dspring.profiles.active=test
-        working-directory: ./movie-api 
+          # 4. 编译 & 测试 (Test Stage)
+          # 切换到项目子目录
+          cd /workspace/Jacob/lab12-gitea/movie-api
+          
+          mvn clean verify -Dspring.profiles.active=test
 
-      # 5. Docker Build (Package Stage)
-      - name: 🐳 Build Docker Image
-        run: docker build -t movie-api:latest .
-        working-directory: ./movie-api
-        
-      # 6. 最终成功
-      - name: ✅ Pipeline Completed Successfully
-        run: echo "Build, Test, and Docker Package passed!"
+          # 5. Docker Build (Package Stage)
+          docker build -t movie-api:latest .
