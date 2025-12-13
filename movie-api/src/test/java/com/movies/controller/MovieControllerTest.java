@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -66,5 +67,15 @@ class MovieControllerTest {
         // When & Then: requesting a non-existent movie should return 404
         mockMvc.perform(get("/api/movies/999"))
                 .andExpect(status().isNotFound());
+    }
+    
+    @Test
+    void addRating_shouldReturnBadRequestWhenValidationFails() throws Exception {
+        // When & Then: sending invalid rating data should return 400
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"movieId\": 1, \"userName\": \"A\", \"stars\": 6, \"comment\": \"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Validation Failed"));
     }
 }

@@ -20,22 +20,12 @@ mvn test
 
 3. Run with Docker
 ```bash
-cd movie_api
+cd movie-api
 docker compose up --build
 ```
 # API: http://localhost:8080
 
-4. Test with gitea
-```bash
-cd ..
-docker compose up --build
-```
-# API: http://localhost:3000
-
-Push your project and .gitea/workflows/2023901697.yaml to Gitea repository, test with action until success.
-Precondition: Have lab12_2 basic gitea repository and Gitea Runner(self-hosted)
-
-5. Stop Application
+4. Stop Application
 ```bash
 docker compose down
 ```
@@ -55,19 +45,20 @@ Pipeline triggers on push to student ID branch, executing:
 3. Package: Build Docker image 
 
 # API Endpoints
-Endpoint	                        Method	          Description
-/api/movies	                        GET/POST	      List/create movies
-/api/movies/{id}	                GET/PUT/DELETE	  Get/update/delete movie
-/api/movies/{id}/ratings	        GET/POST	      List/add ratings
-/api/movies/{id}/ratings/average	GET	              Get average rating
+| Endpoint | Method | Description |
+|---------|--------|-------------|
+| /api/movies | GET/POST | List/create movies |
+| /api/movies/{id} | GET/PUT/DELETE | Get/update/delete movie |
+| /api/movies/{id}/ratings | GET/POST | List/add ratings |
+| /api/movies/{id}/ratings/average | GET | Get average rating |
 
 # Project Structure
-1. movie_api:
-    src/: Source code (Spring Boot app) + tests
-    Dockerfile: Multi-stage build for Spring Boot
-    docker-compose.yml: App + PostgreSQL deployment
-    .env.example: Docker environment variables
-    .gitignore: Ignore files for safety
-    pom.xml: Java Project settings
+1. movie-api/:
+    - src/: Source code (Spring Boot app) + tests
+    - Dockerfile: Multi-stage build for Spring Boot
+    - docker-compose.yml: App + PostgreSQL deployment
+    - .env.example: Docker environment variables
+    - .gitignore: Ignore files for safety
+    - pom.xml: Java Project settings
     
 2. .gitea/workflows/2023902047.yaml: CI/CD pipeline configuration
