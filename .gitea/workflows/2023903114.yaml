@@ -8,11 +8,10 @@ jobs:
   build-test-package:
     name: Build, Test and Package
     runs-on: ubuntu-latest
-    # 关键：指定一个包含所有必要工具的执行容器
+    # 关键修复：移除volumes配置，让Gitea自动处理
     container:
       image: maven:3.8.6-eclipse-temurin-11-alpine
-      volumes:
-        - /var/run/docker.sock:/var/run/docker.sock
+      # 移除这行：volumes: - /var/run/docker.sock:/var/run/docker.sock
     steps:
     - name: Checkout code
       run: |
@@ -46,6 +45,8 @@ jobs:
     - name: Build Docker Image
       run: |
         cd /app/movie-api
+        # 先检查docker是否可用
+        docker --version
         docker build -t movie-api:${{ gitea.sha }} .
         docker images | grep movie-api
         echo "✅ Docker image built successfully"
