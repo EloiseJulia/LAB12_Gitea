@@ -1,0 +1,6 @@
+# runner-config.yml
+container:
+  image: maven:3.9-eclipse-temurin-21  # 这是关键配置！
+  network: host
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
