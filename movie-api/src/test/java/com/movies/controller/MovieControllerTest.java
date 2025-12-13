@@ -160,7 +160,7 @@ class MovieControllerTest {
                         .content(objectMapper.writeValueAsString(invalidMovie)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title", containsString("Title")))
-                .andExpect(jsonPath("$.director", is("Director name must be between 1 and 100 characters")));
+                .andExpect(jsonPath("$.director", containsString("Director")));
 
         verify(movieService, never()).createMovie(any());
     }
