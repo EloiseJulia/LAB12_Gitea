@@ -125,6 +125,46 @@ class RatingControllerTest {
     }
 
     @Test
+    void addRating_WithNullMovieId_ShouldReturnBadRequest() throws Exception {
+        // Arrange - movieId为null
+        AddRatingRequest request = new AddRatingRequest();
+        // request.setMovieId(null); // 默认就是null
+        request.setUserName("Charlie");
+        request.setStars(3);
+        request.setComment("Test");
+
+        // Act & Assert
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+        
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
+    void addRating_WithCommentTooLong_ShouldReturnBadRequest() throws Exception {
+        // Arrange - 评论超过500字符
+        String longComment = "a".repeat(501); // 501个字符，超过500限制
+        
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(1L);
+        request.setUserName("Charlie");
+        request.setStars(3);
+        request.setComment(longComment);
+
+        // Act & Assert
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+        
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
     void getRatingsByMovie_WithValidMovieId_ShouldReturnRatings() throws Exception {
         // Arrange
         List<RatingResponse> ratings = Arrays.asList(rating1, rating2);
@@ -176,5 +216,114 @@ class RatingControllerTest {
                 .andExpect(jsonPath("$", hasSize(0)));
         
         verify(ratingService, times(1)).getRatingsByMovieId(2L);
+    }
+
+    @Test
+    void getRatingsByMovie_WithInvalidStringId_ShouldReturnBadRequest() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/api/ratings/movie/abc")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", containsString("Invalid value 'abc'")));
+    }
+
+    @Test
+    void getRatingsByMovie_WithNegativeId_ShouldReturnBadRequest() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/api/ratings/movie/-1")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")));
+    }
+
+    @Test
+    void getRatingsByMovie_WithSpecialCharacters_ShouldReturnBadRequest() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/api/ratings/movie/123-abc")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")));
+    }
+
+    @Test
+    void addRating_WithEmptyUserName_ShouldReturnBadRequest() throws Exception {
+        // Arrange - 用户名为空字符串
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(1L);
+        request.setUserName(""); // 空字符串
+        request.setStars(3);
+        request.setComment("Test");
+
+        // Act & Assert
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+        
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
+    void addRating_WithUserNameTooShort_ShouldReturnBadRequest() throws Exception {
+        // Arrange - 用户名太短（1个字符）
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(1L);
+        request.setUserName("A"); // 1个字符，小于最小值2
+        request.setStars(3);
+        request.setComment("Test");
+
+        // Act & Assert
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+        
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
+    void addRating_WithUserNameTooLong_ShouldReturnBadRequest() throws Exception {
+        // Arrange - 用户名太长（51个字符）
+        String longUserName = "A".repeat(51); // 51个字符，超过最大值50
+        
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(1L);
+        request.setUserName(longUserName);
+        request.setStars(3);
+        request.setComment("Test");
+
+        // Act & Assert
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+        
+        verify(ratingService, never()).addRating(any());
+    }
+
+    @Test
+    void addRating_WithNullStars_ShouldReturnBadRequest() throws Exception {
+        // Arrange - stars为null
+        AddRatingRequest request = new AddRatingRequest();
+        request.setMovieId(1L);
+        request.setUserName("Charlie");
+        // request.setStars(null); // 默认就是null
+        request.setComment("Test");
+
+        // Act & Assert
+        mockMvc.perform(post("/api/ratings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)));
+        
+        verify(ratingService, never()).addRating(any());
     }
 }

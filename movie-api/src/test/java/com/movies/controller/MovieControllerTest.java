@@ -158,9 +158,41 @@ class MovieControllerTest {
     }
 
     @Test
-    void invalidEndpoint_ShouldReturnNotFound() throws Exception {
+    void getMovieById_WithInvalidStringId_ShouldReturnBadRequest() throws Exception {
         // Act & Assert
-        mockMvc.perform(get("/api/movies/invalid")
+        mockMvc.perform(get("/api/movies/abc")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message", containsString("Invalid value 'abc'")));
+    }
+
+    @Test
+    void getMovieById_WithSpecialCharacters_ShouldReturnBadRequest() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/api/movies/123-abc")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")));
+    }
+
+    @Test
+    void getMovieById_WithNegativeId_ShouldReturnBadRequest() throws Exception {
+        // Act & Assert
+        mockMvc.perform(get("/api/movies/-1")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")));
+    }
+
+    @Test
+    void invalidEndpoint_ShouldReturnNotFound() throws Exception {
+        // 注意：这个测试实际上测试的是Spring的404处理，不是我们的Controller
+        // 如果请求的路径没有映射，Spring会返回404
+        mockMvc.perform(get("/api/nonexistent")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
     }
