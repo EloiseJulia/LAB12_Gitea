@@ -4,40 +4,48 @@ run-name: Pipeline for 2023902790
 on:
   push:
     branches:
-      - '2023902790'
+      - '2023902790'  # 1. 修改为你自己的学号分支
 
 jobs:
   build-test-package:
     name: Build, Test and Package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # 2. 对应你 Runner 的标签
     
+    # 3. 关键配置：使用 Alpine 镜像 (解决 mvn not found 和网络超时)
     container:
       image: maven:3.8.5-eclipse-temurin-17-alpine
       options: --user root
 
     steps:
+      # 4. 安装必要工具 (因为是 Alpine 系统，要用 apk 安装 git 和 docker)
       - name: Install Tools
         run: apk add --no-cache git docker
 
+      # 5. 拉取代码 (使用 Gitea 原生方式，不走 GitHub)
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      # 6. 编译 (注意：路径改成了 lab14/movie-api)
       - name: Build with Maven
         run: mvn compile -DskipTests
         working-directory: lab14/movie-api
 
+      # 7. 测试 (JUnit)
       - name: Run tests
         run: mvn test
         working-directory: lab14/movie-api
 
+      # 8. 打包 JAR
       - name: Package JAR
         run: mvn package -DskipTests
         working-directory: lab14/movie-api
 
+      # 9. 构建 Docker 镜像
       - name: Build Docker image
         run: |
+          # 既打 latest 标签，也打 commit ID 标签(满足指南建议)
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
