@@ -9,30 +9,38 @@ on:
 jobs:
   exam-pipeline:
     runs-on: ubuntu-latest
-
+    
+    # 🌟 关键修改：加上 -slim 后缀
+    # 这个版本基于 Debian，支持 apt-get 命令，且完美支持 ARM64
     container:
-      image: maven:3.8.5-openjdk-17
+      image: maven:3.8.5-openjdk-17-slim
       options: --user root
 
     steps:
+      # 1. 下载代码 (Maven 镜像自带 git)
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      # 2. 编译
       - name: Build with Maven
         run: mvn clean compile
         working-directory: lab14/movie-api
 
+      # 3. 测试
       - name: Run JUnit Tests
         run: mvn test
         working-directory: lab14/movie-api
 
+      # 4. 安装 Docker 客户端
+      # 因为用了 -slim 镜像，这里的 apt-get 就能成功了！
       - name: Install Docker Client
         run: |
           apt-get update
           apt-get install -y docker.io
 
+      # 5. 打包镜像
       - name: Build Docker Image
         run: |
           docker build -t movie-api:latest .
