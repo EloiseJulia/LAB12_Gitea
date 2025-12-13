@@ -1,0 +1,4 @@
+/home/vboxuser/lab12-gitea/movie-api/src/test/java/com/movies/service/MovieServiceTest.java
+/home/vboxuser/lab12-gitea/movie-api/src/test/java/com/movies/service/RatingServiceTest.java
+/home/vboxuser/lab12-gitea/movie-api/src/test/java/com/movies/controller/RatingControllerTest.java
+/home/vboxuser/lab12-gitea/movie-api/src/test/java/com/movies/controller/MovieControllerTest.java

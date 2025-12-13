@@ -1,0 +1,17 @@
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/model/Movie.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/exception/MovieNotFoundException.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/service/RatingService.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/dto/MovieResponse.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/model/Rating.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/exception/MovieException.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/repository/RatingRepository.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/exception/GlobalExceptionHandler.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/dto/RatingResponse.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/exception/InvalidRatingException.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/service/MovieService.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/controller/MovieController.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/dto/AddRatingRequest.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/repository/MovieRepository.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/MovieApplication.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/exception/ErrorResponse.java
+/home/vboxuser/lab12-gitea/movie-api/src/main/java/com/movies/controller/RatingController.java
