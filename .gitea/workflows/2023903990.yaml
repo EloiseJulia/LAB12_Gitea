@@ -9,7 +9,7 @@ env:
   REPO_OWNER: alex
   REPO_NAME: "111"
   GITEA_URL: http://host.docker.internal:3000
-  CI_GITEA_TOKEN: ${{ secrets.CI_GITEA_TOKEN }}   # ✅ 使用你新建的 Secret
+  CI_GITEA_TOKEN: ${{ secrets.CI_GITEA_TOKEN }}   # 使用你新建的 Secret
 
 jobs:
   build:
@@ -45,7 +45,6 @@ jobs:
           cd movie-api
           mvn -DskipTests package
 
-
   test:
     name: Test Stage
     runs-on: ubuntu-latest
@@ -64,3 +63,26 @@ jobs:
         run: |
           cd movie-api
           mvn test
+
+  package:
+    name: Package Stage
+    runs-on: ubuntu-latest
+    needs: test
+    container:
+      image: maven:3.9-eclipse-temurin-21
+      options: --network lab12_-gitea_gitea_network --add-host host.docker.internal:host-gateway
+
+    steps:
+      - name: Checkout Code
+        run: |
+          git clone --depth 1 --branch 2023903990 \
+            http://${REPO_OWNER}:${CI_GITEA_TOKEN}@host.docker.internal:3000/${REPO_OWNER}/${REPO_NAME}.git .
+
+      - name: Build Docker Image
+        run: |
+          cd movie-api
+          docker-compose -f docker-compose.yml up --build -d
+          
+      - name: Verify Docker Image
+        run: |
+          docker ps
