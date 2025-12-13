@@ -118,9 +118,6 @@ docker compose up --build
 ### Main Documentation
 
 - **[Complete Documentation](movie-api/README.md)** - Full 1600+ line technical documentation
-- **[Commit History Guide](COMMIT_PLAN.md)** - Professional commit plan with 36 commits
-- **[Next Steps Guide](NEXT_STEPS.md)** - Testing and submission instructions
-- **[Lab Requirements](docs/LAB_14_EXAM/Subject.md)** - Original exam requirements
 
 ### API Documentation
 
@@ -298,11 +295,6 @@ Compile  JUnit   Docker
 │   └── README.md               # Detailed documentation (1600+ lines)
 ├── .gitea/workflows/
 │   └── 2023905417.yaml         # CI/CD pipeline
-├── docs/
-│   └── LAB_14_EXAM/
-│       └── Subject.md          # Lab requirements
-├── COMMIT_PLAN.md              # Professional commit guide
-├── NEXT_STEPS.md               # Testing & submission guide
 └── README.md                   # This file
 ```
 
@@ -339,8 +331,6 @@ test(service): add comprehensive MovieService tests
 docs(api): integrate Swagger/OpenAPI documentation
 ci: add Gitea Actions pipeline
 ```
-
-See [COMMIT_PLAN.md](COMMIT_PLAN.md) for the complete commit strategy.
 
 ## License
 
