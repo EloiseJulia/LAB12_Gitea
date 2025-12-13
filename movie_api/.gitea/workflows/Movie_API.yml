@@ -1,5 +1,4 @@
-## DISABLED: duplicate workflow (root .gitea/workflows is used by Gitea)
-name: Movie API Pipeline
+name: Movie API CI/CD Pipeline
 displayName: Movie API Pipeline
 
 on:
@@ -11,20 +10,18 @@ on:
       - '2023905937'
 
 jobs:
-  build-and-test:
-    name: Build and Test
-    runs-on: [ubuntu-latest]
+  build:
+    name: Build
+    runs-on: ubuntu-latest
     
     steps:
-      - name: Install Node.js
-        run: |
-          apt-get update -y
-          apt-get install -y curl gnupg ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-          apt-get install -y nodejs
-      
       - name: Checkout code
         uses: actions/checkout@v3
+      
+      - name: Set executable permissions
+        run: |
+          chmod +x mvnw
+          ls -la mvnw
       
       - name: Set up JDK 21
         uses: actions/setup-java@v3
@@ -36,68 +33,255 @@ jobs:
       - name: Cache Maven packages
         uses: actions/cache@v3
         with:
-          path: ~/.m2/repository
+          path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
       
       - name: Build with Maven
         run: |
-          cd movie_api
-          ./mvnw -B clean package -DskipTests
+          ./mvnw -B clean compile
       
-      - name: Run Unit Tests
+      - name: Verify build
         run: |
-          cd movie_api
-          ./mvnw -B test
-      
-      - name: Check JAR file
-        run: |
-          if [ -f "movie_api/target/movie_project-0.0.1-SNAPSHOT.jar" ]; then
-            echo "✓ JAR file created successfully"
-            ls -lh movie_api/target/movie_project-0.0.1-SNAPSHOT.jar
+          if [ -d "target/classes" ]; then
+            echo "Build successful - classes directory exists"
+            find target/classes -name "*.class" | head -5
           else
-            echo "✗ JAR file not found"
+            echo "Build failed - target/classes not found"
+            ls -la target/
             exit 1
           fi
-      
-      - name: Verify environment
-        run: |
-          echo "=== Java Environment ==="
-          java -version
-          echo ""
-          echo "=== Maven Version ==="
-          ./mvnw -v
-          echo ""
-          echo "✓ Build completed successfully!"
 
-  docker-build:
-    name: Build Docker Image
-    runs-on: [ubuntu-latest]
-    needs: build-and-test
-    if: success()
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
     
     steps:
-      - name: Install Node.js
-        run: |
-          apt-get update -y
-          apt-get install -y curl gnupg ca-certificates
-          curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-          apt-get install -y nodejs
-
-      
       - name: Checkout code
         uses: actions/checkout@v3
       
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-      
-      - name: Build Docker image
+      - name: Set executable permissions
         run: |
-          docker build -f Dockerfile -t movie-api:latest -t movie-api:${{ gitea.sha }} .
-          echo "✓ Docker image built successfully"
+          chmod +x mvnw
       
-      - name: Verify image
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      
+      - name: Cache Maven packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      
+      - name: Run Unit Tests
         run: |
-          docker images | grep movie-api
-          docker inspect movie-api:latest | grep -A 5 'Config' || true
+          ./mvnw -B test
+      
+      - name: Package application
+        run: |
+          ./mvnw -B package -DskipTests
+      
+      - name: Verify JAR file
+        run: |
+          JAR_FILE=$(find target -name "*.jar" -type f | grep -v "sources" | grep -v "javadoc" | head -1)
+          if [ -n "$JAR_FILE" ] && [ -f "$JAR_FILE" ]; then
+            echo "Found JAR file: $JAR_FILE"
+            ls -lh "$JAR_FILE"
+            cp "$JAR_FILE" target/app.jar
+          else
+            echo "Error: No JAR file found"
+            find target -name "*.jar" -type f
+            exit 1
+          fi
+      
+      - name: Install test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl jq net-tools
+      
+      - name: Run API Integration Tests
+        timeout-minutes: 15
+        run: |
+          echo "Starting Spring Boot application..."
+          echo "Current directory: $(pwd)"
+          echo "JAR file size: $(ls -lh target/app.jar)"
+          
+          java -jar target/app.jar \
+            --server.port=8080 \
+            --spring.datasource.url=jdbc:h2:mem:testdb \
+            --spring.datasource.driverClassName=org.h2.Driver \
+            --spring.datasource.username=sa \
+            --spring.datasource.password= \
+            --spring.jpa.database-platform=org.hibernate.dialect.H2Dialect \
+            --spring.h2.console.enabled=true \
+            --spring.jpa.hibernate.ddl-auto=create-drop \
+            --logging.level.root=INFO \
+            --logging.level.com.example=DEBUG > app.log 2>&1 &
+          
+          APP_PID=$!
+          echo "Application started with PID: $APP_PID"
+          
+          max_wait=90
+          interval=3
+          attempt=0
+          
+          echo "Waiting for application to start (max ${max_wait}s)..."
+          
+          while [ $attempt -lt $((max_wait / interval)) ]; do
+            echo "Attempt $((attempt + 1)): Checking health endpoint..."
+            
+            if ! ps -p $APP_PID > /dev/null; then
+              echo "Application process died!"
+              echo "=== Application logs ==="
+              cat app.log
+              echo "======================="
+              exit 1
+            fi
+            
+            if curl -s -f http://localhost:8080/actuator/health > /dev/null 2>&1; then
+              echo "✓ Application is healthy!"
+              health_response=$(curl -s http://localhost:8080/actuator/health)
+              echo "Health status: $health_response"
+              break
+            fi
+            
+            sleep $interval
+            attempt=$((attempt + 1))
+          done
+          
+          if [ $attempt -eq $((max_wait / interval)) ]; then
+            echo "✗ Application failed to start within $max_wait seconds"
+            echo "=== Last 50 lines of log ==="
+            tail -50 app.log
+            echo "==========================="
+            
+            echo "=== Checking port 8080 ==="
+            netstat -tulpn | grep :8080 || echo "No process listening on port 8080"
+            
+            echo "=== Checking Java processes ==="
+            ps aux | grep java
+            
+            kill $APP_PID 2>/dev/null || true
+            exit 1
+          fi
+          
+          sleep 5
+          
+          echo "Starting API integration tests..."
+          
+          test_api() {
+            local method="$1"
+            local url="$2"
+            local data="$3"
+            local expected_code="${4:-200}"
+            
+            echo "Testing: $method $url"
+            
+            if [ "$method" = "POST" ] || [ "$method" = "PUT" ]; then
+              response=$(curl -s -w "\nHTTP_CODE:%{http_code}" \
+                -X $method \
+                -H "Content-Type: application/json" \
+                -H "Accept: application/json" \
+                -d "$data" \
+                "$url")
+            else
+              response=$(curl -s -w "\nHTTP_CODE:%{http_code}" \
+                -X $method \
+                "$url")
+            fi
+            
+            http_code=$(echo "$response" | grep HTTP_CODE | cut -d':' -f2)
+            response_body=$(echo "$response" | grep -v HTTP_CODE)
+            
+            if [ "$http_code" -ne "$expected_code" ]; then
+              echo "✗ Test failed: $method $url"
+              echo "Expected: $expected_code, Got: $http_code"
+              echo "Response body: $response_body"
+              echo "=== Recent application logs ==="
+              tail -30 app.log
+              echo "=============================="
+              kill $APP_PID 2>/dev/null || true
+              exit 1
+            else
+              echo "✓ Test passed: $method $url (HTTP $http_code)"
+              if [ -n "$response_body" ]; then
+                echo "Response: $(echo $response_body | head -c 100)..."
+              fi
+            fi
+          }
+          
+          echo "=== Test 1: Get all movies ==="
+          test_api "GET" "http://localhost:8080/api/movies"
+          
+          echo "=== Test 2: Get movie by ID ==="
+          test_api "GET" "http://localhost:8080/api/movies/1"
+          
+          echo "=== Test 3: Get non-existent movie (should return 404) ==="
+          test_api "GET" "http://localhost:8080/api/movies/999" "" 404
+          
+          echo "=== Test 4: Create rating (should return 201) ==="
+
+          test_api "POST" "http://localhost:8080/api/ratings" \
+            '{"movieId": 1, "userName": "John Doe", "stars": 5, "comment": "Amazing movie!"}' \
+            201
+          
+          echo "=== Test 5: Create invalid rating (should return 400) ==="
+          test_api "POST" "http://localhost:8080/api/ratings" \
+            '{"movieId": 1, "userName": "A", "stars": 6, "comment": ""}' \
+            400
+          
+          echo "=== Test 6: Get ratings by movie ID ==="
+          test_api "GET" "http://localhost:8080/api/ratings/movie/1"
+          
+          echo "=== Test 7: Get movie average rating ==="
+          test_api "GET" "http://localhost:8080/api/movies/1/average"
+          
+          echo ""
+          echo "✅ All integration tests passed!"
+          
+          # 清理
+          echo "Stopping application..."
+          kill $APP_PID 2>/dev/null || true
+          wait $APP_PID 2>/dev/null || true
+          
+          echo "Cleanup complete"
+      
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-logs-${{ github.run_id }}
+          path: |
+            app.log
+            target/
+          retention-days: 7
+          if-no-files-found: warn
+
+  notification:
+    name: Notification
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    if: always()
+    
+    steps:
+      - name: Show build status
+        run: |
+          echo "Build job status: ${{ needs.build.result }}"
+          echo "Test job status: ${{ needs.test.result }}"
+          echo "Workflow status: ${{ job.status }}"
+          
+          if [ "${{ needs.build.result }}" = "success" ] && [ "${{ needs.test.result }}" = "success" ]; then
+            echo "✅ All checks passed successfully!"
+          else
+            echo "❌ Some checks failed:"
+            echo "   Build: ${{ needs.build.result }}"
+            echo "   Test: ${{ needs.test.result }}"
+          fi
