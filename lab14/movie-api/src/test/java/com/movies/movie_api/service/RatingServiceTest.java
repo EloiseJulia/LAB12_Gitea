@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,20 +27,23 @@ class RatingServiceTest {
 
     @Test
     void shouldAddRating() {
-        Rating rating = new Rating(1L, 5, "Great movie!");
+        Rating rating = new Rating(1L, 5, "Great!");
         when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
-
-        Rating savedRating = ratingService.addRating(rating);
-        assertEquals(5, savedRating.getStars());
+        Rating saved = ratingService.addRating(rating);
+        assertEquals(5, saved.getStars());
     }
 
     @Test
     void shouldGetRatingsByMovieId() {
-        Rating rating1 = new Rating(1L, 4, "Good");
-        Rating rating2 = new Rating(1L, 5, "Excellent");
-        when(ratingRepository.findByMovieId(1L)).thenReturn(Arrays.asList(rating1, rating2));
-
+        when(ratingRepository.findByMovieId(1L)).thenReturn(Arrays.asList(new Rating(), new Rating()));
         List<Rating> ratings = ratingService.getRatingsByMovieId(1L);
         assertEquals(2, ratings.size());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenNoRatings() {
+        when(ratingRepository.findByMovieId(99L)).thenReturn(Collections.emptyList());
+        List<Rating> ratings = ratingService.getRatingsByMovieId(99L);
+        assertTrue(ratings.isEmpty());
     }
 }

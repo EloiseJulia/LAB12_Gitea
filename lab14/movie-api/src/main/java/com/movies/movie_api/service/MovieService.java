@@ -4,6 +4,7 @@ import com.movies.movie_api.entity.Movie;
 import com.movies.movie_api.repository.MovieRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class MovieService {
@@ -13,12 +14,12 @@ public class MovieService {
         this.movieRepository = movieRepository;
     }
 
-    public List<Movie> getAllMovies() {
-        return movieRepository.findAll();
-    }
-
     public Movie addMovie(Movie movie) {
         return movieRepository.save(movie);
+    }
+
+    public List<Movie> getAllMovies() {
+        return movieRepository.findAll();
     }
 
     public Movie getMovieById(Long id) {

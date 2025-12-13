@@ -2,7 +2,6 @@ package com.movies.movie_api.service;
 
 import com.movies.movie_api.entity.Movie;
 import com.movies.movie_api.repository.MovieRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,32 +25,34 @@ class MovieServiceTest {
     @InjectMocks
     private MovieService movieService;
 
-    private Movie testMovie;
-
-    @BeforeEach
-    void setUp() {
-        testMovie = new Movie(1L, "Inception", "Christopher Nolan", 2010);
+    @Test
+    void shouldAddMovie() {
+        Movie movie = new Movie("Inception", "Sci-Fi", 2010);
+        when(movieRepository.save(any(Movie.class))).thenReturn(movie);
+        Movie saved = movieService.addMovie(movie);
+        assertNotNull(saved);
+        assertEquals("Inception", saved.getTitle());
     }
 
     @Test
-    void shouldReturnAllMovies() {
-        when(movieRepository.findAll()).thenReturn(Arrays.asList(testMovie));
+    void shouldGetAllMovies() {
+        when(movieRepository.findAll()).thenReturn(Arrays.asList(new Movie(), new Movie()));
         List<Movie> movies = movieService.getAllMovies();
-        assertEquals(1, movies.size());
+        assertEquals(2, movies.size());
     }
 
     @Test
-    void shouldSaveMovie() {
-        when(movieRepository.save(any(Movie.class))).thenReturn(testMovie);
-        Movie savedMovie = movieService.addMovie(testMovie);
-        assertNotNull(savedMovie);
-        assertEquals("Inception", savedMovie.getTitle());
+    void shouldGetMovieById_Found() {
+        Movie movie = new Movie("Avatar", "Sci-Fi", 2009);
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        Movie found = movieService.getMovieById(1L);
+        assertNotNull(found);
     }
 
     @Test
-    void shouldGetMovieById() {
-        when(movieRepository.findById(1L)).thenReturn(Optional.of(testMovie));
-        Movie foundMovie = movieService.getMovieById(1L);
-        assertEquals(1L, foundMovie.getId());
+    void shouldGetMovieById_NotFound() {
+        when(movieRepository.findById(99L)).thenReturn(Optional.empty());
+        Movie found = movieService.getMovieById(99L);
+        assertNull(found, "Should return null when movie not found");
     }
 }

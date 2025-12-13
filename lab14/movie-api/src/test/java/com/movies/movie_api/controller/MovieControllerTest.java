@@ -36,7 +36,6 @@ class MovieControllerTest {
     void shouldReturnAllMovies() throws Exception {
         Movie movie = new Movie("Inception", "Sci-Fi", 2010);
         List<Movie> movies = Arrays.asList(movie);
-
         given(movieService.getAllMovies()).willReturn(movies);
 
         mockMvc.perform(get("/api/movies"))
@@ -48,14 +47,21 @@ class MovieControllerTest {
     @Test
     void shouldAddMovie() throws Exception {
         Movie movie = new Movie("Inception", "Sci-Fi", 2010);
-
         given(movieService.addMovie(any(Movie.class))).willReturn(movie);
 
         mockMvc.perform(post("/api/movies")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"title\":\"Inception\", \"genre\":\"Sci-Fi\", \"releaseYear\":2010}"))
-                .andDo(print())
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(content().string(containsString("Inception")));
+    }
+
+    @Test
+    void shouldReturn404WhenMovieNotFound() throws Exception {
+        given(movieService.getMovieById(999L)).willReturn(null);
+
+        mockMvc.perform(get("/api/movies/999"))
+                .andDo(print())
+                .andExpect(status().isNotFound()); 
     }
 }
