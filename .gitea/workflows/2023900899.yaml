@@ -11,18 +11,21 @@ jobs:
     name: Build Stage
     runs-on: self-hosted
     steps:
-      - name: Checkout code from Gitea
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
       
-      - name: Navigate to movie-api directory
-        run: cd movie-api
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
       
       - name: Compile with Maven
         run: |
           cd movie-api
-          mvn compile -DskipTests
+          ./mvnw compile -DskipTests
       
       - name: Verify compilation
         run: |
@@ -35,15 +38,21 @@ jobs:
     runs-on: self-hosted
     needs: build
     steps:
-      - name: Checkout code from Gitea
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+      
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
       
       - name: Run JUnit tests with coverage
         run: |
           cd movie-api
-          mvn verify
+          ./mvnw verify
       
       - name: Display test results and coverage
         run: |
@@ -69,22 +78,28 @@ jobs:
     runs-on: self-hosted
     needs: test
     steps:
-      - name: Checkout code from Gitea
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+      
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
       
       - name: Build JAR file
         run: |
           cd movie-api
-          mvn package -DskipTests
+          ./mvnw package -DskipTests
           echo "✓ JAR file built successfully"
           ls -lh target/*.jar
       
       - name: Build Docker image with commit SHA
         run: |
           cd movie-api
-          docker build -t movie-api:${{ gitea.sha }} .
+          docker build -t movie-api:${{ github.sha }} .
           echo "✓ Docker image tagged with commit SHA"
       
       - name: Build Docker image with latest tag
@@ -103,7 +118,7 @@ jobs:
           echo "=========================================="
           echo "✓ CI/CD Pipeline Completed Successfully!"
           echo "=========================================="
-          echo "Branch: ${{ gitea.ref_name }}"
-          echo "Commit: ${{ gitea.sha }}"
-          echo "Repository: ${{ gitea.repository }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "Repository: ${{ github.repository }}"
           echo "=========================================="
