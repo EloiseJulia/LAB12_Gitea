@@ -12,6 +12,7 @@ This is a production-ready RESTful API for managing movies and ratings. It allow
 * **Database Migration**: Uses **Flyway** for reliable schema version control.
 * **Documentation**: Integrated **OpenAPI/Swagger UI** for API exploration.
 * **Test Coverage**: Unit and Integration tests with **JaCoCo** coverage reports.
+* **Web Dashboard**: Includes a simple embedded UI to visualize movie data (served via static resources).
 * **Security**: Environment variable based configuration for sensitive data.
 
 ---
