@@ -21,6 +21,10 @@
 
 ## Overview
 
+Author: Elvis
+
+ID: 2023905417
+
 This repository contains **LAB 14 Final Exam Project** - a comprehensive movie rating system that demonstrates modern full-stack development practices, including:
 
 - **Secure Authentication** - JWT-based authentication with Spring Security
@@ -35,12 +39,12 @@ This repository contains **LAB 14 Final Exam Project** - a comprehensive movie r
 
 ### Core Requirements (100%)
 
-| Requirement | Status | Details |
-|-------------|--------|---------|
-| **JUnit Tests (25%)** | Complete | 10 tests covering service, controller, and repository layers |
-| **Docker Compose (35%)** | Complete | Multi-stage builds, PostgreSQL with persistent volumes |
-| **CI/CD Pipeline (30%)** | Complete | Build → Test → Package stages with Gitea Actions |
-| **Code Quality (10%)** | Complete | Clean architecture, comprehensive documentation |
+| Requirement              | Status   | Details                                                      |
+| ------------------------ | -------- | ------------------------------------------------------------ |
+| **JUnit Tests (25%)**    | Complete | 10 tests covering service, controller, and repository layers |
+| **Docker Compose (35%)** | Complete | Multi-stage builds, PostgreSQL with persistent volumes       |
+| **CI/CD Pipeline (30%)** | Complete | Build → Test → Package stages with Gitea Actions             |
+| **Code Quality (10%)**   | Complete | Clean architecture, comprehensive documentation              |
 
 ### Bonus Features (All Implemented)
 
@@ -121,6 +125,7 @@ docker compose up --build
 ### API Documentation
 
 When the application is running, access interactive API documentation:
+
 - **Swagger UI:** http://localhost:8080/swagger-ui.html
 - **OpenAPI Spec:** http://localhost:8080/v3/api-docs
 
@@ -158,18 +163,21 @@ When the application is running, access interactive API documentation:
 ### Technology Stack
 
 **Backend:**
+
 - Java 17, Spring Boot 3.4.12, Spring Security, Spring Data JPA
 - PostgreSQL (production), H2 (testing)
 - JWT (jjwt), Flyway, Swagger/OpenAPI
 - JUnit 5, Mockito, JaCoCo
 
 **Frontend:**
+
 - React 19, React Router 7.x, Axios
 - React Hot Toast, React Icons
 - Modern CSS with glassmorphism effects
 - Nginx web server
 
 **DevOps:**
+
 - Docker & Docker Compose
 - Gitea Actions CI/CD
 - Maven build automation
@@ -212,6 +220,7 @@ docker compose up --build
 ```
 
 This will start:
+
 - PostgreSQL database on port 5432
 - Spring Boot backend on port 8080
 - React frontend on port 3001
@@ -295,7 +304,6 @@ Compile  JUnit   Docker
 ├── COMMIT_PLAN.md              # Professional commit guide
 ├── NEXT_STEPS.md               # Testing & submission guide
 └── README.md                   # This file
-
 ```
 
 ## Academic Information
@@ -307,13 +315,13 @@ Compile  JUnit   Docker
 
 ### Requirements Completion
 
-| Category | Weight | Status |
-|----------|--------|--------|
-| JUnit Tests | 25% | 100% |
-| Docker Compose | 35% | 100% |
-| CI/CD Pipeline | 30% | 100% |
-| Code Quality | 10% | 100% |
-| **Bonus Features** | Extra | All 5 |
+| Category           | Weight | Status |
+| ------------------ | ------ | ------ |
+| JUnit Tests        | 25%    | 100%   |
+| Docker Compose     | 35%    | 100%   |
+| CI/CD Pipeline     | 30%    | 100%   |
+| Code Quality       | 10%    | 100%   |
+| **Bonus Features** | Extra  | All 5  |
 
 **Total Score:** Core 100% + All Bonus Features
 
