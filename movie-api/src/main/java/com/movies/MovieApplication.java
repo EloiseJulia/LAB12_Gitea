@@ -6,6 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 
 @SpringBootApplication
 public class MovieApplication {
@@ -14,8 +15,9 @@ public class MovieApplication {
         SpringApplication.run(MovieApplication.class, args);
     }
 
-    // 初始化测试数据
+    // 只在非测试环境下初始化数据库
     @Bean
+    @Profile("!test")  // 关键：不在test环境下执行
     CommandLineRunner initDatabase(MovieRepository movieRepository) {
         return args -> {
             // 添加测试电影
