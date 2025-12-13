@@ -1,4 +1,4 @@
-package test.java.com.movies.movie_api.controller;
+package com.movies.movie_api.controller;
 
 import com.movies.movie_api.entity.Movie;
 import com.movies.movie_api.service.MovieService;
