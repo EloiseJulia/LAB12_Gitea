@@ -1,82 +1,41 @@
-name: Movie API CI/CD Pipeline
-run-name: ${{ gitea.actor }} is running CI for branch ${{ gitea.ref_name }}
-
-# Trigger on push to any branch (like your student ID branch)
-on: [push]
+name: Movie API CI/CD
+run-name: Testing branch 2023905333 with Java 21
+on:
+  push:
+    branches:
+      - '2023905333'
 
 jobs:
-  # =========================================================================
-  # Stage 1: BUILD - Compiles and packages the application
-  # =========================================================================
-  build:
+  build-test-package:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: 1. Checkout Code
-        uses: actions/checkout@v3
+      # 1. 检出代码 (IP 修复版 - 保持不变)
+      - name: Check out repository code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://172.17.0.1:3000/${{ gitea.repository }}.git .
 
-      - name: 2. Set up JDK 17 Environment
-        uses: actions/setup-java@v3
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          # Cache Maven dependencies to speed up subsequent runs
-          cache: maven
-      
-      - name: 3. Maven Build & Package Artifact 📦
-        # 'package' goal runs compile, and then packages the JAR. 
-        # We skip tests here to run them in a separate dedicated stage.
-        run: mvn clean package -DskipTests
-        working-directory: ./movie-api
-        
-      # Upload the compiled JAR artifact for potential use in deployment stages
-      - name: 4. Upload Build Artifact (JAR)
-        uses: actions/upload-artifact@v3
-        with:
-          name: movie-api-jar
-          path: movie-api/target/*.jar
+      # 2. 安装 Docker 客户端 (阿里云加速版 - 保持不变)
+      - name: Install Docker CLI
+        run: |
+          sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
+          sed -i 's/security.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
+          apt-get update
+          apt-get install -y docker.io
 
-  # =========================================================================
-  # Stage 2: TEST - Runs JUnit unit and integration tests
-  # =========================================================================
-  test:
-    # This stage only runs if the 'build' stage succeeded
-    needs: build
-    runs-on: ubuntu-latest
+      # 3. 运行 Java 21 测试 (✨ 核心修复：改用 docker cp)
+      # 既然挂载卷(Volume)总是有问题，我们就直接把代码拷进去跑！
+      - name: Run Tests with Java 21
+        run: |
+          # A. 创建一个容器，指定工作目录为 /app/movie-api (根据你之前的配置)
+          docker create --name maven-tester -w /app/movie-api maven:3.9-eclipse-temurin-21 mvn test
+          
+          # B. 把当前 Runner 里的代码全部拷贝到容器的 /app 目录下
+          docker cp . maven-tester:/app
+          
+          # C. 启动容器并查看结果
+          docker start -a maven-tester
 
-    steps:
-      - name: 1. Checkout Code
-        uses: actions/checkout@v3
-
-      - name: 2. Set up JDK 17 Environment
-        uses: actions/setup-java@v3
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: maven
-
-      - name: 3. Run All JUnit Tests 🧪
-        # Running the 'test' goal. Pipeline fails here if any test fails, 
-        # fulfilling the grading requirement.
-        run: mvn test
-        working-directory: ./movie-api
-
-  # =========================================================================
-  # Stage 3: PACKAGE/DOCKER - Verifies Docker Image build capability
-  # =========================================================================
-  docker_build:
-    # This stage only runs if BOTH 'build' and 'test' stages succeeded
-    needs: [build, test]
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: 1. Checkout Code
-        uses: actions/checkout@v3
-      
-      - name: 2. Build Docker Image 🐳
-        # Builds the image using the committed Dockerfile
+      # 4. 构建镜像 (保持不变)
+      - name: Build Docker Image
         run: docker build -t movie-api:${{ gitea.sha }} .
         working-directory: ./movie-api
-
-      - name: 3. Final Verification
-        run: echo "CI/CD Pipeline passed. Docker image tagged with SHA ${{ gitea.sha }} built successfully."
