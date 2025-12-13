@@ -51,6 +51,23 @@ services:
     networks:
       - gitea_net
 
+  runner:
+    image: vegardit/act-runner:latest
+    container_name: gitea_runner
+    restart: unless-stopped
+    depends_on:
+      - gitea
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=${GITEA_RUNNER_REGISTRATION_TOKEN}
+      - GITEA_RUNNER_NAME=local-runner
+      - GITEA_RUNNER_LABELS=self-hosted
+    volumes:
+      - ./runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea_net
+
 volumes:
   postgres_data:
   gitea_data:
@@ -58,4 +75,3 @@ volumes:
 networks:
   gitea_net:
     driver: bridge
-
