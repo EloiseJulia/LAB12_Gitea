@@ -12,3 +12,4 @@
 
 # Volumes (for local testing)
 data/
+.DS_Store
