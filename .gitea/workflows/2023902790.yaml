@@ -1,4 +1,4 @@
-name: Movie API Exam Pipeline
+name: Movie API CI/CD
 run-name: Pipeline for 2023902790
 
 on:
@@ -7,40 +7,36 @@ on:
       - '2023902790'
 
 jobs:
-  exam-pipeline:
+  build-test-package:
+    name: Build, Test and Package
     runs-on: ubuntu-latest
     
-    # 🌟 关键修改：改用 Alpine 版本
-    # 体积极小（下载快，不报 EOF），且支持 ARM64
     container:
       image: maven:3.8.5-eclipse-temurin-17-alpine
       options: --user root
 
     steps:
-      # 1. 🌟 新增步骤：安装基础工具
-      # Alpine 系统使用 apk 命令
-      # 我们先装好 git (用于下载代码) 和 docker (用于打包镜像)
       - name: Install Tools
         run: apk add --no-cache git docker
 
-      # 2. 下载代码 (现在 git 已经装好了，可以放心跑)
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      # 3. 编译
       - name: Build with Maven
-        run: mvn clean compile
+        run: mvn compile -DskipTests
         working-directory: lab14/movie-api
 
-      # 4. 测试
-      - name: Run JUnit Tests
+      - name: Run tests
         run: mvn test
         working-directory: lab14/movie-api
 
-      # 5. 打包镜像
-      - name: Build Docker Image
+      - name: Package JAR
+        run: mvn package -DskipTests
+        working-directory: lab14/movie-api
+
+      - name: Build Docker image
         run: |
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
