@@ -1,26 +1,47 @@
-# Java相关（仅过滤编译产物，保留源代码）
-*.class
-*.jar
-*.war
-*.ear
-target/  # 过滤Maven编译目录（无需上传jar包）
-*.iml
-.idea/
-*.log
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
 
-# 环境变量（敏感信息，保留过滤）
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse
+.settings/
+.classpath
+.project
+
+# NetBeans
+nbactions.xml
+nb-configuration.xml
+
+# VS Code
+.vscode/
+
+# Mac
+.DS_Store
+
+# Environment
 .env
 
-# Docker相关（仅过滤备份文件，放行核心Dockerfile）
-.dockerignore
-*.dockerfile.bak  # 仅过滤bak备份，Dockerfile本身放行
+# Logs
+*.log
+logs/
 
-# 操作系统相关（保留过滤）
-.DS_Store
-Thumbs.db
+# 不要排除重要的配置文件
+!src/main/resources/application*.properties
+!src/test/resources/application*.properties
 
-# 【新增】明确放行需要追踪的文件（避免误过滤）
-!**/src/test/  # 强制放行所有src/test目录（Test文件）
-!Dockerfile    # 放行根目录Dockerfile
-!docker-compose.yml  # 放行docker-compose.yml
-!**/application-test.properties  # 放行测试配置文件
+# 不要排除源码
+!src/
+!pom.xml

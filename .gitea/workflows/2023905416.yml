@@ -5,6 +5,12 @@ on:
   push:
     branches: 2023905416
   workflow_dispatch:  # 允许手动触发（关键！加这个才能点Run workflow）
+
+# 设置默认工作目录
+defaults:
+  run:
+    working-directory: ./movie-api
+
 jobs:
   # 阶段1：运行单元测试（Part1 验证）
   test:

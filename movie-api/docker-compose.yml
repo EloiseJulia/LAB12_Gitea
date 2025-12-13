@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   app:
     build: .
@@ -9,34 +11,33 @@ services:
     environment:
       - SPRING_PROFILES_ACTIVE=prod
       - DB_HOST=db
-      - DB_PORT=5432
-      - DB_NAME=moviedb
-      - DB_USER=movieuser
-      - DB_PASSWORD=SecurePass123!
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api/movies"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    # 新增：启动前等待10秒，确保数据库就绪
-    entrypoint: ["sh", "-c", "sleep 10 && java -jar app.jar --spring.profiles.active=prod"]  # 替换原entrypoint
+    networks:
+      - movie-network
 
   db:
     image: postgres:15-alpine
     volumes:
       - postgres-data:/var/lib/postgresql/data
     environment:
-      - POSTGRES_DB=moviedb
-      - POSTGRES_USER=movieuser
-      - POSTGRES_PASSWORD=SecurePass123!
-    ports:
-      - "5432:5432"
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U movieuser -d moviedb"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - movie-network
 
 volumes:
   postgres-data:
+
+networks:
+  movie-network:
+    driver: bridge
