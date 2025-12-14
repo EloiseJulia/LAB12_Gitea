@@ -33,10 +33,10 @@ cd movie-api
 
 ```bash
 # Run tests
-./mvnw test
+mvn test
 
 # Start application (using H2 in-memory database)
-./mvnw spring-boot:run
+mvn spring-boot:run
 
 # Access API
 curl http://localhost:8080/api/movies
@@ -138,7 +138,7 @@ curl http://localhost:8080/api/ratings/movie/1
 ### Run All Tests
 
 ```bash
-./mvnw test
+mvn test
 ```
 
 ### Test Coverage
@@ -170,7 +170,7 @@ Uses **multi-stage build** to optimize image size:
 1. **Build Stage** - Uses Maven image to compile the project
 2. **Run Stage** - Uses lightweight JRE image to run the application
 
-**Important:** The Dockerfile uses `./mvnw` (Maven Wrapper) instead of `mvn` to ensure consistent builds across different environments. The Maven Wrapper automatically downloads and uses the correct Maven version specified in the project.
+**Important:** The Dockerfile uses `mvn` instead of `./mvnw` (Maven Wrapper) to ensure consistent builds across different environments.
 
 ### docker-compose.yml
 

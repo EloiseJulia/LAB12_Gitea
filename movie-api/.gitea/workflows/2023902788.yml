@@ -13,12 +13,12 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-      
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .      
       - name: Build with Maven
         run: |
-          chmod +x ./mvnw
-          ./mvnw clean compile -DskipTests
+          mvn clean compile -DskipTests
 
   test:
     name: Run Tests
@@ -28,8 +28,7 @@ jobs:
     steps:
       - name: Run unit tests
         run: |
-          chmod +x ./mvnw
-          ./mvnw test
+          mvn test
 
   package:
     name: Build Docker Image
