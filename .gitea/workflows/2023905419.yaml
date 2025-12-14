@@ -10,13 +10,13 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 10
     steps:
-      # 第一步：安装工具（只运行一次）
+      # 第一步：安装工具
       - name: Install dependencies with cache
         run: |
           echo "=== 配置阿里云镜像加速 ==="
           sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
           
-          echo "=== 更新包管理器（带缓存） ==="
+          echo "=== 更新包管理器 ==="
           apk update
           
           echo "=== 批量安装必要工具 ==="
@@ -27,15 +27,13 @@ jobs:
           java -version
           mvn --version
       
-      # 第二步：检出代码（标准方式）
+      # 第二步：检出代码
       - name: Checkout code
         run: |
           echo "=== 检出代码 ==="
-          # 使用Gitea内置变量
           REPO_URL="http://localhost:3000/${{ gitea.repository }}"
           echo "克隆仓库: $REPO_URL"
-          git clone --depth 1 --branch ${{ gitea.ref_name }} "$REPO_URL" "${{ gitea.workspace }}"
-          cd "${{ gitea.workspace }}"
+          git clone --depth 1 --branch ${{ gitea.ref_name }} "$REPO_URL" .
           
           echo "=== 项目结构 ==="
           ls -la
@@ -45,9 +43,6 @@ jobs:
       # 第三步：构建项目
       - name: Build with Maven
         run: |
-          echo "=== 进入工作目录 ==="
-          cd "${{ gitea.workspace }}"
-          
           echo "=== 查找并构建项目 ==="
           if [ -d "movie-api" ]; then
             echo "找到 movie-api 目录"
@@ -65,18 +60,61 @@ jobs:
             ls -la
             exit 1
           fi
+      
+      # 第四步：上传工作目录到共享存储（关键！）
+      - name: Upload workspace
+        run: |
+          echo "=== 打包工作目录 ==="
+          tar czf workspace.tar.gz .
+          
+          echo "=== 创建工作区目录 ==="
+          mkdir -p /tmp/workspace_artifacts
+          mv workspace.tar.gz /tmp/workspace_artifacts/
+          
+          echo "=== 工作区内容 ==="
+          du -sh /tmp/workspace_artifacts/workspace.tar.gz
+      
+      # 第五步：将工作目录保存为可传递的产物
+      - name: Save workspace as artifact
+        run: |
+          # 使用Gitea的actions机制保存文件
+          # 这里简单地将文件复制到共享位置
+          mkdir -p /shared/artifacts/${{ gitea.run_id }}
+          cp /tmp/workspace_artifacts/workspace.tar.gz /shared/artifacts/${{ gitea.run_id }}/
+          echo "工作区已保存到: /shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz"
 
   test:
     name: Test
     runs-on: self-hosted
     timeout-minutes: 10
-    needs: build
+    needs: build  # 依赖build job
     steps:
-      # 复用build job的工作区，无需再次克隆
+      # 第一步：下载工作目录（关键！）
+      - name: Download workspace
+        run: |
+          echo "=== 下载工作目录 ==="
+          mkdir -p /workspace
+          cd /workspace
+          
+          # 从共享位置获取工作区
+          if [ -f "/shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz" ]; then
+            tar xzf /shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz
+            echo "工作区解压完成"
+          else
+            echo "错误: 未找到工作区文件"
+            # 备选方案：直接克隆代码
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              http://localhost:3000/${{ gitea.repository }}.git .
+          fi
+          
+          echo "=== 当前目录结构 ==="
+          ls -la
+      
+      # 第二步：运行测试
       - name: Run JUnit tests
         run: |
           echo "=== 进入工作目录 ==="
-          cd "${{ gitea.workspace }}"
+          cd /workspace
           
           echo "=== 运行测试 ==="
           if [ -d "movie-api" ]; then
@@ -87,6 +125,8 @@ jobs:
             mvn test
           else
             echo "错误: 未找到 movie-api 目录"
+            echo "当前目录内容:"
+            ls -la
             exit 1
           fi
 
@@ -94,12 +134,34 @@ jobs:
     name: Package and Build Docker Image
     runs-on: self-hosted
     timeout-minutes: 15
-    needs: test
+    needs: test  # 依赖test job
     steps:
+      # 第一步：下载工作目录
+      - name: Download workspace
+        run: |
+          echo "=== 下载工作目录 ==="
+          mkdir -p /workspace
+          cd /workspace
+          
+          # 从共享位置获取工作区
+          if [ -f "/shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz" ]; then
+            tar xzf /shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz
+            echo "工作区解压完成"
+          else
+            echo "错误: 未找到工作区文件"
+            # 备选方案：直接克隆代码
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              http://localhost:3000/${{ gitea.repository }}.git .
+          fi
+          
+          echo "=== 当前目录结构 ==="
+          ls -la
+      
+      # 第二步：打包JAR
       - name: Package JAR
         run: |
           echo "=== 进入工作目录 ==="
-          cd "${{ gitea.workspace }}"
+          cd /workspace
           
           echo "=== 打包JAR文件 ==="
           if [ -d "movie-api" ]; then
