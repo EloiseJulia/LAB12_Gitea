@@ -16,7 +16,6 @@ public class MovieService {
     }
 
     public Movie addMovie(Movie movie) {
-        // 简单的验证逻辑：电影标题不能为空
         if (movie.getTitle() == null || movie.getTitle().isEmpty()) {
             throw new IllegalArgumentException("Movie title cannot be empty");
         }
