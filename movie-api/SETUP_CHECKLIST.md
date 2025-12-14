@@ -36,7 +36,7 @@ This checklist ensures the project will run correctly on any machine, including 
 ### Prerequisites
 - Docker Engine 20.10+
 - Docker Compose 2.0+
-- Java 17 (for local testing, optional)
+- Java 21 (for local testing, optional)
 
 ### Steps to Run
 

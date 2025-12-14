@@ -33,12 +33,12 @@ jobs:
           echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null
           
-          echo "Installing Java 17 from Adoptium..."
+          echo "Installing Java 21 from Adoptium..."
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq temurin-17-jdk || {
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq temurin-21-jdk || {
             echo "Adoptium method failed, falling back to default repository..."
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
+            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-21-jdk
           }
           
           echo "Verifying Java installation..."
@@ -92,12 +92,12 @@ jobs:
           echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null
           
-          echo "Installing Java 17 from Adoptium..."
+          echo "Installing Java 21 from Adoptium..."
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq temurin-17-jdk || {
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq temurin-21-jdk || {
             echo "Adoptium method failed, falling back to default repository..."
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
+            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-21-jdk
           }
           
           echo "Verifying Java installation..."

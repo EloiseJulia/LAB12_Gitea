@@ -15,7 +15,7 @@ A production-ready Movie Rating API built with Spring Boot, featuring automated 
 ## Technology Stack
 
 - **Framework**: Spring Boot 3.2.0
-- **Java Version**: 17
+- **Java Version**: 21
 - **Build Tool**: Maven
 - **Database**: PostgreSQL 15 (production), H2 (testing)
 - **Containerization**: Docker & Docker Compose
@@ -226,7 +226,7 @@ ports:
 ### Build Failures
 
 If Maven build fails:
-1. Ensure Java 17 is installed
+1. Ensure Java 21 is installed
 2. Check network connectivity for dependency downloads
 3. Clear Maven cache: `mvn clean`
 
