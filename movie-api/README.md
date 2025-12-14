@@ -391,34 +391,75 @@ Located at `.gitea/workflows/2023900899.yaml`
 
 #### Pipeline Stages
 
-1. **Build Stage**
-   - Checks out code from Gitea
-   - Compiles Java code with Maven
-   - Verifies compilation success
+**✅ All stages passing successfully (as of December 14, 2025)**
 
-2. **Test Stage**
-   - Runs all 27 JUnit tests
+1. **Build Stage** (~9 minutes)
+   - Installs dependencies (Git, Maven) using Aliyun mirrors for faster downloads
+   - Configures Maven to use Aliyun repository mirror
+   - Checks out code from Gitea using `host.docker.internal` for Mac compatibility
+   - Verifies Java 21 and Maven installation
+   - Compiles Java code with Maven wrapper (`./mvnw compile`)
+   - Validates compilation artifacts in `target/classes/`
+
+2. **Test Stage** (~8-9 minutes)
+   - Installs dependencies in fresh container
+   - Configures Maven Aliyun mirror
+   - Checks out code
+   - Runs all 27 JUnit tests with `./mvnw verify`
    - Generates JaCoCo code coverage reports
-   - Enforces 60% minimum coverage threshold
-   - Fails pipeline if any test fails
+   - Enforces 60% minimum coverage threshold (achieves 80%)
+   - Displays test results and coverage metrics
+   - Fails pipeline if any test fails or coverage drops below threshold
 
-3. **Package Stage**
-   - Builds JAR file
-   - Creates Docker image tagged with commit SHA
-   - Creates Docker image tagged as `latest`
-   - Verifies image creation
+3. **Package Stage** (~13 minutes)
+   - Installs dependencies including Docker CLI via `apt-get install docker.io`
+   - Configures Maven Aliyun mirror
+   - Checks out code
+   - Builds production JAR file with `./mvnw package -DskipTests`
+   - Builds Docker image tagged with commit SHA
+   - Builds Docker image tagged as `latest`
+   - Verifies all images created successfully
+   - Displays final pipeline success message
+
+#### Performance Optimizations
+
+- **Aliyun Mirrors**: Used for both apt packages and Maven dependencies to speed up downloads in China
+- **Docker CLI Installation**: Uses Ubuntu's `docker.io` package via apt instead of downloading binaries
+- **Dockerfile Maven Mirror**: Configured Maven Aliyun mirror in Dockerfile for faster dependency resolution during Docker builds
+- **Shallow Clone**: Uses `--depth 1` for faster git clones
+- **Skip Tests in Package**: JAR build skips tests since they already ran in Test Stage
 
 #### Trigger Conditions
 
 - Runs on every push to any branch
-- Runs on pull requests
+- Runs on pull requests to any branch
 
 #### Key Features
 
-- **Gitea-native**: No external dependencies (GitHub Actions)
-- **Subdirectory aware**: Correctly navigates to `movie-api/`
-- **Self-hosted runner**: Runs on local infrastructure
-- **Reproducible builds**: Uses commit SHA for tagging
+- **Gitea-native**: No external dependencies (GitHub Actions compatible)
+- **Subdirectory aware**: Correctly navigates to `movie-api/` subdirectory
+- **Self-hosted runner**: Runs on local infrastructure with act_runner
+- **Reproducible builds**: Uses commit SHA for Docker image tagging
+- **China-optimized**: Aliyun mirrors for all package downloads
+- **Mac-compatible**: Uses `host.docker.internal` for container-to-host communication
+- **Multi-stage isolation**: Each stage runs in fresh container for consistency
+- **Dependency caching**: Docker socket mounted for efficient Docker-in-Docker operations
+
+#### Execution Times (Latest Run)
+
+| Stage | Duration | Status |
+|-------|----------|--------|
+| Build | 9m14s | ✅ Pass |
+| Test | 8m49s | ✅ Pass |
+| Package | 13m6s | ✅ Pass |
+| **Total** | **~31 minutes** | ✅ **All Pass** |
+
+#### Container Environment
+
+- **Base Image**: `eclipse-temurin:21-jdk-jammy` (ARM64)
+- **Package Manager**: Ubuntu 22.04 (Jammy)
+- **Docker Engine**: Accessed via `/var/run/docker.sock` mount
+- **Network**: Uses `host.docker.internal` for Gitea access on macOS
 
 ---
 
