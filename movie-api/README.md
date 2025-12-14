@@ -1,141 +1,149 @@
 # Movie Rating API
 
-一个生产就绪的电影评分 API，使用 Spring Boot、Docker 和 CI/CD 构建。
+A production-ready RESTful API for managing movies and ratings, built with Spring Boot, Docker, and CI/CD.
 
-## 项目概述
+## 📋 Overview
 
-这是一个完整的 RESTful API，用于管理电影和评分。项目包含：
+This project is a complete Movie Rating API that demonstrates modern software development practices including automated testing, containerization, and continuous integration. The API provides endpoints for managing movies and their ratings, with full CRUD operations and comprehensive test coverage.
 
-- **Spring Boot 3.2** - Java Web 框架
-- **PostgreSQL** - 生产数据库
-- **H2** - 测试数据库
-- **Docker & Docker Compose** - 容器化部署
-- **Gitea Actions** - CI/CD 自动化管道
-- **JUnit 5** - 单元测试和集成测试
+## ✨ Features
 
-## 功能特性
+- **Movie Management** - Full CRUD operations for movies
+- **Rating System** - Add and retrieve ratings (1-10 scale) for movies
+- **RESTful API** - Clean, well-structured REST endpoints
+- **Data Validation** - Input validation and exception handling
+- **Comprehensive Testing** - Unit and integration tests with high coverage
+- **Docker Support** - Containerized deployment with Docker Compose
+- **CI/CD Pipeline** - Automated build, test, and deployment with Gitea Actions
 
-- 电影管理（CRUD 操作）
-- 电影评分系统（1-10 分）
-- RESTful API 端点
-- 数据验证和异常处理
-- 完整的测试覆盖
+### 🎁 Bonus Features
 
-### Bonus 功能
+- ✅ **Swagger/OpenAPI Documentation** - Interactive API documentation at `/swagger-ui.html`
+- ✅ **JaCoCo Test Coverage Reports** - Automated test coverage reports in CI/CD pipeline
+- ✅ **Flyway Database Migrations** - Version-controlled database schema migrations
 
-- ✅ **Swagger/OpenAPI 文档** - 自动生成的 API 文档，访问 `/swagger-ui.html`
-- ✅ **JaCoCo 测试覆盖率报告** - CI/CD 管道中自动生成测试覆盖率报告
-- ✅ **Flyway 数据库迁移** - 版本控制的数据库迁移脚本
+## 🛠️ Tech Stack
 
-## 项目结构
+- **Spring Boot 3.2** - Java web framework
+- **Spring Data JPA** - Data persistence layer
+- **PostgreSQL** - Production database
+- **H2 Database** - In-memory database for testing
+- **Maven** - Build automation and dependency management
+- **JUnit 5** - Testing framework
+- **Docker & Docker Compose** - Containerization
+- **Gitea Actions** - CI/CD automation
+- **Swagger/OpenAPI** - API documentation (Bonus)
+- **Flyway** - Database migration tool (Bonus)
+- **JaCoCo** - Code coverage tool (Bonus)
+
+## 📁 Project Structure
 
 ```
 movie-api/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/movies/
-│   │   │   ├── controller/     # REST 控制器
-│   │   │   ├── service/         # 业务逻辑层
-│   │   │   ├── repository/      # 数据访问层
-│   │   │   ├── entity/          # JPA 实体
-│   │   │   ├── exception/       # 自定义异常
-│   │   │   └── config/          # 配置类（OpenAPI等）
+│   │   │   ├── controller/          # REST controllers
+│   │   │   ├── service/              # Business logic layer
+│   │   │   ├── repository/           # Data access layer
+│   │   │   ├── entity/               # JPA entities
+│   │   │   ├── dto/                  # Data Transfer Objects
+│   │   │   ├── exception/            # Custom exceptions
+│   │   │   ├── config/               # Configuration classes (OpenAPI)
+│   │   │   └── MovieApiApplication.java
 │   │   └── resources/
-│   │       ├── application.properties          # 开发配置（H2）
-│   │       ├── application-prod.properties     # 生产配置（PostgreSQL）
-│   │       └── db/migration/                  # Flyway 数据库迁移脚本
+│   │       ├── application.properties          # Development config (H2)
+│   │       ├── application-prod.properties     # Production config (PostgreSQL)
+│   │       └── db/migration/                   # Flyway migration scripts
 │   └── test/
 │       └── java/com/movies/
-│           ├── service/         # 服务层测试
-│           └── controller/     # 控制器集成测试
-├── Dockerfile                   # Docker 镜像构建文件
-├── docker-compose.yml           # Docker Compose 配置
-├── pom.xml                      # Maven 配置
-└── README.md                    # 项目文档
+│           ├── service/              # Service layer unit tests
+│           └── controller/            # Controller integration tests
+├── .gitea/workflows/                 # CI/CD workflow definitions
+├── Dockerfile                         # Docker image build file
+├── docker-compose.yml                 # Docker Compose configuration
+├── pom.xml                            # Maven project configuration
+└── README.md                          # Project documentation
 ```
 
-## 快速开始
+## 🚀 Quick Start
 
-### 前置要求
+### Prerequisites
 
-- Java 17 或更高版本
-- Maven 3.6+
-- Docker 和 Docker Compose
-- PostgreSQL（如果本地运行）
+- **Java 21** or higher
+- **Maven 3.6+**
+- **Docker** and **Docker Compose** (for containerized deployment)
+- **PostgreSQL** (optional, for local production testing)
 
-### 本地开发
+### Local Development
 
-1. **克隆仓库**
+1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd lab12_-gitea
-   cd movie-api
+   cd lab12_-gitea/movie-api
    ```
 
-2. **运行测试**
+2. **Run tests**
    ```bash
    mvn test
    ```
 
-3. **启动应用（使用 H2 内存数据库）**
+3. **Start the application**
    ```bash
    mvn spring-boot:run
    ```
-
-   应用将在 `http://localhost:8080` 启动
-
-### 使用 Docker Compose 运行
-
-1. **配置环境变量**
-   ```bash
-   # 复制示例文件
-   cp .env.example .env
    
-   # 编辑 .env 文件，设置数据库凭据
-   # DB_USER=your_username
-   # DB_PASSWORD=your_password
-   ```
+   The application will start at `http://localhost:8080`
 
-2. **启动服务**
+4. **Access API documentation**
+   - Swagger UI: http://localhost:8080/swagger-ui.html
+   - OpenAPI JSON: http://localhost:8080/api-docs
+
+### Docker Compose Deployment
+
+1. **Start services**
    ```bash
    docker compose up --build
    ```
+   
+   This will start:
+   - PostgreSQL database (port 5432)
+   - Movie API application (port 8080)
 
-   这将启动：
-   - PostgreSQL 数据库（端口 5432）
-   - Movie API 应用（端口 8080）
-
-3. **验证运行**
+2. **Verify deployment**
    ```bash
-   # 检查 API 健康状态
    curl http://localhost:8080/api/movies
    ```
 
-4. **停止服务**
+3. **Stop services**
    ```bash
    docker compose down
    ```
+   
+   **Note:** Data persists in Docker volumes. Use `docker compose down -v` to remove volumes.
 
-   **注意**：数据会持久化在 Docker volume 中，使用 `docker compose down -v` 可以删除数据。
+## 📡 API Endpoints
 
-## API 端点
+### Movie Management
 
-### 电影管理
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/movies` | Get all movies |
+| `GET` | `/api/movies/{id}` | Get movie by ID |
+| `POST` | `/api/movies` | Create a new movie |
+| `PUT` | `/api/movies/{id}` | Update a movie |
+| `DELETE` | `/api/movies/{id}` | Delete a movie |
 
-- `GET /api/movies` - 获取所有电影
-- `GET /api/movies/{id}` - 获取指定电影
-- `POST /api/movies` - 创建新电影
-- `PUT /api/movies/{id}` - 更新电影
-- `DELETE /api/movies/{id}` - 删除电影
+### Rating Management
 
-### 评分管理
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/movies/{id}/ratings` | Get all ratings for a movie |
+| `POST` | `/api/movies/{id}/ratings` | Add a rating to a movie |
 
-- `GET /api/movies/{id}/ratings` - 获取电影的所有评分
-- `POST /api/movies/{id}/ratings` - 为电影添加评分
+### Example Requests
 
-### 示例请求
-
-**创建电影：**
+**Create a movie:**
 ```bash
 curl -X POST http://localhost:8080/api/movies \
   -H "Content-Type: application/json" \
@@ -147,7 +155,7 @@ curl -X POST http://localhost:8080/api/movies \
   }'
 ```
 
-**添加评分：**
+**Add a rating:**
 ```bash
 curl -X POST http://localhost:8080/api/movies/1/ratings \
   -H "Content-Type: application/json" \
@@ -157,215 +165,253 @@ curl -X POST http://localhost:8080/api/movies/1/ratings \
   }'
 ```
 
-## 测试
+**Get all movies:**
+```bash
+curl http://localhost:8080/api/movies
+```
 
-### 运行所有测试
+## 🧪 Testing
+
+### Run All Tests
+
 ```bash
 mvn test
 ```
 
-### 测试覆盖
+### Test Coverage
 
-项目包含以下测试：
+The project includes comprehensive test coverage:
 
-- **MovieServiceTest** - 电影服务单元测试（7 个测试）
-- **RatingServiceTest** - 评分服务单元测试（6 个测试）
-- **MovieControllerTest** - 控制器集成测试（6 个测试）
+- **MovieServiceTest** - Unit tests for movie service (7 tests)
+- **RatingServiceTest** - Unit tests for rating service (6 tests)
+- **MovieControllerTest** - Integration tests for REST controller (6 tests)
 
-测试使用 H2 内存数据库，确保测试独立且快速。
+**Total: 19 test cases** covering:
+- CRUD operations
+- Business logic validation
+- Exception handling
+- Edge cases
 
-### 生成测试覆盖率报告（Bonus）
+Tests use H2 in-memory database for fast, isolated execution.
+
+### Generate Test Coverage Report
 
 ```bash
 mvn test jacoco:report
 ```
 
-报告将生成在 `target/site/jacoco/index.html`，可以在浏览器中打开查看详细的覆盖率信息。
+The coverage report is generated at `target/site/jacoco/index.html`. Open it in a browser to view:
+- Class coverage
+- Method coverage
+- Line coverage
+- Branch coverage
 
-## CI/CD 管道
+## 🔄 CI/CD Pipeline
 
-项目包含 Gitea Actions 工作流，位于 `.gitea/workflows/` 目录。
+The project includes a Gitea Actions workflow located in `.gitea/workflows/`.
 
-### 管道阶段
+### Pipeline Stages
 
-1. **Build** - 编译项目
-   - 使用 Maven 编译源代码
-   - 跳过测试以加快构建速度
+1. **Build** - Compile the project
+   - Maven compilation
+   - Skip tests for faster build
 
-2. **Test** - 运行测试
-   - 执行所有 JUnit 测试
-   - 生成 JaCoCo 测试覆盖率报告（Bonus）
-   - 如果测试失败，管道会停止
+2. **Test** - Run all tests
+   - Execute JUnit tests
+   - Generate JaCoCo coverage report
+   - Fail pipeline if tests fail
 
-3. **Package** - 打包应用
-   - 构建 JAR 文件
-   - 构建 Docker 镜像
-   - 使用提交 SHA 标记镜像
+3. **Package** - Build and package
+   - Create JAR file
+   - Build Docker image
+   - Tag image with commit SHA
 
-### 配置工作流
+### Configure Workflow
 
-1. 将 `.gitea/workflows/example-student-id.yaml` 复制为你的学号：
+1. Copy the example workflow file:
    ```bash
    cp .gitea/workflows/example-student-id.yaml .gitea/workflows/2023000000.yaml
    ```
-   （将 `2023000000` 替换为你的实际学号）
+   (Replace `2023000000` with your actual student ID)
 
-2. 推送到你的 Gitea 服务器以触发管道
+2. Push to your Gitea server to trigger the pipeline
 
-3. 在 Gitea 界面中查看管道运行状态
+3. View pipeline status in Gitea Actions tab
 
-## Bonus 功能说明
+## 🎁 Bonus Features
 
-### Swagger/OpenAPI 文档
+### Swagger/OpenAPI Documentation
 
-项目集成了 Swagger/OpenAPI 3.0，提供交互式 API 文档。
+Interactive API documentation powered by Swagger/OpenAPI 3.0.
 
-**访问方式：**
+**Access:**
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI JSON: http://localhost:8080/api-docs
 
-**功能：**
-- 查看所有 API 端点
-- 测试 API 请求
-- 查看请求/响应模型
-- 自动生成的 API 文档
+**Features:**
+- Browse all API endpoints
+- Test API requests directly
+- View request/response models
+- Auto-generated documentation
 
-### JaCoCo 测试覆盖率报告
+### JaCoCo Test Coverage Reports
 
-在 CI/CD 管道中自动生成测试覆盖率报告。
+Automated test coverage reports generated in the CI/CD pipeline.
 
-**本地生成：**
+**Local generation:**
 ```bash
 mvn test jacoco:report
 ```
 
-**查看报告：**
-打开 `target/site/jacoco/index.html` 查看详细的覆盖率信息，包括：
-- 类覆盖率
-- 方法覆盖率
-- 行覆盖率
-- 分支覆盖率
+**View report:**
+Open `target/site/jacoco/index.html` for detailed coverage metrics.
 
-### Flyway 数据库迁移
+### Flyway Database Migrations
 
-使用 Flyway 进行版本控制的数据库迁移。
+Version-controlled database schema migrations using Flyway.
 
-**迁移脚本位置：**
-- `src/main/resources/db/migration/`
+**Migration scripts:**
+- `V1__Create_movies_table.sql` - Creates movies table
+- `V2__Create_ratings_table.sql` - Creates ratings table with foreign key
 
-**迁移脚本：**
-- `V1__Create_movies_table.sql` - 创建电影表
-- `V2__Create_ratings_table.sql` - 创建评分表
+**How it works:**
+- Migrations run automatically on application startup
+- Scripts execute in version order
+- Executed migrations are tracked to prevent re-execution
 
-**工作原理：**
-- 应用启动时自动执行未应用的迁移脚本
-- 迁移脚本按版本号顺序执行
-- 已执行的迁移会被记录，不会重复执行
+## ⚙️ Configuration
 
-## 配置说明
+### Development Environment (`application.properties`)
 
-### 开发环境（application.properties）
-- 使用 H2 内存数据库
-- 启用 SQL 日志
-- 启用 H2 控制台（`/h2-console`）
+- Uses H2 in-memory database
+- SQL logging enabled
+- H2 console enabled at `/h2-console`
+- Flyway disabled (H2 doesn't support PostgreSQL-specific syntax)
 
-### 生产环境（application-prod.properties）
-- 使用 PostgreSQL
-- 从环境变量读取数据库配置
-- 禁用 SQL 日志以提高性能
+### Production Environment (`application-prod.properties`)
 
-### 环境变量
+- Uses PostgreSQL database
+- Database configuration from environment variables
+- SQL logging disabled for performance
+- Flyway enabled for schema migrations
 
-| 变量名 | 描述 | 默认值 |
-|--------|------|--------|
-| `DB_HOST` | 数据库主机 | `localhost` |
-| `DB_PORT` | 数据库端口 | `5432` |
-| `DB_NAME` | 数据库名称 | `moviedb` |
-| `DB_USER` | 数据库用户名 | `postgres` |
-| `DB_PASSWORD` | 数据库密码 | `postgres` |
+### Environment Variables
 
-## 技术决策
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DB_HOST` | Database host | `localhost` |
+| `DB_PORT` | Database port | `5432` |
+| `DB_NAME` | Database name | `moviedb` |
+| `DB_USER` | Database username | `postgres` |
+| `DB_PASSWORD` | Database password | `postgres` |
 
-### 为什么使用多阶段 Docker 构建？
-- 减小最终镜像大小（只包含运行时依赖）
-- 提高构建缓存效率
-- 分离构建和运行环境
+## 🏗️ Architecture Decisions
 
-### 为什么测试使用 H2 而生产使用 PostgreSQL？
-- H2 是内存数据库，测试速度快
-- 测试不需要持久化数据
-- 生产环境需要数据持久化和更好的性能
+### Why Multi-stage Docker Build?
 
-### 为什么使用环境变量而不是硬编码？
-- 安全性：不将敏感信息提交到代码库
-- 灵活性：不同环境可以使用不同配置
-- 最佳实践：符合 12-Factor App 原则
+- **Smaller image size** - Only runtime dependencies included
+- **Better caching** - Build layers cached separately
+- **Separation of concerns** - Build and runtime environments isolated
 
-## 故障排除
+### Why H2 for Tests and PostgreSQL for Production?
 
-### Docker Compose 启动失败
-- 检查端口 8080 和 5432 是否被占用
-- 确认 Docker 和 Docker Compose 已正确安装
-- 查看容器日志：`docker compose logs`
+- **H2** - Fast, in-memory database perfect for testing
+- **PostgreSQL** - Production-grade database with persistence and performance
+- **Best practice** - Test with lightweight DB, deploy with production DB
 
-### 数据库连接失败
-- 确认 `.env` 文件中的数据库凭据正确
-- 检查数据库容器是否健康：`docker compose ps`
-- 查看应用日志：`docker compose logs app`
+### Why Environment Variables?
 
-### 测试失败
-- 确保 Java 17 已安装
-- 运行 `mvn clean test` 清理并重新测试
-- 检查测试日志中的具体错误信息
+- **Security** - Sensitive data not committed to repository
+- **Flexibility** - Different configurations for different environments
+- **12-Factor App** - Follows industry best practices
 
-## 开发流程建议
+## 🔧 Troubleshooting
 
-### Git 工作流
+### Docker Compose Fails to Start
 
-1. **创建功能分支**
+- Check if ports 8080 and 5432 are available
+- Verify Docker and Docker Compose are installed correctly
+- View container logs: `docker compose logs`
+
+### Database Connection Failed
+
+- Verify database credentials in `.env` file
+- Check database container health: `docker compose ps`
+- View application logs: `docker compose logs app`
+
+### Tests Fail
+
+- Ensure Java 21 is installed
+- Run `mvn clean test` to clean and retest
+- Check test logs for specific error messages
+
+### Application Won't Start
+
+- Verify Java version matches `pom.xml` (Java 21)
+- Check port 8080 is not in use
+- Review application logs for startup errors
+
+## 📝 Development Workflow
+
+### Git Workflow
+
+1. **Create feature branch**
    ```bash
    git checkout -b feature/add-new-endpoint
    ```
 
-2. **进行更改并提交**
+2. **Make changes and commit**
    ```bash
    git add .
-   git commit -m "Add new endpoint for movie search"
+   git commit -m "feat: add movie search endpoint"
    ```
 
-3. **运行测试确保通过**
+3. **Run tests**
    ```bash
    mvn test
    ```
 
-4. **推送到远程**
+4. **Push to remote**
    ```bash
    git push origin feature/add-new-endpoint
    ```
 
-5. **创建 Pull Request**
+5. **Create Pull Request** (if using PR workflow)
 
-### 提交消息规范
+### Commit Message Convention
 
-使用清晰的提交消息：
-- ✅ `Add JUnit tests for MovieService`
-- ✅ `Configure PostgreSQL connection in docker-compose`
-- ✅ `Fix rating validation to reject negative values`
-- ❌ `fix` 或 `update` 或 `asdfgh`
+Use clear, descriptive commit messages following conventional commits:
 
-## 许可证
+- ✅ `feat: add pagination support to movie list`
+- ✅ `fix: resolve null pointer in rating validation`
+- ✅ `test: add integration tests for MovieController`
+- ✅ `docs: update API documentation`
+- ❌ `fix` or `update` or `asdfgh`
 
-本项目用于教育目的。
+## 📄 License
 
-## 作者
+This project is for educational purposes.
 
-[你的名字]
+## 👤 Author
 
-## 更新日志
+[Your Name]
 
-- **v1.0.0** - 初始版本
-  - 电影和评分 CRUD 操作
-  - Docker Compose 配置
-  - CI/CD 管道
-  - 完整的测试覆盖
+## 📚 Additional Resources
 
+- [Spring Boot Documentation](https://spring.io/projects/spring-boot)
+- [Docker Documentation](https://docs.docker.com/)
+- [Gitea Actions Documentation](https://docs.gitea.com/usage/actions)
+- [JUnit 5 User Guide](https://junit.org/junit5/docs/current/user-guide/)
+
+## 📈 Changelog
+
+### v1.0.0 (Initial Release)
+
+- ✅ Movie and Rating CRUD operations
+- ✅ RESTful API endpoints
+- ✅ Comprehensive unit and integration tests
+- ✅ Docker Compose configuration
+- ✅ CI/CD pipeline with Gitea Actions
+- ✅ Swagger/OpenAPI documentation
+- ✅ Flyway database migrations
+- ✅ JaCoCo test coverage reports
