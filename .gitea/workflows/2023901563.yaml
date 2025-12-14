@@ -1,39 +1,57 @@
-name: Movie API CI
-run-name: ${{ gitea.actor }} is running CI 🚀
-on: [push]
-
-jobs:
-  Build-and-Test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository code
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-      - name: Install JDK 21
-        run: |
-          if [ -x "$(command -v apk)" ]; then
-            apk add --no-cache openjdk21
-          elif [ -x "$(command -v apt-get)" ]; then
-            sudo apt-get update && sudo apt-get install -y openjdk-21-jdk
-          else
-            echo "Unknown OS, assuming Java is pre-installed or using fallback"
-          fi
-          java -version
-
-      - name: Build and Test with Maven
-        run: |
-          cd movie-api
-          # 使用 wrapper 或者系统 mvn
-          if [ -f "./mvnw" ]; then
-             chmod +x mvnw
-             ./mvnw clean test
-          else
-             mvn clean test
-          fi
-          # 打包
-          mvn package -DskipTests
-
-      - name: Build Docker Image
-        run: |
-          cd movie-api
-          docker build -t movie-api .
+version: '3.8'
+services:
+  app:
+    build: ./movie-api
+    image: movie-api
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=moviedb
+      - DB_USER=postgres
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - movie-network
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - POSTGRES_DB=moviedb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - movie-network
+  # Lab 12 Gitea
+  gitea:
+    image: gitea/gitea:1.21.0
+    container_name: gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+    restart: always
+    networks:
+      - movie-network
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "2222:22"
+volumes:
+  db-data:
+  gitea-data:
+networks:
+  movie-network:

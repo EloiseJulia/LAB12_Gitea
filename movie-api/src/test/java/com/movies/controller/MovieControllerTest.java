@@ -3,6 +3,7 @@ package com.movies.controller;
 import com.movies.Movie;
 import com.movies.MovieService;
 import com.movies.MovieController;
+import com.movies.service.RatingsService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,9 +15,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,6 +31,9 @@ public class MovieControllerTest {
 
     @MockBean
     private MovieService movieService;
+
+    @MockBean
+    private RatingsService ratingsService;
 
     @Test
     public void testGetMovies() throws Exception {
@@ -51,5 +57,21 @@ public class MovieControllerTest {
                 .content("{\"title\":\"Inception\", \"director\":\"Nolan\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Inception"));
+    }
+
+    @Test
+    public void testRateMovie() throws Exception {
+        Movie movie = new Movie();
+        movie.setId(1L);
+        movie.setTitle("Inception");
+        movie.setRating(9.0);
+
+        when(ratingsService.updateRating(eq(1L), eq(9.0))).thenReturn(movie);
+
+        mockMvc.perform(put("/movies/1/rate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\": 9.0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rating").value(9.0));
     }
 }
