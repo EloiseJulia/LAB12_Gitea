@@ -11,36 +11,30 @@ jobs:
     name: Build, Test and Package
     runs-on: ubuntu-latest
     
-    # 🌟 关键修改：使用 Java 21 Alpine 镜像
-    # 必须和你刚才在虚拟机里手动 pull 的一模一样！
     container:
       image: maven:3.9-eclipse-temurin-21-alpine
       options: --user root
 
     steps:
-      # 1. 安装 git 和 docker (Alpine 系统)
       - name: Install System Tools
-        run: apk add --no-cache git docker
+        run: |
+          sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+          apk add --no-cache git docker
 
-      # 2. 拉取代码
       - name: Checkout Code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          git clone --depth 1 --branch ${{ gitea.ref_name }}             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
-      # 3. 编译 (Java 21)
       - name: Stage 1 - Build
-        working-directory: lab14/movie-api
+        working-directory: movie-api
         run: mvn clean compile -DskipTests -B
-
-      # 4. 测试 (Java 21)
+        
       - name: Stage 2 - Test
-        working-directory: lab14/movie-api
+        working-directory: movie-api
         run: mvn test -B
 
-      # 5. 打包
       - name: Stage 3 - Package
-        working-directory: lab14/movie-api
+        working-directory: movie-api
         run: |
           mvn package -DskipTests -B
           docker build -t movie-api:latest .
