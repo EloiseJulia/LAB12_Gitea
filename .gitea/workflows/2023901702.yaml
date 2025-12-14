@@ -99,9 +99,19 @@ jobs:
           sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
           find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
           
+          # Update package lists after cleanup
+          apt-get update -qq || {
+            echo "Update failed, doing additional cleanup..."
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            apt-get update -qq
+          }
+          
           echo "Installing Maven..."
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
-            echo "Maven installation failed, cleaning up ports.ubuntu.com and retrying..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+            echo "Maven installation failed, fixing broken dependencies and retrying..."
+            # Fix broken dependencies first
+            DEBIAN_FRONTEND=noninteractive apt --fix-broken install -y -qq || true
             # Clean up ports.ubuntu.com sources before retry
             sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
             find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
@@ -111,7 +121,9 @@ jobs:
               find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
               apt-get update -qq
             }
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
+            # Try to install missing dependencies from available sources
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libcommons-lang3-java || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
           }
           
           echo "Verifying Maven installation..."
@@ -216,9 +228,19 @@ jobs:
           sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
           find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
           
+          # Update package lists after cleanup
+          apt-get update -qq || {
+            echo "Update failed, doing additional cleanup..."
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            apt-get update -qq
+          }
+          
           echo "Installing Maven..."
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
-            echo "Maven installation failed, cleaning up ports.ubuntu.com and retrying..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+            echo "Maven installation failed, fixing broken dependencies and retrying..."
+            # Fix broken dependencies first
+            DEBIAN_FRONTEND=noninteractive apt --fix-broken install -y -qq || true
             # Clean up ports.ubuntu.com sources before retry
             sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
             find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
@@ -228,7 +250,9 @@ jobs:
               find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
               apt-get update -qq
             }
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
+            # Try to install missing dependencies from available sources
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libcommons-lang3-java || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
           }
           
           echo "Verifying Maven installation..."
@@ -275,8 +299,18 @@ jobs:
           sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
           find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
           
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
-            echo "Maven installation failed, cleaning up ports.ubuntu.com and retrying..."
+          # Update package lists after cleanup
+          apt-get update -qq || {
+            echo "Update failed, doing additional cleanup..."
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            apt-get update -qq
+          }
+          
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+            echo "Maven installation failed, fixing broken dependencies and retrying..."
+            # Fix broken dependencies first
+            DEBIAN_FRONTEND=noninteractive apt --fix-broken install -y -qq || true
             # Clean up ports.ubuntu.com sources before retry
             sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
             find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
@@ -286,7 +320,9 @@ jobs:
               find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
               apt-get update -qq
             }
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
+            # Try to install missing dependencies from available sources
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libcommons-lang3-java || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
           }
           mvn -version
 
