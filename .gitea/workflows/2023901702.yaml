@@ -17,11 +17,13 @@ jobs:
       - name: Setup Java
         run: |
           apt-get update -qq
-          apt-get install -y -qq openjdk-17-jdk
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk
+          java -version
 
       - name: Setup Maven
         run: |
-          apt-get install -y -qq maven
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven
+          mvn -version
 
       - name: Build with Maven
         working-directory: movie-api
@@ -40,11 +42,13 @@ jobs:
       - name: Setup Java
         run: |
           apt-get update -qq
-          apt-get install -y -qq openjdk-17-jdk
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk
+          java -version
 
       - name: Setup Maven
         run: |
-          apt-get install -y -qq maven
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven
+          mvn -version
 
       - name: Run tests
         working-directory: movie-api
