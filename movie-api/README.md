@@ -118,6 +118,7 @@ movie-api/
 │   └── test/          # JUnit tests (Service & Controller)
 ├── Dockerfile         # Multi-stage build definition
 ├── docker-compose.yml # App + PostgreSQL orchestration
+├── mvn-settings.xml   # Maven mirror config (Aliyun) for network reliability
 ├── .env.example       # Template for environment variables
 ├── .gitignore         # Secrets and build artifacts exclusion
 └── pom.xml            # Maven dependencies
