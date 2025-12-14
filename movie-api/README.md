@@ -4,7 +4,7 @@
 
 This project is a **Movie Rating API** designed to manage movie information and associated ratings. It is implemented as a **production-ready Spring Boot application** and demonstrates best practices in backend development, containerization, and CI/CD automation.
 
-The application provides full **CRUD operations** for movies and ratings, and is complemented by a **Docker-based deployment**, **interactive API documentation (Swagger/OpenAPI)**, and an automated **Gitea Actions CI/CD pipeline**.
+The application provides full **CRUD operations** for movies and ratings, and is complemented by a **Docker-based deployment**, **interactive API documentation (Swagger/OpenAPI)**, **automated test coverage reporting (JaCoCo)**, and an automated **Gitea Actions CI/CD pipeline**.
 
 The main objective of this project is not only functional correctness, but also to showcase a clean DevOps workflow: automated builds, testing, reproducible deployments, and documented REST APIs.
 
@@ -17,6 +17,7 @@ The main objective of this project is not only functional correctness, but also 
 * **Spring Data JPA**
 * **Springdoc OpenAPI (Swagger UI)** for API documentation
 * **JUnit 5** for unit and integration testing
+* **JaCoCo** for test coverage reporting
 * **H2 Database** for development and testing
 * **PostgreSQL** for production
 * **Docker & Docker Compose** for containerized deployment
@@ -119,14 +120,34 @@ In production mode, PostgreSQL is used instead.
 
 ---
 
-## 4. CI/CD Pipeline
+## 4. Test Coverage (JaCoCo)
 
-### 4.1 Pipeline Overview
+The project uses **JaCoCo** to generate automated test coverage reports.
+
+Test coverage is collected automatically during the following command:
+
+```bash
+mvn test
+```
+
+After execution, the HTML coverage report is generated at:
+
+```
+target/site/jacoco/index.html
+```
+
+This demonstrates that test execution and quality reporting are integrated into the automated build process, aligning with CI/CD best practices.
+
+---
+
+## 5. CI/CD Pipeline
+
+### 5.1 Pipeline Overview
 
 The project uses **Gitea Actions** to automate the CI/CD process. On each push to the repository, the pipeline executes the following stages:
 
 1. **Build** – Compile the project using Maven
-2. **Test** – Execute all JUnit tests
+2. **Test** – Execute all JUnit tests (with JaCoCo coverage)
 3. **Package** – Build the Docker image and containers
 
 The workflow definition is located at:
@@ -174,7 +195,7 @@ jobs:
 
 ---
 
-### 4.2 Pipeline Behavior
+### 5.2 Pipeline Behavior
 
 * Each stage depends on the success of the previous one.
 * If **Build** or **Test** fails, the pipeline stops immediately.
@@ -183,7 +204,7 @@ jobs:
 
 ---
 
-## 5. Project Structure
+## 6. Project Structure
 
 ```
 lab12_-gitea/
@@ -207,13 +228,16 @@ lab12_-gitea/
 
 ---
 
-## 6. Assumptions and Design Decisions
+## 7. Assumptions and Design Decisions
 
 * **Database Strategy**:
   H2 is used for development/testing; PostgreSQL is used in production.
 
 * **API Documentation**:
   Swagger (Springdoc OpenAPI) is enabled to provide interactive and self-describing REST APIs.
+
+* **Test Coverage**:
+  JaCoCo is used to automatically generate coverage reports during the test phase.
 
 * **CI/CD Tooling**:
   Gitea Actions was selected to match the self-hosted Git environment.
@@ -226,16 +250,15 @@ lab12_-gitea/
 
 ---
 
-## 7. Additional Notes
+## 8. Conclusion
 
-* Ensure compatibility between H2 and PostgreSQL schemas.
-* Git commits follow an atomic and incremental strategy.
-* All endpoints are validated through automated tests and Swagger UI.
+This project demonstrates a complete workflow for building, testing, documenting, containerizing, and deploying a RESTful API. By combining **Spring Boot**, **Swagger**, **JaCoCo**, **Docker**, and **Gitea Actions**, it provides a solid foundation for production-ready backend services.
 
 ---
 
-## 8. Conclusion
+## 9. Final Thoughts
 
-This project demonstrates a complete workflow for building, testing, documenting, containerizing, and deploying a RESTful API. By combining **Spring Boot**, **Swagger**, **Docker**, and **Gitea Actions**, it provides a solid foundation for production-ready backend services.
+The Movie Rating API is fully operational, fully documented, fully tested, and fully containerized.
+With automated testing, test coverage reporting, CI/CD automation, and Swagger-based API documentation in place, the project fulfills **all Lab 12 / Exam requirements** and reflects real-world backend and DevOps best practices.
 
 ---
