@@ -11,10 +11,13 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 RUN mvn clean package -DskipTests -B
 
-# Runtime stage
-FROM openjdk:17-jdk-alpine
+# Runtime stage - use eclipse-temurin for better compatibility
+FROM eclipse-temurin:17-jre-alpine
 
 WORKDIR /app
+
+# Install curl for health check (more reliable than wget)
+RUN apk add --no-cache curl
 
 # Copy JAR from build stage
 COPY --from=build /app/target/*.jar app.jar
@@ -22,13 +25,9 @@ COPY --from=build /app/target/*.jar app.jar
 # Expose port
 EXPOSE 8080
 
-# Install wget for health check
-RUN apk add --no-cache wget
+# Health check using curl
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8080/api/movies || exit 1
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/movies || exit 1
-
-# Run the application
+# Run the application with production profile
 ENTRYPOINT ["java", "-Dspring.profiles.active=prod", "-jar", "app.jar"]
-
