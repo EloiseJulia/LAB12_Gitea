@@ -1,0 +1,79 @@
+name: FilmDB API CI/CD
+
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+    branches: ["*"]
+
+jobs:
+  build:
+    name: Build
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: |
+          cd movie-api
+          ./mvnw compile -DskipTests -B
+          echo "Build completed successfully"
+
+  test:
+    name: Test
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Run Tests
+        run: |
+          cd movie-api
+          ./mvnw test -B
+
+      - name: Generate Coverage Report
+        run: |
+          cd movie-api
+          ./mvnw jacoco:report -B
+          echo "Coverage report generated"
+
+  package:
+    name: Package
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Package JAR
+        run: |
+          cd movie-api
+          ./mvnw package -DskipTests -B
+          ls -la target/*.jar
+
+      - name: Build Docker Image
+        run: |
+          cd movie-api
+          docker build -t filmdb-api:${{ github.sha }} .
+          docker build -t filmdb-api:latest .
+          echo "Docker images built successfully"
