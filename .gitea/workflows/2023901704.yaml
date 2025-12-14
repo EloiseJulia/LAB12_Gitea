@@ -9,8 +9,8 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
-      # Connect to the custom network to access the Gitea instance
-      options: --network exam-network
+      # FIX: Use host-gateway to connect to Gitea via host port 3000
+      options: --add-host gitea:host-gateway
     steps:
       - name: Checkout code
         run: |
@@ -19,7 +19,7 @@ jobs:
       
       - name: Build with Maven
         run: |
-          cd movie-rating-api
+          cd movie-api
           mvn compile -DskipTests
 
   test:
@@ -28,8 +28,8 @@ jobs:
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
-      # Connect to the custom network to access the Gitea instance
-      options: --network exam-network
+      # FIX: Use host-gateway
+      options: --add-host gitea:host-gateway
     steps:
       - name: Checkout code
         run: |
@@ -38,7 +38,7 @@ jobs:
       
       - name: Run tests
         run: |
-          cd movie-rating-api
+          cd movie-api
           mvn test
 
   package:
@@ -47,8 +47,8 @@ jobs:
     needs: test
     container:
       image: maven:3.9-eclipse-temurin-21
-      # Mount Docker socket to allow building images inside the container
-      options: --network exam-network -v /var/run/docker.sock:/var/run/docker.sock
+      # FIX: host-gateway for Git + Docker Socket for Build
+      options: --add-host gitea:host-gateway -v /var/run/docker.sock:/var/run/docker.sock
     steps:
       - name: Checkout code
         run: |
@@ -62,12 +62,12 @@ jobs:
 
       - name: Build JAR
         run: |
-          cd movie-rating-api
+          cd movie-api
           mvn package -DskipTests
 
       - name: Build Docker image
         run: |
-          cd movie-rating-api
+          cd movie-api
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
