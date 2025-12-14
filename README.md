@@ -26,6 +26,6 @@ This project deploys a self-hosted Gitea Git server with PostgreSQL database. Gi
 ### Step 1: Clone and Setup
 
 ```bash
-git clone 
+git clone https://gitee.com/professor_baptiste/lab12_-gitea/blob/2023902045
 cd lab12-exercise2-gitea
 git checkout 2023902045
