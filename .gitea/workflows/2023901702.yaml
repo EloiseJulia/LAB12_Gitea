@@ -18,6 +18,10 @@ jobs:
         timeout-minutes: 15
         run: |
           set -e
+          echo "Configuring APT mirror to Aliyun..."
+          sed -i 's|http://archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          
           echo "Installing prerequisites..."
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
@@ -26,15 +30,15 @@ jobs:
             gnupg \
             software-properties-common || true
           
-          echo "Adding Adoptium repository for Java 21 installation..."
+          echo "Adding Adoptium repository for Java 21 installation (using mirror)..."
           mkdir -p /etc/apt/keyrings
           wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | \
             gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg || \
             wget -O /etc/apt/keyrings/adoptium.asc https://packages.adoptium.net/artifactory/api/gpg/key/public
           
-          echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
+          echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://mirrors.tuna.tsinghua.edu.cn/adoptium/apt $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null || \
-          echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
+          echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://mirrors.tuna.tsinghua.edu.cn/adoptium/apt $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null
           
           echo "Installing Java 21..."
@@ -87,6 +91,10 @@ jobs:
         timeout-minutes: 15
         run: |
           set -e
+          echo "Configuring APT mirror to Aliyun..."
+          sed -i 's|http://archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          
           echo "Installing prerequisites..."
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
@@ -95,15 +103,15 @@ jobs:
             gnupg \
             software-properties-common || true
           
-          echo "Adding Adoptium repository for Java 21 installation..."
+          echo "Adding Adoptium repository for Java 21 installation (using mirror)..."
           mkdir -p /etc/apt/keyrings
           wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | \
             gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg || \
             wget -O /etc/apt/keyrings/adoptium.asc https://packages.adoptium.net/artifactory/api/gpg/key/public
           
-          echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
+          echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://mirrors.tuna.tsinghua.edu.cn/adoptium/apt $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null || \
-          echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
+          echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://mirrors.tuna.tsinghua.edu.cn/adoptium/apt $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null
           
           echo "Installing Java 21..."
@@ -155,6 +163,9 @@ jobs:
       - name: Setup Java
         run: |
           set -e
+          echo "Configuring APT mirror to Aliyun..."
+          sed -i 's|http://archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           apt-get update -qq || apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk || {
             echo "First attempt failed, retrying..."
@@ -179,6 +190,9 @@ jobs:
 
       - name: Install Docker
         run: |
+          echo "Configuring APT mirror to Aliyun..."
+          sed -i 's|http://archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           apt-get update -qq
           apt-get install -y -qq docker.io curl
           # 检查Docker socket

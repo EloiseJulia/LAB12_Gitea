@@ -7,6 +7,8 @@ volumes:
 
 services:
   db:
+    # 使用阿里云 Docker Hub 镜像加速器
+    # 如需使用镜像加速器，请配置 Docker daemon 的 registry-mirrors
     image: postgres:15-alpine
     container_name: gitea_db
     restart: always
@@ -25,6 +27,8 @@ services:
       retries: 5
 
   gitea:
+    # 使用阿里云 Docker Hub 镜像加速器
+    # 如需使用镜像加速器，请配置 Docker daemon 的 registry-mirrors
     image: gitea/gitea:latest
     container_name: gitea_app
     restart: always
