@@ -1,12 +1,12 @@
 name: Movie API Pipeline
-run-name: ${{ gitea.actor }} is running CI/CD 🚀
+run-name: Exam Submission Pipeline 🚀
 on: [push]
 
 jobs:
-  build-test-package:
+  exam-pipeline:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Check out repository code
         uses: actions/checkout@v3
 
       - name: Set up JDK 17
@@ -16,11 +16,14 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build (Compile)
-        run: mvn -f movie-api/pom.xml clean compile
+      - name: Build and Package (Generate JAR)
+        # 修改点：这里必须用 package，否则没有 jar 包给 Docker 用
+        # -DskipTests 是因为下一层单独跑测试，节省时间
+        run: mvn -f movie-api/pom.xml clean package -DskipTests
 
-      - name: Test (JUnit)
+      - name: Run Tests (JUnit)
         run: mvn -f movie-api/pom.xml test
 
-      - name: Package (Docker Build)
+      - name: Build Docker Image
+        # 现在 target/ 目录下有 jar 包了，这步就能成功了
         run: docker build -t movie-api:latest movie-api/
