@@ -265,40 +265,37 @@ Resource limits to prevent abuse
 
 ## What I Learned
 ### Technical Skills Acquired
-Multi-container Orchestration: Coordinating Gitea, PostgreSQL, and application services
-Network Configuration: Understanding Docker networking and port mapping
-Data Persistence: Implementing Docker volumes for stateful applications
-CI/CD Setup: Configuring Gitea Actions for automated pipelines
-Production Deployment: Environment configuration and service management
+**Multi-container Orchestration**: Coordinating Gitea, PostgreSQL, and application services  
+**Network Configuration**: Understanding Docker networking and port mapping  
+**Data Persistence**: Implementing Docker volumes for stateful applications  
+**CI/CD Setup**: Configuring Gitea Actions for automated pipelines  
+**Production Deployment**: Environment configuration and service management 
 
 ### DevOps Practices
-Infrastructure as Code: Reproducible environments with Docker Compose
-Automated Testing: Integrating tests into deployment pipeline
-Monitoring and Logging: Centralized log management for troubleshooting
-Security Best Practices: Secure configuration and credential management
+**Infrastructure as Code**: Reproducible environments with Docker Compose  
+**Automated Testing**: Integrating tests into deployment pipeline  
+**Monitoring and Logging**: Centralized log management for troubleshooting  
+**Security Best Practices**: Secure configuration and credential management
 
 ### Real-world Application
-This lab provided hands-on experience with:
-Self-hosting production Git services
-Multi-service application deployment
-CI/CD pipeline implementation
-Production environment management
+This lab provided hands-on experience with:  
+Self-hosting production Git services  
+Multi-service application deployment  
+CI/CD pipeline implementation  
+Production environment management  
 
 The skills learned are directly applicable to real-world DevOps roles where containerization and automation are essential.
 
 ## Project Status
-✅ Lab 12: Gitea deployment completed
-
-✅ Lab 14: Movie Rating API with CI/CD completed
-
-✅ All services running and accessible
-
+✅ Lab 12: Gitea deployment completed  
+✅ Lab 14: Movie Rating API with CI/CD completed  
+✅ All services running and accessible  
 ✅ Documentation complete and tested
 
 ## References
-Gitea Documentation
-Docker Compose Reference
-PostgreSQL Docker Image
+Gitea Documentation  
+Docker Compose Reference  
+PostgreSQL Docker Image  
 Spring Boot Documentation
 
 All requirements for Lab 12 and Lab 14 have been successfully completed and verified.
