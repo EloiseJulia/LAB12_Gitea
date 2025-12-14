@@ -1,0 +1,130 @@
+### Test 1: Get all movies
+GET http://localhost:8080/api/movies
+Accept: application/json
+
+###
+
+### Test 2: Get movie by ID
+GET http://localhost:8080/api/movies/1
+Accept: application/json
+
+###
+
+### Test 3: Get movie with invalid ID (test 404 error)
+GET http://localhost:8080/api/movies/999
+Accept: application/json
+
+###
+
+### Test 4: Add a rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "John Doe",
+    "stars": 5,
+    "comment": "Amazing movie!"
+}
+
+###
+
+### Test 5: Add invalid rating (test validation)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "A",
+    "stars": 6,
+    "comment": ""
+}
+
+###
+
+### Test 6: Get all ratings for a movie
+GET http://localhost:8080/api/ratings/movie/1
+Accept: application/json
+
+###
+
+### Test 7: Get average rating
+GET http://localhost:8080/api/movies/1/average
+Accept: application/json
+
+###
+
+### Test 8: Add more ratings with different stars
+### Add 3-star rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Alice Smith",
+    "stars": 3,
+    "comment": "Good but not great"
+}
+
+###
+
+### Add 4-star rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Bob Johnson",
+    "stars": 4,
+    "comment": "Very good movie"
+}
+
+###
+
+### Add 5-star rating
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "userName": "Charlie Brown",
+    "stars": 5,
+    "comment": "Masterpiece!"
+}
+
+###
+
+### Check average rating again (should have changed)
+GET http://localhost:8080/api/movies/1/average
+Accept: application/json
+
+###
+
+### Check all ratings again
+GET http://localhost:8080/api/ratings/movie/1
+Accept: application/json
+
+###
+
+### Test filtering movies by genre (Optional)
+GET http://localhost:8080/api/movies?genre=Sci-Fi
+Accept: application/json
+
+###
+
+### Test filtering movies by year (Optional)
+GET http://localhost:8080/api/movies?year=2010
+Accept: application/json
+
+###
+
+### Test adding rating for another movie
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+    "movieId": 2,
+    "userName": "Movie Critic",
+    "stars": 4,
+    "comment": "Mind-blowing concept!"
+}
