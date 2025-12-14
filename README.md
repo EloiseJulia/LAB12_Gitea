@@ -1,237 +1,161 @@
-# Gitea Deployment
+# Movie Rating API - Production Ready
 
-**Student:** Jacob  
-**Student ID:** 2023905317
-**Date:** 2025-11-26
+Jacob 2023905317
 
-## Project Description
+This project upgrades the Movie Rating API from Lab 9 into a production-ready application, integrating JUnit automated testing, Docker containerized deployment, and a robust Gitea Actions Continuous Integration (CI) pipeline.
 
-This project deploys a self-hosted Gitea Git server with PostgreSQL database using Docker Compose. Gitea is a lightweight code hosting solution similar to GitHub or Gitee that can be run on your own infrastructure.
+-----
 
-## Architecture
+## 🎯 Objective and Technology Stack
 
-- **Gitea**: Git server with web UI (port 3000)
-- **PostgreSQL**: Database for metadata (internal only, port 5432)
-- **SSH Access**: Git operations via port 2222 (container port 22 mapped to host port 2222)
-- **Volumes**: 
-  - `gitea-postgres-data`: PostgreSQL database files
-  - `gitea-data`: Gitea repositories and configuration
-- **Network**: `gitea-network` for internal service communication
+| Component | Technology Stack | Description |
+| :--- | :--- | :--- |
+| **Application** | Spring Boot 3, Java 17, Maven | Core service for the Movie Rating API. |
+| **Testing** | JUnit 5, H2 Database | Unit and Integration tests for Service and Controller layers. |
+| **Production DB** | PostgreSQL/MySQL | The persistent relational database used for containerized deployment. |
+| **Containerization** | Docker, Docker Compose | Orchestration of the application and database services. |
+| **CI/CD** | Gitea Actions | Automated workflow for Build, Test, and Package stages. |
 
-## Deployment Instructions
+-----
 
-### Prerequisites
+## 📁 Expected Repository Structure
 
-- Docker and Docker Compose installed
-- Git basics knowledge
-- SSH key pair (for Git operations)
+The following structure is maintained within the `lab12-gitea` repository, clearly isolating the exam project (`movie-api/`) from the infrastructure setup:
 
-### Step 1: Project Setup
+```
+├── .gitea/workflows
+│   └── 2023905317.yaml
+├── movie-api
+│   ├── .mvn
+│   ├── src
+│   │   ├── main
+│   │   │   ├── java/com/movies
+│   │   │   │   ├── controller
+│   │   │   │   │   ├── MovieController.java
+│   │   │   │   │   └── RatingController.java
+│   │   │   │   ├── dto
+│   │   │   │   │   ├── AddRatingRequest.java
+│   │   │   │   │   ├── MovieResponse.java
+│   │   │   │   │   └── RatingResponse.java
+│   │   │   │   ├── exception
+│   │   │   │   │   ├── ErrorResponse.java
+│   │   │   │   │   ├── GlobalExceptionHandler.java
+│   │   │   │   │   ├── InvalidRatingException.java
+│   │   │   │   │   ├── MovieException.java
+│   │   │   │   │   └── MovieNotFoundException.java
+│   │   │   │   ├── model
+│   │   │   │   │   ├── Movie.java
+│   │   │   │   │   └── Rating.java
+│   │   │   │   ├── repository
+│   │   │   │   │   ├── MovieRepository.java
+│   │   │   │   │   └── RatingRepository.java
+│   │   │   │   ├── service
+│   │   │   │   │   ├── MovieService.java
+│   │   │   │   │   └── RatingService.java
+│   │   │   │   └── MovieApplication.java
+│   │   │   └── resources
+│   └── test/java/com/movies
+│       ├── controller
+│       │   ├── MovieControllerTest.java
+│       │   └── RatingControllerTest.java
+│       └── service
+│           ├── MovieServiceTest.java
+│           └── RatingServiceTest.java
+├── ApplicationTests.java
+├── target
+├── .env
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── api-tests.http
+├── docker-compose.yml
+├── Dockerfile
+├── HELP.md
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+├── PLAN.md
+└── README.md
+```
+-----
 
-```bash
-# Create working directory
-mkdir lab12-work
-cd lab12-work
+## 🛠️ Local Setup and Testing
 
-# Create all required files
-touch docker-compose.yml .env.example .gitignore README.md PLAN.md
+### 1. Running JUnit Tests Locally
+
+All Unit and Integration tests run on an **H2 in-memory database** to ensure fast, isolated, and reliable testing.
+
+**Execution Command:**
+
+```
+mvn test
 ```
 
-### Step 2: Configuration
+### 2\. Running the Application with Docker (Production Environment)
 
-```bash
-# Create environment file from template
-cp .env.example .env
+This deployment uses **PostgreSQL/MySQL** as the production database.
 
-# Edit with secure passwords
-nano .env
+#### Prerequisites:
+
+1.  Ensure you have a file named `.env` in the `movie-api/` directory.
+2.  Populate this `.env` file with your actual database credentials based on the `.env.example` template. (The `.env` file is safely excluded from Git via `.gitignore`).
+
+**Execution Command:**
+
+Run the following command in the `movie-api/` directory to build the application image and start the application and database services:
+
+```
+docker compose up --build
 ```
 
-**Important:** Use the same password for both PostgreSQL and Gitea database configurations.
+**Access:**
 
-### Step 3: Deploy
+The API service will be available at **`http://localhost:8080`**.
 
-```bash
-# Start services in background
-docker compose up -d
+-----
 
-# Check service status
-docker compose ps
+## 🚀 CI/CD Pipeline (Gitea Actions)
 
-# Monitor logs
-docker compose logs -f
-```
+**Workflow File:** `.gitea/workflows/2023905317.yaml`
 
-Wait for both containers to show as healthy/running.
+The CI pipeline is triggered automatically upon every push to the `2023905317` branch and executes the following three logical stages:
 
-### Step 4: Initial Gitea Setup
+| Stage | Goal | Validation Check |
+| :--- | :--- | :--- |
+| **Build** | Compile the Spring Boot source code. | Ensures the project compiles successfully. |
+| **Test** | Run all JUnit Unit and Integration tests. | Ensures all application logic and data access layers pass validation. **(The pipeline will fail if any tests fail)**. |
+| **Package** | Build the application's Docker image using the `Dockerfile`. | Ensures the containerization configuration is correct for deployment. |
 
-1. Open browser: http://localhost:3000
-2. Database settings should be auto-populated from environment variables
-3. Set site title (optional)
-4. Create administrator account:
-   - Username: admin
-   - Email: your_email@example.com
-   - Password: secure_password
-5. Complete installation
+-----
 
-### Step 5: SSH Configuration
+## 💡 Key Assumptions and Decisions
 
-```bash
-# Generate SSH key pair (if not exists)
-ssh-keygen -t ed25519 -C "1742989783@qq.com"
-# Press Enter for default location and empty passphrase
+This section documents critical engineering decisions and assumptions made to ensure the stability and successful execution of the CI/CD pipeline.
 
-# View public key
-cat ~/.ssh/id_ed25519.pub
+1.  **Runner Network Resolution Fix (Core Decision):**
 
-# Test SSH connection
-ssh -T git@localhost -p 2222
-```
+      * **Assumption:** The dedicated workflow container launched by Act Runner cannot resolve the Docker Compose service name `gitea`.
+      * **Decision:** The pipeline was modified to abandon the standard `actions/checkout@v4` and instead, all steps were consolidated into a **single `run` block**. We then **hardcoded the host machine's NAT IP address (`10.0.2.15`)** to manually execute `git clone`. This successfully bypassed the internal Docker DNS resolution failure.
 
-**Add SSH key to Gitea:**
-1. Login to Gitea web interface
-2. Click user avatar → Settings → SSH/GPG Keys
-3. Click "Add Key"
-4. Key Name: `Lab12-Gitea` (or any descriptive name)
-5. Paste public key content
-6. Click "Add Key"
+2.  **Working Directory Management:**
 
-## Testing
+      * **Decision:** To resolve file system "resource busy" errors, the pipeline uses `rm -rf ${WORK_DIR}/*` (removing contents only) instead of deleting the mounted work directory, ensuring that `mvn` and `docker build` execute correctly.
 
-### Test 1: Web UI Accessibility
+3.  **Configuration Separation:**
 
-```bash
-curl -I http://localhost:3000
-# Expected: HTTP 200 or 302
-```
+      * **Decision:** Production configuration relies entirely on **environment variables** passed through `docker-compose.yml`, eliminating hardcoded credentials in the codebase.
 
-### Test 2: SSH Port Accessibility
+-----
 
-```bash
-nc -zv localhost 2222
-# Expected: Connection succeeded
-```
+## 📚 Code Quality and Git Standards
 
-### Test 3: SSH Authentication
+### Professional Git History
 
-```bash
-ssh -T git@localhost -p 2222
-# Expected: "Hi there, username! You've successfully authenticated..."
-```
+Professional commit hygiene is maintained throughout the project development:
 
-### Test 4: Git Operations
+  * **Clear Commit Messages:** Messages describe the logical change (e.g., `Fix: Hardcode Gitea IP for reliable git clone.`).
+  * **Atomic Commits:** Each commit represents a single, cohesive change.
+  * **Security:** Sensitive files (`.env`) are correctly listed in `.gitignore` to prevent commitment to the repository.
 
-```bash
-# Create test repository in Gitea web UI first
-git clone ssh://git@localhost:2222/username/test-repo.git
-cd test-repo
-echo "# Test Repository" > README.md
-git add README.md
-git config user.email "your_email@example.com"
-git config user.name "Your Name"
-git commit -m "Add README file"
-git push origin main
-```
+<!-- end list -->
 
-### Test 5: Data Persistence
-
-```bash
-# Restart services
-docker compose down
-docker compose up -d
-
-# Wait for services to start
-sleep 20
-
-# Verify data persists
-git clone ssh://git@localhost:2222/username/test-repo.git test-repo-copy
-cat test-repo-copy/README.md
-# Expected: File content should be intact
-```
-
-## Troubleshooting
-
-### Problem 1: Environment Variables Not Loading
-
-**Symptom:** 
-```
-WARN[0000] The "POSTGRES_USER" variable is not set. Defaulting to a blank string.
-Container gitea-postgres is unhealthy
-```
-
-**Cause:** Mixed environment variable syntax in docker-compose.yml. Used list format (`- VAR=value`) which doesn't support variable substitution.
-
-**Solution:** Changed to mapping format:
-
-```yaml
-# Incorrect:
-environment:
-  - GITEA__database__DB_TYPE=${GITEA_DB_TYPE}
-
-# Correct:
-environment:
-  GITEA__database__DB_TYPE: ${GITEA_DB_TYPE}
-```
-
-### Problem 2: Missing .env File
-
-**Symptom:** All environment variables showing as blank, PostgreSQL failing to start with "superuser password not specified" error.
-
-**Cause:** .env file was not created in the working directory.
-
-**Solution:** 
-```bash
-cp .env.example .env
-nano .env  # Add actual password values
-```
-
-### Problem 3: Health Check Failure
-
-**Symptom:** PostgreSQL container continuously restarting, health check failing.
-
-**Cause:** Complex health check command with variable substitution issues.
-
-**Solution:** Simplified health check and added start period:
-
-```yaml
-healthcheck:
-  test: ["CMD-SHELL", "pg_isready -U gitea"]
-  interval: 10s
-  timeout: 5s
-  retries: 5
-  start_period: 30s
-```
-
-### Problem 4: Wrong Clone Protocol
-
-**Symptom:** Trying to use HTTP clone URL when SSH was configured.
-
-**Cause:** Followed Gitea web interface suggestion without considering our SSH configuration.
-
-**Solution:** Used correct SSH format:
-
-```bash
-# Correct:
-git clone ssh://git@localhost:2222/username/repo.git
-
-# Instead of HTTP:
-git clone http://localhost:3000/username/repo.git
-```
-
-## Security Considerations
-
-- **Non-root execution**: Gitea runs as UID 1000 instead of root
-- **Internal database**: PostgreSQL port 5432 not exposed to host
-- **SSH port mapping**: Container SSH on port 22 mapped to host port 2222 to avoid conflict with system SSH
-- **Secure passwords**: Used strong passwords in .env file
-- **Secret protection**: .env file excluded from version control via .gitignore
-- **Read-only mounts**: Timezone files mounted as read-only
-
-## What I Learned
-
-This Gitea deployment exercise provided valuable hands-on experience with containerized application deployment. I learned how to coordinate multiple services (Gitea and PostgreSQL) using Docker Compose, including setting up proper service dependencies and health checks. The most challenging aspect was troubleshooting the environment variable loading issues, which taught me the importance of understanding the different syntax formats in YAML configuration files.
-
-The exercise emphasized real-world DevOps skills like reading official documentation, debugging container networking, and managing persistent data. Working through the SSH configuration helped me understand how Git operations work under the hood and why port mapping is necessary when dealing with system services. The data persistence testing validated that our volume configuration was correct and that user data would survive container restarts.
-
-Most importantly, this project demonstrated the iterative nature of infrastructure deployment. Each troubleshooting step - from environment variables to health checks to clone protocols - built upon the previous one, reinforcing the problem-solving mindset essential for DevOps work. The successful deployment of a fully functional Git server that I can use for my own projects is incredibly rewarding and proves these concepts in practice.
