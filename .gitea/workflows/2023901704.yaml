@@ -36,10 +36,21 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
       
-      - name: Run tests
+      - name: Run tests with coverage
         run: |
           cd movie-rating-api
           mvn test
+      
+      - name: Display coverage summary
+        run: |
+          cd movie-rating-api
+          echo "=== Test Coverage Report ==="
+          if [ -f target/site/jacoco/index.html ]; then
+            echo "✅ Coverage report generated successfully at: target/site/jacoco/index.html"
+            echo "View the HTML report for detailed coverage information"
+          else
+            echo "⚠️  Warning: Coverage report not found"
+          fi
 
   package:
     name: Package

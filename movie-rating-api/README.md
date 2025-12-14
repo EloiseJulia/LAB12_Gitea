@@ -30,6 +30,22 @@ The project uses JUnit 5 and an in-memory H2 database for testing.
 mvn test
 ```
 
+#### Generate Test Coverage Report
+
+The project uses JaCoCo to generate test coverage reports. To generate a coverage report locally:
+
+```bash
+mvn test jacoco:report
+```
+
+The HTML coverage report will be generated at: `target/site/jacoco/index.html`
+
+Open the HTML file in your browser to view detailed coverage information including:
+- Line coverage
+- Branch coverage
+- Method coverage
+- Class coverage
+
 ### 2. Run Application with Docker
 
 Before starting the application, configure environment variables:
@@ -64,8 +80,12 @@ The Continuous Integration pipeline is triggered automatically on every push.
 ### Pipeline Stages
 
 * **Build:** Compiles the Java source code using Maven.
-* **Test:** Runs all unit and integration tests.
+* **Test:** Runs all unit and integration tests and generates JaCoCo coverage report.
 * **Package:** Builds the executable JAR and the Docker image.
+
+#### Test Coverage Report
+
+The CI/CD pipeline automatically generates a test coverage report using JaCoCo during the Test stage. The coverage report is available in the pipeline artifacts at `movie-rating-api/target/site/jacoco/index.html`.
 
 ## 💡 Architecture Decisions & Assumptions
 
