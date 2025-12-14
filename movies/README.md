@@ -50,6 +50,13 @@ docker compose up --build
 - Frontend: http://localhost:5173
 - API base: http://localhost:8081 (swagger: http://localhost:8081/swagger-ui/index.html)
 
+### Swagger Auth How-To
+1) In Swagger UI, call `POST /api/auth/token` with body `{ "username": "user", "password": "password" }` (or `admin`/`admin`).
+2) Copy only the `token` value from the response (do not include the `Bearer ` prefix).
+3) Click the top-right **Authorize** button, paste the token into `bearerAuth` and confirm.
+4) Now `POST /api/ratings` and other protected endpoints will include the `Authorization: Bearer <token>` header automatically.
+5) If you rotate `APP_JWT_SECRET` or restart containers, obtain a fresh token and re-authorize.
+
 ## CI/CD (Gitea Actions)
 - Workflow: `.gitea/workflows/2023905324.yaml` (branch `2023905324`).
 - Stages:
