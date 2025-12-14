@@ -1,8 +1,10 @@
-name: Movie API CI/CD
+name: Movie API CI/CD Pipeline
+# Updated workflow file
 
 on:
   push:
-    branches: ["*"]
+    branches:
+      - 2023905941
     paths:
       - 'movie-api/**'
 
@@ -12,17 +14,18 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        uses: https://gitea.com/actions/checkout@main
-
-      - name: Set up JDK 17
-        uses: https://gitea.com/actions/setup-java@main
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
+        run: |
+          if [ ! -d ".git" ]; then
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          else
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
+            git checkout ${{ gitea.ref_name }}
+          fi
+      
       - name: Build with Maven
         working-directory: movie-api
-        run: ./mvnw compile -DskipTests
+        run: mvn clean compile -DskipTests
 
   test:
     name: Test
@@ -30,17 +33,22 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        uses: https://gitea.com/actions/checkout@main
-
-      - name: Set up JDK 17
-        uses: https://gitea.com/actions/setup-java@main
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
+        run: |
+          if [ ! -d ".git" ]; then
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          else
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
+            git checkout ${{ gitea.ref_name }}
+          fi
+      
       - name: Run tests
         working-directory: movie-api
-        run: ./mvnw test
+        run: mvn test
+      
+      - name: Generate JaCoCo report
+        working-directory: movie-api
+        run: mvn jacoco:report || echo "JaCoCo report generation skipped"
 
   package:
     name: Package
@@ -48,22 +56,37 @@ jobs:
     needs: test
     steps:
       - name: Checkout code
-        uses: https://gitea.com/actions/checkout@main
-
-      - name: Set up JDK 17
-        uses: https://gitea.com/actions/setup-java@main
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Build JAR
-        working-directory: movie-api
-        run: ./mvnw package -DskipTests
-
+        run: |
+          if [ ! -d ".git" ]; then
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          else
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
+            git checkout ${{ gitea.ref_name }}
+          fi
+      
+      - name: Check Docker
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
+        run: |
+          # 等待 Docker 可用
+          for i in {1..30}; do
+            if docker ps > /dev/null 2>&1; then
+              echo "Docker is ready"
+              break
+            fi
+            echo "Waiting for Docker... ($i/30)"
+            sleep 1
+          done
+          docker --version
+          docker ps
+      
       - name: Build Docker image
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
         working-directory: movie-api
         run: |
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully"
+          echo "Docker image built successfully: movie-api:latest and movie-api:${{ gitea.sha }}"
 
