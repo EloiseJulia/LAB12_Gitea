@@ -6,12 +6,13 @@ networks:
 volumes:
   postgres_data:
   gitea_data:
+  runner_data:
 
 services:
   db:
     image: postgres:15-alpine
     container_name: gitea_db
-    restart: always
+    # restart: always
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -29,7 +30,7 @@ services:
   gitea:
     image: gitea/gitea:latest
     container_name: gitea_app
-    restart: always
+    # restart: always
     environment:
       - USER_UID=${USER_UID}
       - USER_GID=${USER_GID}
@@ -52,3 +53,20 @@ services:
         condition: service_healthy
     networks:
       - gitea-network
+
+  runner:
+    image: gitea/act_runner:latest
+    container_name: gitea_runner
+    # restart: always
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=N2Y6yetweUMeEvQy5XEPs0M2w8PEvzR3cnYQ7fs4
+      - GITEA_RUNNER_NAME=exam-runner
+      - GITEA_RUNNER_LABELS=self-hosted,ubuntu-latest
+    volumes:
+      - runner_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - gitea-network
+    depends_on:
+      - gitea
