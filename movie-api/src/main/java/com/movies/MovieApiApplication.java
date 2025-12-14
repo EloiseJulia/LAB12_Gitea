@@ -23,7 +23,7 @@ public class MovieApiApplication {
      * - All NOT NULL fields are explicitly set (PostgreSQL safe)
      */
     @Bean
-    @Profile("!test") // 不在 test 环境执行（CI / mvn test 安全）
+    @Profile("!test") 
     public CommandLineRunner initData(
             MovieRepository movieRepository,
             RatingRepository ratingRepository

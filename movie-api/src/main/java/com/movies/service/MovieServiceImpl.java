@@ -35,18 +35,17 @@ public class MovieServiceImpl implements MovieService {
     @Transactional
     public Rating addRating(Long movieId, Rating rating) {
 
-        // ✅ 1. 评分合法性校验（解决 CI 失败的关键）
+
         if (rating.getScore() < 0) {
             throw new RuntimeException("Rating score cannot be negative");
         }
 
-        // ✅ 2. 校验电影是否存在
+
         Movie movie = movieRepository.findById(movieId)
                 .orElseThrow(() ->
                         new RuntimeException("Movie not found with id: " + movieId)
                 );
 
-        // ✅ 3. 关联电影并保存评分
         rating.setMovie(movie);
         return ratingRepository.save(rating);
     }

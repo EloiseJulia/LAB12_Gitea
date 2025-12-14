@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test") // 使用 H2
+@ActiveProfiles("test") 
 class MovieControllerTest {
 
     @Autowired

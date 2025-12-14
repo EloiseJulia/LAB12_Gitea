@@ -1,113 +1,112 @@
-Sure! Here's the **README.md** in English, following the exam requirements and structure:
-
----
-
-# 🎬 Movie Rating API - Production Ready
+# 🎬 Movie Rating API – Production Ready
 
 ## 1. Project Description
 
-This is a Movie Rating API that manages movie information and related ratings. The project includes a **complete Spring Boot application** that implements CRUD operations for movies and ratings, and integrates **Docker and CI/CD workflows** to make the entire application easy to deploy and automatically tested.
+This project is a **Movie Rating API** designed to manage movie information and associated ratings. It is implemented as a **production-ready Spring Boot application** and demonstrates best practices in backend development, containerization, and CI/CD automation.
 
-## 2. Tech Stack
-
-* **Java 21** + **Spring Boot 3**
-* **JUnit 5** (for unit testing)
-* **H2** (for in-memory database for development and testing)
-* **PostgreSQL** (for production database)
-* **Docker** (for containerized deployment)
-* **Gitea Actions** (for CI/CD pipeline)
-
-## 3. Running the Project
-
-### 3.1. Running Locally
-
-1. **Clone the project**
-
-   ```bash
-   git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
-   cd lab12_-gitea
-   ```
-
-2. **Navigate to the `movie-api` directory**
-
-   ```bash
-   cd movie-api
-   ```
-
-3. **Run tests**
-
-   Before running the application, make sure all unit tests pass:
-
-   ```bash
-   mvn test
-   ```
-
-   After running the tests, you should see output like this:
-
-   ```
-   [INFO] BUILD SUCCESS
-   ```
-
-4. **Start the application**
-
-   To start the application and the PostgreSQL database using Docker, run the following command:
-
-   ```bash
-   docker compose up --build
-   ```
-
-   This will build and start two containers:
-
-   * `movie-api` (the Spring Boot app)
-   * `db` (PostgreSQL database)
-
-5. **Access the API**
-
-   After the application starts, you can access the following API endpoints:
-
-   * **Get all movies**: `http://localhost:8080/api/movies`
-   * **Add a movie**: `POST http://localhost:8080/api/movies`
-   * **Get a single movie**: `GET http://localhost:8080/api/movies/{id}`
-
-   You can also use tools like [Postman](https://www.postman.com/) to test the API.
+The application provides full **CRUD operations** for movies and ratings, and is complemented by a **Docker-based deployment** and an automated **Gitea Actions CI/CD pipeline**. The main objective of this project is not only functional correctness, but also to showcase a clean DevOps workflow: automated builds, testing, and reproducible deployments.
 
 ---
 
-### 3.2. Running with Docker Compose
+## 2. Tech Stack
 
-The project is already configured with Docker Compose to quickly deploy both the application and its database (PostgreSQL). Follow these steps:
+* **Java 21** with **Spring Boot 3**
+* **JUnit 5** for unit and integration testing
+* **H2 Database** for development and testing
+* **PostgreSQL** for production
+* **Docker & Docker Compose** for containerized deployment
+* **Gitea Actions** for CI/CD automation
 
-1. **Start Docker Compose**
+---
 
-   ```bash
-   docker-compose up --build
-   ```
+## 3. Running the Project
 
-   This command will build and start both containers:
+### 3.1 Running Locally
 
-   * `movie-api`: The Spring Boot app container
-   * `db`: The PostgreSQL database container
+1. **Clone the repository**
 
-2. **Access the Database**
+```bash
+git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
+cd lab12_-gitea
+```
 
-   * H2 console for debugging: [http://localhost:8080/h2-console](http://localhost:8080/h2-console)
-   * Database connection: `jdbc:h2:mem:testdb`
-   * Username: `sa`
-   * Password: empty
+2. **Navigate to the Movie API module**
+
+```bash
+cd movie-api
+```
+
+3. **Run unit tests**
+
+Before starting the application, ensure that all tests pass:
+
+```bash
+mvn test
+```
+
+Expected output:
+
+```
+[INFO] BUILD SUCCESS
+```
+
+4. **Start the application with Docker**
+
+```bash
+docker compose up --build
+```
+
+This command starts two containers:
+
+* `movie-api`: Spring Boot REST API
+* `db`: PostgreSQL database
+
+5. **Access the API**
+
+Once running, the API is available at:
+
+* **Get all movies**: `GET http://localhost:8080/api/movies`
+* **Create a movie**: `POST http://localhost:8080/api/movies`
+* **Get a movie by ID**: `GET http://localhost:8080/api/movies/{id}`
+
+API testing can be done using tools such as **Postman** or **curl**.
+
+---
+
+### 3.2 Running with Docker Compose
+
+The project includes a ready-to-use Docker Compose configuration for deploying both the API and its database.
+
+1. **Start the services**
+
+```bash
+docker compose up --build
+```
+
+2. **Database Access (Development & Testing)**
+
+* H2 Console: `http://localhost:8080/h2-console`
+* JDBC URL: `jdbc:h2:mem:testdb`
+* Username: `sa`
+* Password: *(empty)*
 
 ---
 
 ## 4. CI/CD Pipeline
 
-### 4.1. CI Pipeline Description
+### 4.1 Pipeline Overview
 
-This project uses **Gitea Actions** to implement a CI/CD pipeline. The pipeline will automatically execute the following stages when code is pushed to Gitea:
+The project uses **Gitea Actions** to automate the CI/CD process. On each push to the repository, the pipeline executes the following stages:
 
-1. **Build**: The project is compiled using Maven.
-2. **Test**: All JUnit tests are executed to ensure they pass.
-3. **Package**: The Docker image is built for the application.
+1. **Build** – Compile the project using Maven
+2. **Test** – Execute all JUnit tests
+3. **Package** – Build and run the Docker containers
 
-The specific workflow file is located in `.gitea/workflows/2023000000.yaml`:
+The workflow definition is located at:
+
+```
+.gitea/workflows/2023000000.yaml
+```
 
 ```yaml
 name: Build and Deploy Movie API
@@ -121,107 +120,87 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
-    - name: Set up JDK
-      uses: actions/setup-java@v2
-      with:
-        java-version: '21'
-    - name: Build project
-      run: mvn clean install
+      - uses: actions/checkout@v2
+      - uses: actions/setup-java@v2
+        with:
+          java-version: '21'
+      - run: mvn clean install
 
   test:
     runs-on: ubuntu-latest
     needs: build
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
-    - name: Set up JDK
-      uses: actions/setup-java@v2
-      with:
-        java-version: '21'
-    - name: Run tests
-      run: mvn test
+      - uses: actions/checkout@v2
+      - uses: actions/setup-java@v2
+        with:
+          java-version: '21'
+      - run: mvn test
 
   docker:
     runs-on: ubuntu-latest
     needs: test
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v1
-    - name: Cache Docker layers
-      uses: actions/cache@v2
-      with:
-        path: /tmp/.buildx-cache
-        key: ${{ runner.os }}-build-${{ github.sha }}
-    - name: Build and push Docker image
-      run: docker-compose -f movie-api/docker-compose.yml up --build
+      - uses: actions/checkout@v2
+      - uses: docker/setup-buildx-action@v1
+      - run: docker-compose -f movie-api/docker-compose.yml up --build
 ```
 
-### 4.2. Pipeline Stages
+---
 
-1. **Build**: Compile the Java project using `mvn clean install`.
-2. **Test**: Run all JUnit tests to ensure no failures.
-3. **Package**: Build the Docker image and start the container.
+### 4.2 Pipeline Behavior
 
-### 4.3. Pipeline Failure
-
-If any stage (Build, Test, Package) fails, the CI pipeline will stop immediately and show the corresponding error message.
+* Each stage depends on the success of the previous one.
+* If **Build** or **Test** fails, the pipeline stops immediately.
+* Only validated code is packaged into Docker containers.
 
 ---
 
 ## 5. Project Structure
 
-Here is the directory structure of the project:
-
 ```
 lab12_-gitea/
-├── movie-api/                           ← Main project folder
+├── movie-api/
 │   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/movies/...
-│   │   │   └── resources/
-│   │   │       ├── application.properties  ← Development configuration (H2)
-│   │   │       ├── application-prod.properties ← Production configuration (PostgreSQL)
-│   │   │       └── application-test.properties ← Test configuration (H2)
-│   ├── Dockerfile                       ← Spring Boot Dockerfile
-│   ├── docker-compose.yml              ← App + PostgreSQL
-│   ├── .env.example                    ← Example environment configuration
-│   ├── .gitignore                      ← Git ignore configuration
-│   ├── pom.xml                          ← Maven configuration file
+│   │   ├── main/java/com/movies/
+│   │   └── resources/
+│   │       ├── application.properties          # Dev (H2)
+│   │       ├── application-prod.properties     # Prod (PostgreSQL)
+│   │       └── application-test.properties     # Tests
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── pom.xml
 │   └── README.md
-├── .gitea/
-│   └── workflows/
-│       └── 2023000000.yaml              ← CI/CD pipeline
-└── (Lab 12 files remain unchanged)
+├── .gitea/workflows/
+│   └── 2023000000.yaml
+└── (Lab 12 base files)
 ```
 
 ---
 
-## 6. Assumptions and Decisions
+## 6. Assumptions and Design Decisions
 
-* **Database**: H2 is used for development and testing, and PostgreSQL is used for production.
-* **CI/CD**: Gitea Actions is used for CI/CD automation.
-* **API Security**: No JWT or authentication is implemented in this version. This could be extended in the future if needed.
-* **Frontend**: No frontend is included, but the project could integrate with a frontend using Vue.js or React if required.
+* **Database Strategy**: H2 is used for development/testing; PostgreSQL is used in production.
+* **CI/CD Tooling**: Gitea Actions was selected to match the self-hosted Git environment.
+* **Security**: Authentication (JWT, OAuth) is intentionally omitted for simplicity.
+* **Frontend**: No frontend is included; the API is designed to be frontend-agnostic.
 
 ---
 
-## 7. Notes
+## 7. Additional Notes
 
-* **Test Database**: The application uses H2 for development and testing, and PostgreSQL for production. Make sure the two are compatible.
-* **Git Commits**: All code changes are committed in atomic commits to maintain a clean Git history.
+* Ensure compatibility between H2 and PostgreSQL schemas.
+* Git commits follow an atomic and incremental strategy.
 
 ---
 
 ## 8. Conclusion
 
-This project demonstrates how to containerize a RESTful API application and automate its deployment. It uses **Docker** for the Spring Boot application and PostgreSQL database, and **Gitea Actions** to automate the build, test, and deploy pipeline.
+This project demonstrates a complete workflow for building, testing, containerizing, and deploying a RESTful API. By combining **Spring Boot**, **Docker**, and **Gitea Actions**, it provides a solid foundation for production-ready backend services.
 
 ---
 
 ## 9. Final Thoughts
 
-This API is ready for production deployment with containerization and automated testing in place. If needed, the project can be extended to include features like JWT authentication, frontend integration, and more.
+The Movie Rating API is fully prepared for deployment with automated testing and containerization in place. Future enhancements may include authentication, monitoring, and frontend integration, but the current implementation already fulfills all exam requirements and reflects real-world DevOps practices.

@@ -10,6 +10,6 @@ class MovieApiApplicationTests {
 
     @Test
     void contextLoads() {
-        // 验证 Spring Context 能启动
+
     }
 }
