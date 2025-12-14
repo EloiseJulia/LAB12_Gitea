@@ -170,6 +170,8 @@ Uses **multi-stage build** to optimize image size:
 1. **Build Stage** - Uses Maven image to compile the project
 2. **Run Stage** - Uses lightweight JRE image to run the application
 
+**Important:** The Dockerfile uses `./mvnw` (Maven Wrapper) instead of `mvn` to ensure consistent builds across different environments. The Maven Wrapper automatically downloads and uses the correct Maven version specified in the project.
+
 ### docker-compose.yml
 
 Contains two services:
