@@ -18,10 +18,8 @@ public class ExceptionTest {
     
     @Test
     void getNonExistentMovie_ShouldReturnNotFoundError() throws Exception {
-        // 使用明显不存在的ID
         long nonExistentId = 999999L;
         
-        // Act & Assert
         mockMvc.perform(get("/api/movies/{id}", nonExistentId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
@@ -31,14 +29,11 @@ public class ExceptionTest {
     
     @Test
     void addRatingWithInvalidData_ShouldReturnBadRequest() throws Exception {
-        // 先创建一个电影
-        // 这里我们不需要实际创建，因为测试会失败在验证阶段
-        
-        // Act & Assert - 使用无效的数据
         String invalidJson = "{\"movieId\":null,\"userName\":\"A\",\"stars\":6}";
         
         mockMvc.perform(post("/api/ratings")
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .contentType(java.util.Objects.requireNonNull(
+        org.springframework.http.MediaType.APPLICATION_JSON))
                 .content(invalidJson))
                 .andExpect(status().isBadRequest());
     }

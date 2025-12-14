@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@SuppressWarnings("null")
 public class RatingServiceTest {
     
     @Mock
@@ -43,7 +44,6 @@ public class RatingServiceTest {
     
     @Test
     void addRating_WithValidRequest_ShouldCreateAndReturnRating() {
-        // Arrange
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(1L);
         request.setUserName("TestUser");
@@ -57,22 +57,19 @@ public class RatingServiceTest {
             return rating;
         });
         
-        // Act
         RatingResponse response = ratingService.addRating(request);
         
-        // Assert
         assertNotNull(response);
         assertEquals("TestUser", response.getUserName());
         assertEquals(5, response.getStars());
         assertEquals("Great movie!", response.getComment());
         assertEquals(1L, response.getMovieId());
         verify(movieRepository, times(1)).findById(1L);
-        verify(ratingRepository, times(1)).save(any(Rating.class));
+        verify(ratingRepository, times(1)).save(any(Rating.class)); 
     }
     
     @Test
     void addRating_WithNonExistentMovie_ShouldThrowMovieNotFoundException() {
-        // Arrange
         AddRatingRequest request = new AddRatingRequest();
         request.setMovieId(999L);
         request.setUserName("TestUser");
@@ -80,7 +77,6 @@ public class RatingServiceTest {
         
         when(movieRepository.findById(999L)).thenReturn(Optional.empty());
         
-        // Act & Assert
         assertThrows(MovieNotFoundException.class, () -> {
             ratingService.addRating(request);
         });
@@ -90,15 +86,12 @@ public class RatingServiceTest {
     
     @Test
     void getRatingsByMovieId_WithValidMovie_ShouldReturnRatings() {
-        // Arrange
         when(movieRepository.existsById(1L)).thenReturn(true);
         when(ratingRepository.findByMovieIdOrderByCreatedAtDesc(1L))
             .thenReturn(Collections.emptyList());
         
-        // Act
         var ratings = ratingService.getRatingsByMovieId(1L);
         
-        // Assert
         assertNotNull(ratings);
         assertTrue(ratings.isEmpty());
         verify(movieRepository, times(1)).existsById(1L);

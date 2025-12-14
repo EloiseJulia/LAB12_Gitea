@@ -23,28 +23,20 @@ public class MovieControllerTest {
     private MovieRepository movieRepository;
     
     private Long movieId1;
-    private Long movieId2;
     
     @BeforeEach
     void setUp() {
-        // 清空数据库
         movieRepository.deleteAll();
         
-        // 创建测试电影并保存
         Movie movie1 = new Movie("Inception", "Christopher Nolan", 2010, "Sci-Fi");
         Movie movie2 = new Movie("The Godfather", "Francis Ford Coppola", 1972, "Drama");
         
-        Movie savedMovie1 = movieRepository.save(movie1);
-        Movie savedMovie2 = movieRepository.save(movie2);
-        
-        // 动态获取ID
-        movieId1 = savedMovie1.getId();
-        movieId2 = savedMovie2.getId();
+        movieId1 = movieRepository.save(movie1).getId();
+        movieRepository.save(movie2);
     }
     
     @Test
     void getAllMovies_ShouldReturnAllMovies() throws Exception {
-        // Act & Assert
         mockMvc.perform(get("/api/movies"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
@@ -54,7 +46,6 @@ public class MovieControllerTest {
     
     @Test
     void getMovieById_WithValidId_ShouldReturnMovie() throws Exception {
-        // Act & Assert - 使用动态获取的ID
         mockMvc.perform(get("/api/movies/{id}", movieId1))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Inception"))
@@ -65,16 +56,13 @@ public class MovieControllerTest {
     
     @Test
     void getMovieById_WithInvalidId_ShouldReturnNotFound() throws Exception {
-        // 使用不存在的ID
         long nonExistentId = 999L;
-        // Act & Assert
         mockMvc.perform(get("/api/movies/{id}", nonExistentId))
                 .andExpect(status().isNotFound());
     }
     
     @Test
     void getMoviesByGenre_ShouldReturnFilteredMovies() throws Exception {
-        // Act & Assert
         mockMvc.perform(get("/api/movies")
                 .param("genre", "Sci-Fi"))
                 .andExpect(status().isOk())

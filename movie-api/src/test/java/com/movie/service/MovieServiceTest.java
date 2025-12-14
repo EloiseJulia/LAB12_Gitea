@@ -42,14 +42,11 @@ public class MovieServiceTest {
     
     @Test
     void getMovieById_WithValidId_ShouldReturnMovie() {
-        // Arrange
         when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
         when(ratingRepository.findByMovieId(1L)).thenReturn(Collections.emptyList());
         
-        // Act
         MovieResponse response = movieService.getMovieById(1L);
         
-        // Assert
         assertNotNull(response);
         assertEquals("Inception", response.getTitle());
         assertEquals("Christopher Nolan", response.getDirector());
@@ -60,10 +57,8 @@ public class MovieServiceTest {
     
     @Test
     void getMovieById_WithInvalidId_ShouldThrowMovieNotFoundException() {
-        // Arrange
         when(movieRepository.findById(999L)).thenReturn(Optional.empty());
         
-        // Act & Assert
         assertThrows(MovieNotFoundException.class, () -> {
             movieService.getMovieById(999L);
         });
@@ -72,17 +67,14 @@ public class MovieServiceTest {
     
     @Test
     void getAverageRating_WithRatings_ShouldCalculateCorrectly() {
-        // Arrange
         Rating rating1 = new Rating(movie, "User1", 5, "Excellent");
         Rating rating2 = new Rating(movie, "User2", 3, "Good");
         
         when(movieRepository.existsById(1L)).thenReturn(true);
         when(ratingRepository.findByMovieId(1L)).thenReturn(Arrays.asList(rating1, rating2));
         
-        // Act
         Double average = movieService.getAverageRating(1L);
         
-        // Assert
         assertNotNull(average);
         assertEquals(4.0, average);
         verify(ratingRepository, times(1)).findByMovieId(1L);
