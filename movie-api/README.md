@@ -17,8 +17,8 @@ bash
 git clone https://gitee.com/professor_baptiste/lab12_-gitea.git
 cd lab12_-gitea/movie-api
 
-# Switch to your branch (use your student ID)
-git checkout 2023000000
+# Switch to your branch 
+git checkout 2023903992
 
 # Configure environment
 cp .env.example .env
