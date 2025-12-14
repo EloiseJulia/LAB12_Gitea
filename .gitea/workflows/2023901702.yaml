@@ -22,24 +22,24 @@ jobs:
           # Backup original sources.list
           cp /etc/apt/sources.list /etc/apt/sources.list.bak || true
           
-          # Replace all Ubuntu sources with Aliyun mirror
-          sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          # Replace all Ubuntu sources with Aliyun mirror (more comprehensive pattern)
+          sed -i -E 's|(http|https)://[^/]*\.(archive|security|ports)\.ubuntu\.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           
           # Also replace sources in sources.list.d directory
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i -E 's|(http|https)://[^/]*\.(archive|security|ports)\.ubuntu\.com|https://mirrors.aliyun.com|g' {} \; || true
+          
+          # Remove or disable problematic ports.ubuntu.com sources if they still exist
+          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
           
           echo "Installing prerequisites..."
-          apt-get update -qq
+          apt-get update -qq || {
+            echo "First update failed, retrying after additional cleanup..."
+            # Additional cleanup and retry
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            apt-get update -qq
+          }
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
             ca-certificates \
             wget \
@@ -116,24 +116,24 @@ jobs:
           # Backup original sources.list
           cp /etc/apt/sources.list /etc/apt/sources.list.bak || true
           
-          # Replace all Ubuntu sources with Aliyun mirror
-          sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          # Replace all Ubuntu sources with Aliyun mirror (more comprehensive pattern)
+          sed -i -E 's|(http|https)://[^/]*\.(archive|security|ports)\.ubuntu\.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           
           # Also replace sources in sources.list.d directory
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i -E 's|(http|https)://[^/]*\.(archive|security|ports)\.ubuntu\.com|https://mirrors.aliyun.com|g' {} \; || true
+          
+          # Remove or disable problematic ports.ubuntu.com sources if they still exist
+          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
           
           echo "Installing prerequisites..."
-          apt-get update -qq
+          apt-get update -qq || {
+            echo "First update failed, retrying after additional cleanup..."
+            # Additional cleanup and retry
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            apt-get update -qq
+          }
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
             ca-certificates \
             wget \
