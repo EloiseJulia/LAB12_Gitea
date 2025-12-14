@@ -1,12 +1,8 @@
-name: Movie API CI/CD Pipeline
-# Updated workflow file
+name: Movie API CI/CD
 
 on:
   push:
-    branches:
-      - 2023905941
-    paths:
-      - 'movie-api/**'
+    branches: ["*"]
 
 jobs:
   build:
@@ -15,17 +11,11 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          if [ ! -d ".git" ]; then
-            git clone --depth 1 --branch ${{ gitea.ref_name }} \
-              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-          else
-            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
-            git checkout ${{ gitea.ref_name }}
-          fi
-      
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
       - name: Build with Maven
-        working-directory: movie-api
-        run: mvn clean compile -DskipTests
+        run: mvn compile -DskipTests
 
   test:
     name: Test
@@ -34,21 +24,11 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          if [ ! -d ".git" ]; then
-            git clone --depth 1 --branch ${{ gitea.ref_name }} \
-              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-          else
-            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
-            git checkout ${{ gitea.ref_name }}
-          fi
-      
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
       - name: Run tests
-        working-directory: movie-api
         run: mvn test
-      
-      - name: Generate JaCoCo report
-        working-directory: movie-api
-        run: mvn jacoco:report || echo "JaCoCo report generation skipped"
 
   package:
     name: Package
@@ -57,36 +37,15 @@ jobs:
     steps:
       - name: Checkout code
         run: |
-          if [ ! -d ".git" ]; then
-            git clone --depth 1 --branch ${{ gitea.ref_name }} \
-              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
-          else
-            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
-            git checkout ${{ gitea.ref_name }}
-          fi
-      
-      - name: Check Docker
-        env:
-          DOCKER_HOST: unix:///var/run/docker.sock
-        run: |
-          # 等待 Docker 可用
-          for i in {1..30}; do
-            if docker ps > /dev/null 2>&1; then
-              echo "Docker is ready"
-              break
-            fi
-            echo "Waiting for Docker... ($i/30)"
-            sleep 1
-          done
-          docker --version
-          docker ps
-      
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build JAR
+        run: mvn package -DskipTests
+
       - name: Build Docker image
-        env:
-          DOCKER_HOST: unix:///var/run/docker.sock
-        working-directory: movie-api
         run: |
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully: movie-api:latest and movie-api:${{ gitea.sha }}"
+          echo "Docker image built successfully"
 
