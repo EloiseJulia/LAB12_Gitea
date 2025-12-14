@@ -21,11 +21,22 @@ jobs:
           echo "Configuring APT mirror to Aliyun..."
           # Backup original sources.list
           cp /etc/apt/sources.list /etc/apt/sources.list.bak || true
-          # Replace with Aliyun mirror
+          
+          # Replace all Ubuntu sources with Aliyun mirror
           sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          
+          # Also replace sources in sources.list.d directory
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
           
           echo "Installing prerequisites..."
           apt-get update -qq
@@ -104,11 +115,22 @@ jobs:
           echo "Configuring APT mirror to Aliyun..."
           # Backup original sources.list
           cp /etc/apt/sources.list /etc/apt/sources.list.bak || true
-          # Replace with Aliyun mirror
+          
+          # Replace all Ubuntu sources with Aliyun mirror
           sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          
+          # Also replace sources in sources.list.d directory
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|http://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i 's|https://.*ports.ubuntu.com|https://mirrors.aliyun.com|g' {} \; || true
           
           echo "Installing prerequisites..."
           apt-get update -qq
