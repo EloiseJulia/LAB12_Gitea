@@ -299,5 +299,3 @@ movie-api/
 5. **Testing**: Contract testing with Pact, performance testing
 
 ---
-
-**Note**: This project was developed as a final exam for System Administration & DevOps course, demonstrating production-ready development practices including testing, containerization, and CI/CD automation.
