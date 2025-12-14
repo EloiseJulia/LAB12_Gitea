@@ -94,8 +94,13 @@ jobs:
         timeout-minutes: 5
         run: |
           set -e
+          echo "Cleaning up ports.ubuntu.com sources before Maven installation..."
+          # Clean up ports.ubuntu.com sources at the start
+          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          
           echo "Installing Maven..."
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
             echo "Maven installation failed, cleaning up ports.ubuntu.com and retrying..."
             # Clean up ports.ubuntu.com sources before retry
             sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
@@ -106,7 +111,7 @@ jobs:
               find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
               apt-get update -qq
             }
-            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
           }
           
           echo "Verifying Maven installation..."
@@ -206,8 +211,13 @@ jobs:
         timeout-minutes: 5
         run: |
           set -e
+          echo "Cleaning up ports.ubuntu.com sources before Maven installation..."
+          # Clean up ports.ubuntu.com sources at the start
+          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          
           echo "Installing Maven..."
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
             echo "Maven installation failed, cleaning up ports.ubuntu.com and retrying..."
             # Clean up ports.ubuntu.com sources before retry
             sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
@@ -218,7 +228,7 @@ jobs:
               find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
               apt-get update -qq
             }
-            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
           }
           
           echo "Verifying Maven installation..."
@@ -260,7 +270,12 @@ jobs:
       - name: Setup Maven
         run: |
           set -e
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+          echo "Cleaning up ports.ubuntu.com sources before Maven installation..."
+          # Clean up ports.ubuntu.com sources at the start
+          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
             echo "Maven installation failed, cleaning up ports.ubuntu.com and retrying..."
             # Clean up ports.ubuntu.com sources before retry
             sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
@@ -271,7 +286,7 @@ jobs:
               find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
               apt-get update -qq
             }
-            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
           }
           mvn -version
 
