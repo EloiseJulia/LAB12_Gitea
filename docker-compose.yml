@@ -90,13 +90,12 @@ services:
 volumes:
   gitea_postgres_data: # PostgreSQL database files
   gitea_data: # Gitea repositories and configuration
-  act_runner_data:
-    # Act Runner data and cache
+  act_runner_data: # Act Runner data and cache
 
-    # ==============================================================
-    # Network Definition
-    # ==============================================================
-    # Shared network for all services to communicate
+# ==============================================================
+# Network Definition
+# ==============================================================
+# Shared network for all services to communicate
 networks:
   gitea-network:
     driver: bridge
