@@ -24,6 +24,7 @@ docker compose up --build
 - Trigger: push to branch `2023900902`
 - Stages: Build (mvn compile) → Test (mvn test) → Package (mvn package -DskipTests + docker build)
 - Workflow: `.gitea/workflows/2023900902.yaml`
+- Note: When self-hosting Gitea/Act runner in containers, avoid `localhost` for checkout; use a host-reachable URL/IP for `gitea.server_url` (e.g., `http://<host-ip>:3000`), otherwise the runner cannot reach Gitea.
 
 ## Requirements
 - JDK 21
