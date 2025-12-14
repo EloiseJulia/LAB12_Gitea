@@ -8,7 +8,8 @@ jobs:
   build:
     name: Build
     runs-on: self-hosted
-    container: maven:3.9-eclipse-temurin-21
+    container:
+      image: maven:3.9-eclipse-temurin-21
       network: lab12-work_gitea-net
     timeout-minutes: 10
     steps:
@@ -23,7 +24,8 @@ jobs:
   test:
     name: Test
     runs-on: self-hosted
-    container: maven:3.9-eclipse-temurin-21
+    container:
+      image: maven:3.9-eclipse-temurin-21
       network: lab12-work_gitea-net
     timeout-minutes: 10
     needs: build
@@ -39,7 +41,8 @@ jobs:
   package:
     name: Package and Build Docker Image
     runs-on: self-hosted
-    container: maven:3.9-eclipse-temurin-21
+    container:
+      image: maven:3.9-eclipse-temurin-21
       network: lab12-work_gitea-net
     timeout-minutes: 15
     needs: test
