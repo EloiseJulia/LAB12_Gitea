@@ -20,12 +20,20 @@ jobs:
           sudo killall unattended-upgr || true
           sudo rm -f /var/lib/dpkg/lock*
 
-      - name: Full build, test, Docker build and integration test
+      - name: Build and test
         run: |
           cd movie-api
-          chmod +x mvnw || true
+          chmod +x mvnw
           ./mvnw -B clean verify
+
+      - name: Build Docker image
+        run: |
+          cd movie-api
           docker build -t movie-api:latest .
+
+      - name: Integration test
+        run: |
+          cd movie-api
           docker compose up -d
           sleep 30
           curl -f http://localhost:8080/actuator/health || exit 1
