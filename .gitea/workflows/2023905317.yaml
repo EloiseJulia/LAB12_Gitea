@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ... (保持开头不变)
       - name: 🚀 Complete CI/CD Pipeline
         run: |
           # 定义工作目录和 Gitea URL
@@ -24,20 +25,20 @@ jobs:
           echo "Force-Cloning from: $GITEA_PULL_URL"
           
           # 1. Git Clone (已修复网络解析问题)
-          # 清理目录内容，避免权限问题
           echo "Cleaning up directory content..."
           rm -rf ${WORK_DIR}/*
           git clone $GITEA_PULL_URL ${WORK_DIR}
           
+          # 修复 cd 路径问题：先进入克隆的目标目录
+          cd ${WORK_DIR}
+          
           # 2. 安装 Java 和 Maven (依赖 VM DNS 修复后的下载速度)
           echo "Installing Java and Maven..."
-          cd ${WORK_DIR}
-          # 切换到项目根目录
           apt-get update -y && apt-get install -y openjdk-17-jdk maven
           
           # 3. 编译 & 测试 (Test Stage)
           # 切换到项目子目录
-          cd ${WORK_DIR}/movie-api
+          cd movie-api
           
           echo "Starting Maven Build and Unit/Integration Tests..."
           # 使用 test profile 运行测试，连接 H2 内存数据库
