@@ -8,7 +8,7 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'moviedb')\gexec
 -- Connect to the database
 \c moviedb
 
--- --------------  兼容 PG 15 的用户创建 BEGIN --------------
+
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'movie_app') THEN
@@ -32,7 +32,7 @@ BEGIN
     END IF;
 END
 $$;
--- --------------  兼容 PG 15 的用户创建 END   --------------
+
 
 -- Grant privileges
 GRANT CONNECT ON DATABASE moviedb TO movie_app;
@@ -44,7 +44,7 @@ GRANT USAGE ON SCHEMA public TO movie_app;
 GRANT USAGE ON SCHEMA public TO movie_readonly;
 GRANT ALL PRIVILEGES ON SCHEMA public TO movie_migrator;
 
--- Create tables（以下与原文件完全一致，仅省略展示，实际保留）
+-- Create tables
 CREATE TABLE IF NOT EXISTS users (
     id BIGSERIAL PRIMARY KEY,
     username VARCHAR(20) UNIQUE NOT NULL,

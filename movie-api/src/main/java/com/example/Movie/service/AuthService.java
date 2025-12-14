@@ -63,7 +63,7 @@ public class AuthService {
         // Generate JWT token
         String jwt = jwtTokenUtil.generateToken(authentication);
 
-        // Get user details - 这里需要 UserDetailsImpl 类
+        // Get user details - 
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
         List<String> roles = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)

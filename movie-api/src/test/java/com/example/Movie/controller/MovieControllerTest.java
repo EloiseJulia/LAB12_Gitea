@@ -29,13 +29,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * 纯 Web 层单元测试，无 JPA，无 Security。
+ *  Web 
  */
 @WebMvcTest(controllers = MovieController.class)
 @ActiveProfiles("test")
-@Import({MovieController.class, GlobalExceptionHandler.class}) // 关键
-@ContextConfiguration(classes = MovieController.class) // 只加载控制器
-@AutoConfigureMockMvc(addFilters = false)          // 关键：禁用所有过滤器
+@Import({MovieController.class, GlobalExceptionHandler.class}) 
+@ContextConfiguration(classes = MovieController.class) 
+@AutoConfigureMockMvc(addFilters = false)          
 class MovieControllerTest {
 
     @Autowired private MockMvc mockMvc;
@@ -43,7 +43,7 @@ class MovieControllerTest {
 
     @MockBean private MovieService movieService;
 
-    /* ---------- 以下所有测试方法保持原样 ---------- */
+    
     @Test
     void testGetAllMovies_Success() throws Exception {
         MovieResponse resp = new MovieResponse(

@@ -48,7 +48,7 @@ public class MovieService {
         if (!movieRepository.existsByIdAndDeletedFalse(movieId)) {
             throw new MovieNotFoundException(movieId);
         }
-        /* 关键修复：只统计未删除的评分 */
+        
         Double average = ratingRepository.calculateAverageRating(movieId);
         return average != null ? Math.round(average * 100.0) / 100.0 : 0.0;
     }

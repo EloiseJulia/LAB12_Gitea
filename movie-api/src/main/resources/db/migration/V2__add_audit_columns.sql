@@ -5,7 +5,7 @@
 -- ============================================
 
 --------------------------------------------------
--- 1. 给 users 表加审计列（仅当列不存在时）
+-- 1. 
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
@@ -22,7 +22,7 @@ BEGIN
 END $$;
 
 --------------------------------------------------
--- 2. 给 roles 表加审计列（仅当列不存在时）
+-- 2. 
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
@@ -39,17 +39,17 @@ BEGIN
 END $$;
 
 --------------------------------------------------
--- 3. 全文搜索索引（movies 表真实存在即可）
+-- 3. 
 CREATE INDEX IF NOT EXISTS idx_movies_search
 ON movies USING gin(to_tsvector('english', coalesce(title,'') || ' ' || coalesce(director,'') || ' ' || coalesce(genre,'')));
 
 --------------------------------------------------
--- 4. 全文搜索索引（ratings.comment 存在即可）
+-- 4. 
 CREATE INDEX IF NOT EXISTS idx_ratings_comment_search
 ON ratings USING gin(to_tsvector('english', coalesce(comment,'')));
 
 --------------------------------------------------
--- 5. 计算电影平均评分的函数（无副作用，可重复创建）
+-- 5. 
 CREATE OR REPLACE FUNCTION calculate_average_rating(movie_id BIGINT)
 RETURNS DECIMAL AS $$
 DECLARE
@@ -63,7 +63,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 --------------------------------------------------
--- 6. 电影统计视图（先删物化视图，再删普通视图，再创建）
+-- 6. 
 DROP MATERIALIZED VIEW IF EXISTS movie_statistics CASCADE;
 DROP VIEW IF EXISTS movie_statistics CASCADE;
 CREATE VIEW movie_statistics AS
@@ -83,7 +83,7 @@ LEFT JOIN ratings r ON m.id = r.movie_id
 GROUP BY m.id, m.title;
 
 --------------------------------------------------
--- 7. 用户统计视图（同样先删再建）
+-- 7. 
 DROP MATERIALIZED VIEW IF EXISTS user_statistics CASCADE;
 DROP VIEW IF EXISTS user_statistics CASCADE;
 CREATE VIEW user_statistics AS

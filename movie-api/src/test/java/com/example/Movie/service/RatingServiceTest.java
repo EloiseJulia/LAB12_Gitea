@@ -321,7 +321,7 @@ public class RatingServiceTest {
         when(ratingRepository.findById(ratingId)).thenReturn(Optional.of(testRating));
         when(authentication.getName()).thenReturn("testuser");
         
-        // 使用 doReturn() 替代 when().thenReturn() 来解决泛型问题
+        
         doReturn(Collections.emptyList()).when(authentication).getAuthorities();
         
         when(ratingRepository.save(any(Rating.class))).thenReturn(testRating);
@@ -347,7 +347,7 @@ public class RatingServiceTest {
         when(ratingRepository.findById(ratingId)).thenReturn(Optional.of(testRating));
         when(authentication.getName()).thenReturn("admin");
         
-        // 使用 doReturn() 并明确指定类型
+        
         List<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
         doReturn(authorities).when(authentication).getAuthorities();
@@ -388,7 +388,7 @@ public class RatingServiceTest {
         when(ratingRepository.findById(ratingId)).thenReturn(Optional.of(testRating));
         when(authentication.getName()).thenReturn("differentuser");
         
-        // 使用 doReturn() 替代 when().thenReturn() 来解决泛型问题
+        
         doReturn(Collections.emptyList()).when(authentication).getAuthorities();
 
         // Act & Assert

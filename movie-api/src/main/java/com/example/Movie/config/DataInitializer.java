@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Component
-@Profile({"!test", "!docker"})   // 测试 & CI docker 阶段都不初始化
+@Profile({"!test", "!docker"})   
 public class DataInitializer implements CommandLineRunner {
 
     private final RoleRepository roleRepository;

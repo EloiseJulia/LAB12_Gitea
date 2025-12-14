@@ -25,7 +25,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // Find user by email and not deleted
     Optional<User> findByEmailAndDeletedFalse(String email);
     
-    // Find user by ID and not deleted - 添加这个方法
+    // Find user by ID and not deleted 
     Optional<User> findByIdAndDeletedFalse(Long id);
     
     // Check if username exists

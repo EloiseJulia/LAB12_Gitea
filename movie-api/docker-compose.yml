@@ -66,17 +66,17 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-redispass}
       JWT_SECRET: ${JWT_SECRET:-MovieRatingAPISecretKeyForJWTTokenGenerationWithMinimum256BitsLength}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8080}
-      # 关键修复：让外挂配置文件变成“可选”
+      
       SPRING_CONFIG_IMPORT: "optional:file:/app/config/application-prod.properties"
     ports:
       - "${APP_PORT:-8080}:8080"
-      - "8082:8080"   # ← 新增 H2 控制台映射
+      - "8082:8080"   
     volumes:
       - ./logs:/app/logs
-      - ./config:/app/config        # 保留空目录，方便后续
+      - ./config:/app/config        
     networks:
       - movie-network
-    healthcheck:                    # 用 HTTP 而非 HTTPS
+    healthcheck:                 
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
       timeout: 10s

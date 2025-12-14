@@ -25,7 +25,7 @@ scrape_configs:
     metrics_path: '/actuator/prometheus'
     scrape_interval: 10s
     static_configs:
-      # 修改这行：从 movie-api:8080 改为 app:8080（docker-compose中的服务名）
+      
       - targets: ['app:8080']
         labels:
           application: 'movie-api'
@@ -57,12 +57,3 @@ scrape_configs:
       - targets: ['nginx-exporter:9113']
     metrics_path: '/stub_status'
 
-# Remote write configuration (optional, for long-term storage)
-# 注释掉这两行，因为您没有 Thanos 服务
-# remote_write:
-#   - url: "http://thanos-receive:10908/api/v1/receive"
-
-# Remote read configuration (optional)
-# 注释掉这两行
-# remote_read:
-#   - url: "http://thanos-query:10904/api/v1/read"

@@ -1,411 +1,508 @@
-Gitea Deployment
-
-Student: Tracy
+Movie Rating API - Production Ready
 Student ID: 2023905331
-Date: 2025-11-28
-Project Description
+Submission Date: December 2025,12,14
 
-This project successfully deploys a self-hosted Gitea Git server with PostgreSQL database using Docker Compose. Gitea provides GitHub-like functionality for code hosting and collaboration, while maintaining full control over your data and infrastructure. The deployment includes web UI access, SSH-based Git operations, persistent data storage, and production-ready configuration.
-Architecture
-System Components
+🎬 Project Overview
+Movie Rating API is a comprehensive RESTful application built with Spring Boot that allows users to browse movies, rate them, and view ratings from other users. The system includes JWT-based authentication, role-based authorization, and a modern microservices architecture with containerized deployment.
 
-    Gitea Application: Git server with web interface (port 3000) and SSH access (port 2222)
+🏗️ Architecture
+The application follows a modern three-tier architecture:
 
-    PostgreSQL Database: Metadata storage (internal only, port 5432)
+Frontend: Vue.js SPA with Vuex state management and Vue Router
 
-    Persistent Volumes:
+Backend: Spring Boot REST API with JWT authentication
 
-        gitea-data: Git repositories and Gitea configuration
+Data Layer: PostgreSQL database with Redis caching
 
-        postgres-data: Database tables and metadata
+Monitoring: Prometheus + Grafana for metrics and monitoring
 
-    Custom Network: gitea-network for secure service communication
+Infrastructure: Docker Compose for container orchestration
 
-Port Mapping Strategy
-Service	Container Port	Host Port	Purpose
-Gitea Web	3000	3000	Web interface access
-Gitea SSH	22	2222	Git operations via SSH
-PostgreSQL	5432	(none)	Internal database access
-Deployment Instructions
+text
+┌─────────────────────────────────────────────────────────────────────┐
+│                        User Interface Layer                          │
+│                    Vue.js Frontend (movie-frontend)                  │
+└───────────────────────┬─────────────────────────────────────────────┘
+                        │ HTTP/HTTPS
+┌───────────────────────▼─────────────────────────────────────────────┐
+│                       Application Layer                               │
+│            Spring Boot REST API with JWT Authentication              │
+└───────────────────────┬─────────────────────────────────────────────┘
+                        │ JDBC / Redis
+┌───────────────────────▼─────────────────────────────────────────────┐
+│                        Data Layer                                    │
+│         PostgreSQL (Primary) ───── Redis (Cache/Session)            │
+└───────────────────────┬─────────────────────────────────────────────┘
+                        │
+┌───────────────────────▼─────────────────────────────────────────────┐
+│                      Monitoring Layer                                │
+│           Prometheus ────────────── Grafana                         │
+└─────────────────────────────────────────────────────────────────────┘
+🚀 Quick Start
 Prerequisites
+Java 17 or later
 
-    Docker Engine 20.10+
+Maven 3.8+
 
-    Docker Compose 2.0+
+Docker 20.10+ and Docker Compose 2.0+
 
-    Git client
+Node.js 16+ (for frontend development only)
 
-    SSH client
-
-    Web browser
-
-Step 1: Project Setup
+Running Tests Locally
 bash
+# Navigate to project root
+cd movie-api
 
-# Clone the repository
-git clone [repository-url]
-cd lab12-work
+# Run all tests
+mvn test
 
-# Verify all required files are present
-ls -la
+# Run tests with coverage report
+mvn clean test jacoco:report
 
-Step 2: Environment Configuration
+# View test coverage report
+open target/site/jacoco/index.html
+Test coverage includes:
+
+MovieService: 3+ unit tests
+
+RatingService: 3+ unit tests
+
+MovieController: 2+ integration tests
+
+Exception handling: 2+ error scenario tests
+
+Running with Docker Compose
 bash
-
-# Create environment file from template
+# 1. Copy environment template
 cp .env.example .env
 
-# Edit with secure passwords
-nano .env
+# 2. Edit .env file with your configuration (optional)
+# The default values should work for development
 
-Important: Generate strong passwords using:
+# 3. Build and start all services
+docker-compose up --build
+
+# 4. Access the application
+# Frontend: http://localhost:3000
+# Backend API: https://localhost:8080
+# API Documentation: https://localhost:8080/swagger-ui.html
+# PostgreSQL Admin: http://localhost:5050
+# Redis Commander: http://localhost:8081
+# Prometheus: http://localhost:9090
+# Grafana: http://localhost:3001 (admin/grafana123)
+
+# 5. Stop all services
+docker-compose down
+Default Credentials:
+
+Admin User: admin / Admin123!
+
+PostgreSQL Admin: admin@movieapi.com / admin123
+
+Grafana: admin / grafana123
+
+📚 API Documentation
+Authentication Endpoints
+Method	Endpoint	Description	Authentication
+POST	/api/auth/register	Register new user	Public
+POST	/api/auth/login	Login and get JWT token	Public
+GET	/api/auth/me	Get current user info	Authenticated
+POST	/api/auth/change-password	Change password	Authenticated
+POST	/api/auth/deactivate	Deactivate account	Authenticated
+Movie Endpoints
+Method	Endpoint	Description	Role Required
+GET	/api/movies	Get all movies	Public
+GET	/api/movies/{id}	Get movie by ID	Public
+GET	/api/movies/{id}/average	Get average rating	Public
+GET	/api/movies/search?query=...	Search movies	Authenticated
+GET	/api/movies/genre/{genre}	Filter by genre	Authenticated
+GET	/api/movies/trending	Get trending movies	Authenticated
+POST	/api/movies	Create movie	ADMIN
+PUT	/api/movies/{id}	Update movie	ADMIN
+DELETE	/api/movies/{id}	Delete movie	ADMIN
+Rating Endpoints
+Method	Endpoint	Description	Role Required
+POST	/api/ratings	Add rating	Authenticated
+GET	/api/ratings/movie/{movieId}	Get ratings by movie	Public
+GET	/api/ratings/my-ratings	Get user's ratings	Authenticated
+PUT	/api/ratings/{ratingId}	Update rating	Owner
+DELETE	/api/ratings/{ratingId}	Delete rating	Owner or ADMIN
+GET	/api/ratings/recent	Get recent ratings	Public
+🧪 Testing Strategy
+Unit Tests
+MovieServiceTest: Tests movie business logic including creation, updates, and deletion
+
+RatingServiceTest: Tests rating operations and validation
+
+AuthServiceTest: Tests authentication and authorization logic
+
+Integration Tests
+MovieControllerTest: Tests REST endpoints for movie operations
+
+Test configuration uses H2 in-memory database
+
+All tests are independent with proper mocking
+
+Test Coverage Requirements
+Minimum 80% line coverage for service layer
+
+All critical paths tested including edge cases
+
+Error scenarios and validation thoroughly tested
+
+🔄 CI/CD Pipeline
+Pipeline Stages
+yaml
+Pipeline Structure:
+1. Build Stage
+   - Maven dependency resolution
+   - Source code compilation
+   - Docker image preparation
+
+2. Test Stage
+   - Unit tests execution
+   - Integration tests execution
+   - JaCoCo coverage report generation
+   - Test failure stops pipeline
+
+3. Package Stage
+   - Docker image build
+   - Image validation
+   - Push to registry (optional)
+Pipeline Configuration
+Location: .gitea/workflows/[student-id].yaml
+
+Triggers: Push to student branch
+
+Environment: Uses Maven cache for faster builds
+
+Artifacts: Test reports and coverage data
+
+🐳 Docker Configuration
+Multi-Service Architecture
+The Docker Compose stack includes:
+
+Application Service (app)
+
+Multi-stage Docker build
+
+Spring Boot application
+
+Production profile with SSL enabled
+
+Health checks configured
+
+Database Service (postgres)
+
+PostgreSQL 15 with Alpine base
+
+Persistent volume for data
+
+Health check with pg_isready
+
+Initial schema via Flyway migrations
+
+Cache Service (redis)
+
+Redis 7 with authentication
+
+Append-only file persistence
+
+Health monitoring
+
+Monitoring Services
+
+Prometheus for metrics collection
+
+Grafana for visualization
+
+Pre-configured dashboards
+
+Admin Tools
+
+pgAdmin for database management
+
+Redis Commander for cache inspection
+
+Environment Configuration
+Secrets Management: Environment variables with .env file
+
+Profile-based Configuration: Separate properties for dev/test/prod
+
+SSL Configuration: Self-signed certificates for HTTPS
+
+CORS Configuration: Whitelisted origins for security
+
+📁 Project Structure
+text
+movie-api/
+├── src/main/java/com/example/Movie/
+│   ├── config/           # Configuration classes
+│   ├── controller/       # REST controllers
+│   ├── service/         # Business logic
+│   ├── repository/      # Data access layer
+│   ├── model/          # JPA entities
+│   ├── dto/            # Data transfer objects
+│   ├── exception/      # Custom exceptions
+│   └── security/       # Security components
+├── src/test/java/      # Test classes
+├── src/main/resources/
+│   ├── application.properties      # Default config
+│   ├── application-prod.properties # Production config
+│   └── db/migration/   # Flyway migration scripts
+├── movie-frontend/     # Vue.js frontend application
+├── monitoring/         # Prometheus & Grafana configs
+├── scripts/           # Deployment and DB scripts
+└── docker-compose.yml # Multi-container orchestration
+🔒 Security Features
+JWT Authentication
+
+Token-based stateless authentication
+
+Configurable expiration times
+
+Refresh token mechanism
+
+Role-Based Access Control
+
+Three roles: USER, ADMIN, MODERATOR
+
+Method-level security annotations
+
+Custom security expressions
+
+Input Validation
+
+Bean Validation annotations
+
+Custom validators for business rules
+
+Global exception handling
+
+SSL/TLS Encryption
+
+HTTPS enabled by default
+
+Self-signed certificates for development
+
+Configurable for production certificates
+
+📊 Monitoring & Observability
+Metrics Collection
+Spring Boot Actuator: Health checks and metrics
+
+Micrometer: Application metrics
+
+Prometheus: Time-series data collection
+
+Grafana: Visualization and dashboards
+
+Available Dashboards
+Application Metrics: Request rates, error rates, response times
+
+JVM Metrics: Memory usage, GC activity, thread states
+
+Database Metrics: Connection pool, query performance
+
+System Metrics: CPU, memory, disk usage
+
+Logging
+Structured logging with log levels
+
+Log rotation and archiving
+
+Separate log files for different environments
+
+🛠️ Development Setup
+Backend Development
 bash
+# Clone the repository
+git clone <repository-url>
+cd movie-api
 
-openssl rand -base64 24 | tr -dc 'a-zA-Z0-9' | cut -c1-32
+# Build with Maven
+mvn clean install
 
-Step 3: Service Deployment
+# Run with development profile
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+Frontend Development
 bash
+cd movie-frontend
 
-# Validate Docker Compose configuration
-docker compose config
+# Install dependencies
+npm install
 
-# Deploy services in background
-docker compose up -d
+# Run development server
+npm run serve
 
-# Monitor deployment status
-docker compose ps
-
-# View real-time logs
-docker compose logs -f
-
-Step 4: Initial Gitea Setup
-
-    Access Web Interface: Open http://localhost:3000 in your browser
-
-    Complete Installation:
-
-        Database settings should be pre-configured
-
-        Verify SSH server domain: localhost
-
-        Verify SSH server port: 2222
-
-        Verify Gitea URL: http://localhost:3000/
-
-    Register Admin Account:
-
-        Username: admin (recommended)
-
-        Email: Use a valid email address
-
-        Password: Set a strong password (different from database password)
-
-Step 5: SSH Configuration
+# Build for production
+npm run build
+Database Migrations
 bash
+# Manual migration (if needed)
+mvn flyway:migrate -Dflyway.configFiles=src/main/resources/application.properties
+🤝 Assumptions & Decisions
+Technical Decisions
+PostgreSQL over H2 for Production:
 
-# Generate SSH key pair (if not exists)
-ssh-keygen -t ed25519 -C "your_email@example.com"
+H2 used only for testing
 
-# Display public key
-cat ~/.ssh/id_ed25519.pub
+PostgreSQL chosen for production robustness and features
 
-Add SSH Key to Gitea:
+Redis Caching Strategy:
 
-    Log into Gitea web interface
+Cache eviction on data modification
 
-    Click user avatar → "Settings"
+Time-based expiration for read-heavy operations
 
-    Navigate to "SSH/GPG Keys" → "Add Key"
+Separate cache configurations for dev/prod
 
-    Paste your public key and set a title
+Soft Delete Implementation:
 
-    Click "Add Key"
+All entities support soft delete with deleted flag
 
-Step 6: Verification Testing
+Audit columns for tracking create/update/delete times
+
+Cascade soft delete for related entities
+
+Container Orchestration:
+
+Docker Compose chosen for simplicity and reproducibility
+
+Health checks for all critical services
+
+Named volumes for data persistence
+
+Frontend-Backend Separation:
+
+Separate Docker containers for frontend and backend
+
+Nginx reverse proxy in frontend container
+
+CORS configured for secure cross-origin requests
+
+Security Decisions
+JWT over Session Cookies:
+
+Stateless authentication for scalability
+
+Mobile-friendly token-based approach
+
+Configurable token expiration
+
+Environment-Based Configuration:
+
+Secrets managed via environment variables
+
+Separate SSL certificates per environment
+
+Production-specific security hardening
+
+Role-Based Design:
+
+Fine-grained permission control
+
+Moderator role for content management
+
+Admin role for system administration
+
+🧪 Test Coverage Report
+The project includes comprehensive test coverage with JaCoCo integration. To view the coverage report:
+
 bash
+# Generate report
+mvn jacoco:report
 
-# Test SSH authentication
-ssh -T git@localhost -p 2222
-# Expected: "Hi there, admin! You've successfully authenticated..."
+# Open report in browser
+open target/site/jacoco/index.html
+Coverage targets:
 
-# Test web accessibility
-curl -I http://localhost:3000
-# Expected: HTTP 200 or 302
+Service Layer: 85% line coverage
 
-# Test SSH port
-nc -zv localhost 2222
-# Expected: Connection succeeded
+Controller Layer: 70% line coverage
 
-Testing
-Comprehensive Test Suite
-Web Interface Test
+Critical Paths: 100% coverage
+
+Exception Handling: All custom exceptions tested
+
+📈 Performance Considerations
+Database Optimization:
+
+Indexed foreign keys and search columns
+
+Query optimization for frequently accessed data
+
+Connection pooling with HikariCP
+
+Caching Strategy:
+
+Redis for frequently accessed data
+
+Cache invalidation on write operations
+
+Configurable TTL based on data volatility
+
+API Performance:
+
+Pagination for large result sets
+
+Lazy loading for relationships
+
+Compression for API responses
+
+🚨 Troubleshooting
+Common Issues
+Port Conflicts
+
+text
+Error: Port already in use
+Solution: Check running containers: docker ps
+         Stop conflicting services or change ports in .env
+Database Connection Issues
+
+text
+Error: Connection refused
+Solution: Ensure PostgreSQL container is healthy
+         Check credentials in .env file
+SSL Certificate Errors
+
+text
+Error: SSL handshake failed
+Solution: For development, accept self-signed certificate
+         For production, replace keystore.p12 with valid certificate
+Memory Issues
+
+text
+Error: OutOfMemoryError
+Solution: Increase Docker memory allocation
+         Adjust JVM heap size in Dockerfile
+Debug Commands
 bash
+# Check container status
+docker-compose ps
 
-# Test HTTP response
-curl -s -o /dev/null -w "HTTP Status: %{http_code}\n" http://localhost:3000
+# View logs
+docker-compose logs -f app
 
-SSH Connectivity Test
-bash
+# Check database connectivity
+docker-compose exec postgres pg_isready -U postgres
 
-# Test SSH service
-timeout 5s ssh -T -o ConnectTimeout=4 git@localhost -p 2222
-echo "SSH Exit Code: $?"
-
-Git Operations Test
-bash
-
-# Create and test a repository
-git clone ssh://git@localhost:2222/admin/test-repo.git
-cd test-repo
-echo "# Test Project" > README.md
-git add README.md
-git config user.email "admin@example.com"
-git config user.name "admin"
-git commit -m "Initial commit"
-git push origin main
-
-Data Persistence Test
-bash
-
-# Verify data survives container restarts
-docker compose down
-docker compose up -d
-sleep 30
-git clone ssh://git@localhost:2222/admin/test-repo.git /tmp/persistence-test
-ls -la /tmp/persistence-test/
-
-Health Monitoring
-bash
-
-# Check container health status
-docker compose ps
+# Access application shell
+docker-compose exec app sh
 
 # Monitor resource usage
-docker compose top
+docker stats
+📝 License
+This project is developed for educational purposes as part of the System Administration & DevOps course.
 
-# Inspect volumes
-docker volume ls | grep lab12-work
+🙏 Acknowledgments
+Spring Boot team for the excellent framework
 
-Troubleshooting
-Common Issues and Solutions
-Issue 1: Database Connection Failures
+Docker team for containerization tools
 
-Symptoms:
+Vue.js team for the frontend framework
 
-    Gitea container restarting continuously
+Course instructors for guidance and support
 
-    Logs show "dial tcp: lookup db" errors
+Note: This project is a demonstration of production-ready API development with modern DevOps practices including containerization, CI/CD, monitoring, and comprehensive testing.
 
-Root Cause: Gitea starting before PostgreSQL is ready
-
-Solution:
-yaml
-
-# In docker-compose.yml
-depends_on:
-  db:
-    condition: service_healthy
-healthcheck:
-  test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-  interval: 10s
-  timeout: 5s
-  retries: 5
-
-Issue 2: SSH Authentication Failures
-
-Symptoms:
-
-    "Permission denied (publickey)" errors
-
-    SSH connection timeout
-
-Root Cause: Incorrect SSH key configuration or port mapping
-
-Solution:
-bash
-
-# Verify SSH key format
-ssh-keygen -l -f ~/.ssh/id_ed25519.pub
-
-# Test SSH connection with verbose output
-ssh -T -v git@localhost -p 2222
-
-# Check port mapping
-docker compose ps | grep 2222
-
-Issue 3: Port Conflicts
-
-Symptoms:
-
-    "Bind for 0.0.0.0:3000 failed: port is already allocated"
-
-Root Cause: Other services using the same ports
-
-Solution:
-bash
-
-# Identify process using port
-sudo lsof -i :3000
-
-# Alternative: Use different ports in docker-compose.yml
-ports:
-  - "3001:3000"  # Change host port
-
-Debugging Commands
-bash
-
-# Check container logs
-docker compose logs gitea
-docker compose logs db
-
-# Inspect container networking
-docker compose exec gitea ping db
-docker compose exec gitea cat /etc/hosts
-
-# Check environment variables
-docker compose exec gitea env | grep GITEA
-
-# Verify volume mounts
-docker compose exec gitea ls -la /data
-
-Security Considerations
-Implemented Security Measures
-
-    Network Security:
-
-        PostgreSQL database not exposed to host
-
-        Custom bridge network for service isolation
-
-        SSH service on non-standard port (2222)
-
-    Access Control:
-
-        Strong password requirements for all services
-
-        SSH key-based authentication
-
-        Container running as non-root user (UID 1000)
-
-    Data Protection:
-
-        Environment variables for sensitive configuration
-
-        Persistent volumes with proper ownership
-
-        Regular backup capability through volume mounts
-
-    Configuration Security:
-
-        .env file excluded from version control
-
-        Health checks for service reliability
-
-        Read-only mounts for system files
-
-Security Best Practices
-bash
-
-# Regular security maintenance
-docker compose pull    # Update to latest images
-docker scan gitea/gitea:latest  # Security vulnerability scan
-
-# Backup procedures
-docker compose down
-tar -czf backup-$(date +%Y%m%d).tar.gz volumes/
-
-What I Learned
-Technical Skills Gained
-
-    Multi-Container Application Deployment:
-
-        Successfully orchestrated multiple services using Docker Compose
-
-        Implemented service dependencies and health checks
-
-        Configured custom networks for secure inter-service communication
-
-    Production-Ready Configuration:
-
-        Designed and implemented persistent storage strategies
-
-        Configured complex port mappings for web and SSH services
-
-        Established proper service restart policies and health monitoring
-
-    Troubleshooting and Debugging:
-
-        Developed systematic approach to diagnosing container networking issues
-
-        Learned to interpret Docker logs and health check results
-
-        Gained experience in resolving service dependency problems
-
-    Security Implementation:
-
-        Applied security best practices for container deployment
-
-        Implemented proper secret management using environment variables
-
-        Configured secure SSH access with key-based authentication
-
-DevOps Principles Applied
-
-This project demonstrated critical DevOps principles in practice:
-
-    Infrastructure as Code: Entire deployment defined in version-controlled configuration files
-
-    Automated Health Monitoring: Built-in health checks ensure service reliability
-
-    Disaster Recovery: Persistent volumes enable quick recovery from failures
-
-    Documentation-Driven Development: Comprehensive documentation ensures reproducibility
-
-Real-World Application
-
-The skills acquired through this deployment are directly applicable to production environments:
-
-    Self-hosted Git servers for enterprise use
-
-    Multi-service application architecture
-
-    Container-based deployment strategies
-
-    Continuous integration/delivery pipeline foundations
-
-Maintenance and Operations
-Routine Operations
-bash
-
-# Start/stop services
-docker compose start
-docker compose stop
-
-# Update services
-docker compose pull
-docker compose up -d
-
-# Clean up resources
-docker compose down -v  # Warning: removes volumes
-
-Monitoring Commands
-bash
-
-# Resource usage
-docker compose top
-
-# Log monitoring
-docker compose logs --tail=50 gitea
-
-# Volume usage
-docker system df -v
-
-Conclusion
-
-This Gitea deployment provides a fully functional, self-hosted Git server with enterprise-grade features. The architecture is scalable, secure, and maintainable, serving as an excellent foundation for team collaboration and version control operations.
-
-All components have been tested and verified for production use, with proper documentation for ongoing maintenance and troubleshooting.
-
-Deployment Verified: ✅ All systems operational
-Last Tested: 2025-11-28
-Test Results: 100% successful across all test cases

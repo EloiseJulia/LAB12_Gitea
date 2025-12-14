@@ -102,7 +102,7 @@ public class AuthServiceTest {
         SecurityContextHolder.setContext(securityContext);
     }
 
-    /* ----------------------------- 测试方法 ----------------------------- */
+    
 
     @Test
     void testAuthenticateUser_Success() {
@@ -131,7 +131,7 @@ public class AuthServiceTest {
 
         when(authentication.getName()).thenReturn("testuser");
         when(userRepository.findByUsernameAndDeletedFalse("testuser")).thenReturn(Optional.of(testUser));
-        // 关键修复：第二个参数必须是用户当前密码哈希值 "encodedPassword"
+        
         when(passwordEncoder.matches(eq("oldPassword"), eq("encodedPassword"))).thenReturn(true);
         when(passwordEncoder.encode("newPassword")).thenReturn("encodedNewPassword");
         when(userRepository.save(any(User.class))).thenReturn(testUser);

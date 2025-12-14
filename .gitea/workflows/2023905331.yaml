@@ -1,7 +1,7 @@
 # *************************************************************
 #  Movie Rating API  –  Final Exam CI/CD
-#  阶段：Build → Test → Package（Docker）
-#  零 GitHub 依赖 · Gitea-native · PowerShell 续行反引号
+#  Build → Test → Package（Docker）
+
 # *************************************************************
 
 name: Movie API CI/CD Pipeline
@@ -30,12 +30,12 @@ jobs:
         run: mvn clean compile -B
 
   # ----------------------------------------------------------------
-  #  Stage 2 : Test  (单元 & 集成测试)
+  #  Stage 2 : Test  
   # ----------------------------------------------------------------
   test:
     name: Test
     runs-on: self-hosted
-    needs: build          # 前一阶段通过才执行
+    needs: build          
     steps:
       - name: Checkout code
         run: |
@@ -44,20 +44,20 @@ jobs:
 
       - name: Run JUnit Tests
         working-directory: movie-api
-        run: mvn test -B                        # 失败即 pipeline 停
+        run: mvn test -B                       
 
       - name: Generate Test Report
         working-directory: movie-api
         run: mvn jacoco:report -B
-        # 可选：后续把 target/site/jacoco 目录当制品保存
+       
 
   # ----------------------------------------------------------------
-  #  Stage 3 : Package  (Docker 镜像)
+  #  Stage 3 : Package  (Docker )
   # ----------------------------------------------------------------
   package:
     name: Package
     runs-on: self-hosted
-    needs: test           # 测试通过才打包
+    needs: test          
     steps:
       - name: Checkout code
         run: |

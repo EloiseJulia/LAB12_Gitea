@@ -8,8 +8,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * 专门用于MovieRatingApiApplicationTests和MovieApiIntegrationTest的测试配置
- * 放在test目录下，不会影响主代码编译
+ * 
+
  */
 @TestConfiguration
 public class MovieRatingTestConfig {
@@ -28,7 +28,7 @@ public class MovieRatingTestConfig {
     @Bean
     @Primary
     public UsernamePasswordAuthenticationFilter mockJwtFilter() {
-        // 返回一个不进行任何认证的过滤器
+        
         return new UsernamePasswordAuthenticationFilter();
     }
 }
