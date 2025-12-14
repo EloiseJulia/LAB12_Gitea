@@ -2,6 +2,8 @@ package com.example.movie.controller;
 
 import com.example.movie.dto.AddRatingRequest;
 import com.example.movie.dto.RatingResponse;
+import com.example.movie.repository.MovieRepository;
+import com.example.movie.repository.RatingRepository;
 import com.example.movie.service.RatingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -9,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -22,6 +26,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(RatingController.class)
+@TestPropertySource(properties = {
+    "spring.jpa.hibernate.ddl-auto=none",
+    "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration"
+})
+@WithMockUser
 class RatingControllerTest {
 
     @Autowired
@@ -29,6 +38,12 @@ class RatingControllerTest {
 
     @MockBean
     private RatingService ratingService;
+    
+    @MockBean
+    private MovieRepository movieRepository;
+    
+    @MockBean
+    private RatingRepository ratingRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -44,7 +59,8 @@ class RatingControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
+                .content(objectMapper.writeValueAsString(request))
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1L))
                 .andExpect(jsonPath("$.userName").value("Test User"))
@@ -63,7 +79,8 @@ class RatingControllerTest {
 
         // Act & Assert
         mockMvc.perform(get("/api/ratings/movie/1")
-                .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON)
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(1L))
