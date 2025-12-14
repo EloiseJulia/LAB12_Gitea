@@ -16,6 +16,9 @@ services:
       # Database data persistence - stores all PostgreSQL data
       - gitea_postgres_data:/var/lib/postgresql/data
 
+    networks:
+      - gitea-network
+
     # Healthcheck ensures database is ready before Gitea starts
     # Uses pg_isready to verify PostgreSQL accepts connections
     healthcheck:
@@ -44,6 +47,9 @@ services:
       # Gitea data persistence - stores repositories, config, and logs
       - gitea_data:/data
 
+    networks:
+      - gitea-network
+
     # Critical: Gitea depends on database health status
     # Ensures PostgreSQL is ready before starting Gitea
     depends_on:
@@ -63,13 +69,16 @@ services:
       GITEA_INSTANCE_URL: http://gitea:3000
       GITEA_RUNNER_REGISTRATION_TOKEN: ${RUNNER_TOKEN}
       GITEA_RUNNER_NAME: default-runner
-      GITEA_RUNNER_LABELS: ubuntu-latest:docker://node:16-bullseye,ubuntu-22.04:docker://node:16-bullseye,self-hosted:docker://catthehacker/ubuntu:act-latest
+      GITEA_RUNNER_LABELS: ubuntu-latest:docker://eclipse-temurin:21-jdk-jammy,ubuntu-22.04:docker://eclipse-temurin:21-jdk-jammy,self-hosted:docker://eclipse-temurin:21-jdk-jammy
 
     volumes:
       # Runner data persistence
       - act_runner_data:/data
       # Docker socket for running containers
       - /var/run/docker.sock:/var/run/docker.sock
+
+    networks:
+      - gitea-network
 
     depends_on:
       - gitea
@@ -81,4 +90,14 @@ services:
 volumes:
   gitea_postgres_data: # PostgreSQL database files
   gitea_data: # Gitea repositories and configuration
-  act_runner_data: # Act Runner data and cache
+  act_runner_data:
+    # Act Runner data and cache
+
+    # ==============================================================
+    # Network Definition
+    # ==============================================================
+    # Shared network for all services to communicate
+networks:
+  gitea-network:
+    driver: bridge
+    name: gitea-network
