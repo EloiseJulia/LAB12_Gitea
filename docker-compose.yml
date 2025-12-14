@@ -2,6 +2,7 @@ version: "3.8"
 
 networks:
   gitea-network:
+    name: exam-network  # Explicitly named so CI jobs can attach to it
 
 volumes:
   postgres_data:
