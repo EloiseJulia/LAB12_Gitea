@@ -1,0 +1,102 @@
+name: Movie API CI/CD
+
+on:
+  push:
+    branches: 2023900903
+
+jobs:
+  build:
+    name: Build
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Check Java and Maven versions
+        run: |
+          echo "=== 环境信息检查 ==="
+          echo "Java版本:"
+          java -version
+          echo "Javac版本:"
+          javac -version 2>/dev/null || echo "javac not found"
+          echo "JAVA_HOME环境变量:"
+          echo $JAVA_HOME
+          echo "Maven版本:"
+          mvn -version
+          echo "当前目录:"
+          pwd
+          ls -la
+
+      - name: Set up Java 21
+        run: |
+          # 查找Java 21的安装路径
+          JAVA_21_PATH=$(find /usr/lib/jvm -name "*21*" -type d | head -1)
+          if [ -z "$JAVA_21_PATH" ]; then
+            JAVA_21_PATH=$(find /opt -name "*jdk*21*" -type d | head -1)
+          fi
+          if [ -n "$JAVA_21_PATH" ]; then
+            echo "找到Java 21安装路径: $JAVA_21_PATH"
+            export JAVA_HOME=$JAVA_21_PATH
+            export PATH=$JAVA_HOME/bin:$PATH
+            echo "JAVA_HOME设置为: $JAVA_HOME"
+          else
+            echo "警告: 未找到Java 21,尝试安装..."
+            # 根据系统类型安装Java 21
+            if [ -f /etc/debian_version ]; then
+              sudo apt-get update
+              sudo apt-get install -y openjdk-21-jdk
+            elif [ -f /etc/redhat-release ]; then
+              sudo yum install -y java-21-openjdk-devel
+            fi
+          fi
+
+
+      - name: Build with Maven
+        run: |
+          cd movie-api
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
+          mvn compile -DskipTests
+
+  test:
+    name: Test
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Run tests
+        run: |
+          cd movie-api
+          mvn test
+
+  package:
+    name: Package
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Build JAR
+        run: |
+          cd movie-api
+          mvn package -DskipTests
+
+      - name: Build Docker image
+        run: |
+          cd movie-api
+          docker build -t movie-api:latest .
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully"
+
+          
+
+
+
