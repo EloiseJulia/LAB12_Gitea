@@ -1,0 +1,57 @@
+### 1. Get all movies (core endpoint - retrieve full movie list)
+GET http://localhost:8080/api/movies
+Content-Type: application/json
+
+### 2. Get movie by ID (single resource query - validate unique movie retrieval)
+GET http://localhost:8080/api/movies/1
+Content-Type: application/json
+
+### 3. Add rating to a movie (POST request - create new rating resource)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "lab14_user",
+  "stars": 5,
+  "comment": "Lab14 test: Excellent movie! Highly recommended."
+}
+
+### 4. Get all ratings for a specific movie (retrieve rating list by movie ID)
+GET http://localhost:8080/api/ratings/movie/1
+Content-Type: application/json
+
+### 5. Get average rating of a specific movie (calculate aggregated rating score)
+GET http://localhost:8080/api/movies/1/average
+Content-Type: application/json
+
+### 6. Test invalid movie ID (edge case - non-existent movie resource)
+GET http://localhost:8080/api/movies/999
+Content-Type: application/json
+
+### 7. Test invalid rating (edge case - stars exceed 1-5 validation rule)
+POST http://localhost:8080/api/ratings
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "userName": "lab14_user",
+  "stars": 6,
+  "comment": "Invalid rating: stars must be between 1 and 5"
+}
+
+# ------------------------------
+# API Test Documentation (Lab14)
+# ------------------------------
+# Compatibility: REST Client plugin (IntelliJ IDEA / VS Code)
+# Prerequisite: Start Movie API service at http://localhost:8080 (via docker-compose up -d)
+# Expected HTTP Status Codes:
+#   - 200 OK: Valid GET requests (1,2,4,5)
+#   - 201 Created: Successful POST request (3)
+#   - 400 Bad Request: Invalid rating stars (7)
+#   - 404 Not Found: Non-existent movie ID (6)
+# Test Coverage:
+#   - Core business logic (movie/rating CRUD)
+#   - Input validation (rating stars range)
+#   - Edge cases (invalid resource ID)
+#   - Aggregated data calculation (average rating)
