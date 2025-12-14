@@ -1,6 +1,5 @@
 # Security: Never commit secrets!
 .env
-.env.local
 
 # System files
 .DS_Store
@@ -9,8 +8,3 @@ Thumbs.db
 # Docker volumes (if mounted locally)
 postgres-data/
 gitea-data/
-docker/gitea/*
-docker/postgres/*
-
-# Misc
-*.log

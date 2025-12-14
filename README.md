@@ -1,77 +1,183 @@
-# LAB12_Gitea
+# Gitea Docker 部署
 
-自建 Git 服务是在企业内网或高校实验中常见的需求。本实验通过 Docker Compose 快速拉起一套轻量级的 Gitea 平台，帮助你熟悉服务器部署、管理员初始化、仓库托管与推送的完整流程。
+使用 Docker Compose 部署 Gitea（自托管 Git 服务）的完整配置，包含 PostgreSQL 数据库。
 
-## 软件架构
+## 功能特性
 
-| 组件 | 镜像 | 作用 |
-| --- | --- | --- |
-| `lab12-gitea` | `gitea/gitea:1.21.11-rootless` | 提供 Web/SSH Git 服务，数据持久化到命名卷 `gitea_data` |
-| `lab12-gitea-db` | `postgres:15-alpine` | 保存 Gitea 元数据，数据持久化到命名卷 `postgres_data` |
-| `lab12-gitea-net` | 自定义桥接网络 | 让两个容器在隔离网络中通过服务名通信 |
+- **Gitea**: 最新版本的 Gitea Git 服务
+- **PostgreSQL**: PostgreSQL 15 Alpine 作为数据库后端
+- **Docker Compose**: 一键部署
+- **健康检查**: 自动数据库健康监控
+- **持久化存储**: 数据库和 Gitea 数据的数据卷
 
-所有可调参数集中在 `.env` 中，通过环境变量注入到容器，支持按需调整端口、Root URL、是否允许注册等行为。
+## 前置要求
 
-## 环境依赖
-
-- Docker Desktop ≥ 4.x（或任意支持 Compose v2 的发行版）
-- `docker compose` CLI（Docker Desktop 自带）
-- 可选：`make`，用于调用常用命令
+- Docker Engine 20.10 或更高版本
+- Docker Compose 2.0 或更高版本
 
 ## 快速开始
 
-1. 克隆仓库并进入目录。
-2. 复制默认配置：`cp .env.example .env`，按需修改端口、ROOT_URL、管理员信息。
-3. 启动服务：`make up` 或 `docker compose up -d`。
-4. 打开 `http://localhost:3000`（默认 Root URL），按向导完成首次安装。
-5. 创建管理员：`make admin` 会在 Gitea 内创建 `.env` 中声明的账号（若已存在会忽略报错）。
-6. 将本地项目添加为远程：`git remote add gitea ssh://git@localhost:3022/<user>/<repo>.git` 并推送。
+1. **克隆或下载此仓库**
 
-## 使用说明
+2. **创建环境变量文件**
 
-- **实验任务建议**
-  - 完成首次登录后关闭开放注册（`.env` 默认已禁用匿名注册）。
-  - 创建一个组织（例如 `lab12-demo`）和至少一个示例仓库，并通过 SSH 推送一条提交。
-  - 在仓库 Settings 中配置一个 Webhook，指向自建的 HTTP 端点或 [Webhook.site](https://webhook.site) 以验证触发能力。
-- **常用命令**
+   `.env` 文件应该已经创建并包含默认值。如果没有，请创建包含以下变量的文件：
 
-| 命令 | 说明 |
-| --- | --- |
-| `make up` | 后台启动/更新全部容器 |
-| `make down` | 停止并保留数据卷 |
-| `make restart` | 重启服务，用于修改配置后应用 |
-| `make logs` | 仅查看 Gitea 容器日志 |
-| `make status` | 查看运行状态与端口映射 |
-| `make admin` | 按 `.env` 中的值创建（或复用）管理员账号 |
-| `make clean` | 停止容器并清空 `docker/` 下的数据（谨慎使用） |
+   ```env
+   # PostgreSQL 数据库配置
+   POSTGRES_USER=gitea
+   POSTGRES_PASSWORD=gitea_db_password
+   POSTGRES_DB=gitea
 
-- **目录结构**
+   # Gitea 用户配置
+   USER_UID=501
+   USER_GID=20
 
+   # Gitea 数据库连接配置
+   GITEA__database__DB_TYPE=postgres
+   GITEA__database__HOST=db:5432
+   GITEA__database__NAME=gitea
+   GITEA__database__USER=gitea
+   GITEA__database__PASSWD=gitea_db_password
+
+   # Gitea 服务器配置
+   GITEA__server__ROOT_URL=http://localhost:3000
+   GITEA__server__SSH_PORT=2222
+   ```
+
+3. **启动服务**
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. **访问 Gitea**
+
+   在浏览器中打开 `http://localhost:3000`
+
+   完成初始设置向导以配置您的 Gitea 实例。
+
+## 配置说明
+
+### 环境变量
+
+编辑 `.env` 文件以自定义您的部署：
+
+- **POSTGRES_USER**: PostgreSQL 数据库用户
+- **POSTGRES_PASSWORD**: PostgreSQL 数据库密码（生产环境请务必修改！）
+- **POSTGRES_DB**: PostgreSQL 数据库名称
+- **USER_UID/GID**: 文件权限的用户 ID 和组 ID
+- **GITEA__server__ROOT_URL**: Gitea 实例的公共 URL
+- **GITEA__server__SSH_PORT**: Git 操作的 SSH 端口
+
+### 端口
+
+- **3000**: HTTP Web 界面
+- **2222**: Git 操作的 SSH 端口
+
+### 数据卷
+
+- `postgres_data`: PostgreSQL 数据库文件
+- `gitea_data`: Gitea 应用程序数据、仓库和配置
+
+## 管理命令
+
+### 启动服务
+```bash
+docker compose up -d
 ```
-.
-├── docker-compose.yml    # 定义 Gitea + PostgreSQL
-├── .env.example          # 复制为 .env 以覆盖默认参数
-├── .gitignore           # Git 忽略文件（包含 .env）
-└── Makefile              # 常用管理命令
+
+### 停止服务
+```bash
+docker compose down
 ```
 
-**注意**: 数据持久化使用 Docker 命名卷（`postgres_data` 和 `gitea_data`），而不是本地目录挂载。
+### 查看日志
+```bash
+docker compose logs -f
+```
 
-- **常见排障**
-  - `make status` 中端口未开放：确认本机是否占用 `3000/3022`，必要时修改 `.env` 并 `make restart`。
-  - `make admin` 报错 `user already exists`：说明管理员已初始化，可忽略。
-  - PostgreSQL 启动失败：检查 `.env` 中的密码是否包含特殊字符，必要时用引号包裹或更换。
+### 检查服务状态
+```bash
+docker compose ps
+```
 
-## 参与贡献
+### 重启服务
+```bash
+docker compose restart
+```
 
-1. Fork 项目后新建功能分支（如 `feat/docs`）。
-2. 按需扩展 Compose 服务或补充实验指导。
-3. 提交 Pull Request，并在描述中附上本地测试方式。
+## 安全注意事项
 
-## 实验拓展
+⚠️ **重要提示**: `.env` 文件中的默认密码仅用于开发环境。生产环境部署时请：
 
-- 将数据库切换为 MySQL 或 SQLite，比较性能与易用性差异。
-- 配置外部对象存储（如 MinIO）托管 LFS 资源。
-- 使用 Gitea Actions Runner 集成简单 CI 流水线，完成 push 自动化校验。
+1. 将 `POSTGRES_PASSWORD` 更改为强密码
+2. 将 `GITEA__database__PASSWD` 设置为与 PostgreSQL 密码一致
+3. 通过配置反向代理（nginx、Traefik 等）使用 HTTPS
+4. 将 `GITEA__server__ROOT_URL` 更新为您的实际域名
 
-> 完整英文说明见 `README.en.md`。
+## 故障排除
+
+### 数据库连接错误
+
+如果遇到数据库连接错误：
+
+1. 检查数据库容器是否健康：
+   ```bash
+   docker compose ps
+   ```
+
+2. 验证环境变量是否正确设置：
+   ```bash
+   docker compose config
+   ```
+
+3. 查看数据库日志：
+   ```bash
+   docker compose logs db
+   ```
+
+### 端口冲突
+
+如果端口 3000 或 2222 已被占用，请在 `docker-compose.yml` 中修改端口映射：
+
+```yaml
+ports:
+  - "3001:3000"  # 将 3000 改为 3001
+  - "2223:22"    # 将 2222 改为 2223
+```
+
+别忘了相应地更新 `.env` 文件中的 `GITEA__server__ROOT_URL`。
+
+## 备份与恢复
+
+### 备份
+
+```bash
+# 备份 Gitea 数据
+docker run --rm -v lab12_gitea_data:/data -v $(pwd):/backup alpine tar czf /backup/gitea_backup.tar.gz /data
+
+# 备份 PostgreSQL 数据
+docker run --rm -v lab12_postgres_data:/data -v $(pwd):/backup alpine tar czf /backup/postgres_backup.tar.gz /data
+```
+
+### 恢复
+
+```bash
+# 恢复 Gitea 数据
+docker run --rm -v lab12_gitea_data:/data -v $(pwd):/backup alpine tar xzf /backup/gitea_backup.tar.gz -C /
+
+# 恢复 PostgreSQL 数据
+docker run --rm -v lab12_postgres_data:/data -v $(pwd):/backup alpine tar xzf /backup/postgres_backup.tar.gz -C /
+```
+
+## 许可证
+
+此部署配置按原样提供。Gitea 本身采用 MIT 许可证。
+
+## 支持
+
+有关 Gitea 相关问题，请访问：
+- [Gitea 文档](https://docs.gitea.io/)
+- [Gitea GitHub](https://github.com/go-gitea/gitea)
+
