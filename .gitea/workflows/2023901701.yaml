@@ -9,6 +9,7 @@ jobs:
   build:
     name: Build
     runs-on: self-hosted
+    container: maven:3.9-eclipse-temurin-21
     steps:
       - name: Checkout code
         run: |
@@ -16,18 +17,14 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Compile project
-        working-directory: ./movie-api
         run: |
-          docker run --rm \
-            -v $(pwd):/app \
-            -v ~/.m2:/root/.m2 \
-            -w /app \
-            maven:3.9-eclipse-temurin-21 \
-            mvn compile -B
+          cd movie-api
+          mvn compile -B
 
   test:
     name: Test with Coverage
     runs-on: self-hosted
+    container: maven:3.9-eclipse-temurin-21
     needs: build
     steps:
       - name: Checkout code
@@ -36,14 +33,9 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Run tests with JaCoCo
-        working-directory: ./movie-api
         run: |
-          docker run --rm \
-            -v $(pwd):/app \
-            -v ~/.m2:/root/.m2 \
-            -w /app \
-            maven:3.9-eclipse-temurin-21 \
-            mvn test jacoco:report -B
+          cd movie-api
+          mvn test jacoco:report -B
           echo "Coverage report generated at target/site/jacoco/index.html"
 
   package:
@@ -57,24 +49,22 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Build JAR package
-        working-directory: ./movie-api
         run: |
-          docker run --rm \
-            -v $(pwd):/app \
-            -v ~/.m2:/root/.m2 \
-            -w /app \
-            maven:3.9-eclipse-temurin-21 \
-            mvn package -DskipTests -B
+          # Use docker cp to work around DinD volume mount issue
+          CONTAINER_ID=$(docker create -w /app maven:3.9-eclipse-temurin-21 mvn package -DskipTests -B)
+          docker cp ./movie-api/. $CONTAINER_ID:/app/
+          docker start -a $CONTAINER_ID
+          docker cp $CONTAINER_ID:/app/target ./movie-api/target
+          docker rm $CONTAINER_ID
 
       - name: Build Docker images
-        working-directory: ./movie-api
         run: |
           # Build backend
-          docker build -t movie-api:latest .
-          docker build -t movie-api:${{ gitea.sha }} .
+          docker build -t movie-api:latest ./movie-api
+          docker build -t movie-api:${{ gitea.sha }} ./movie-api
           echo "Backend Docker image built successfully"
           
           # Build frontend
-          docker build -t movie-frontend:latest ./frontend
-          docker build -t movie-frontend:${{ gitea.sha }} ./frontend
+          docker build -t movie-frontend:latest ./movie-api/frontend
+          docker build -t movie-frontend:${{ gitea.sha }} ./movie-api/frontend
           echo "Frontend Docker image built successfully"
