@@ -17,16 +17,25 @@ jobs:
       # ... (保持开头不变)
       - name: 🚀 Complete CI/CD Pipeline
         run: |
-          # ... (GITEA_HOST_IP, GITEA_PULL_URL, WORK_DIR 定义不变)
+          # 定义 Gitea URL
+          GITEA_HOST_IP="10.0.2.15"
+          GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
+          
+          # 【<<<<<<<< 工作目录更改为 /home/gitea/temp/Jacob/lab12-gitea >>>>>>>>】
+          WORK_DIR="/home/gitea/temp/Jacob/lab12-gitea" 
           
           echo "Force-Cloning from: $GITEA_PULL_URL"
           
-          # 1. Git Clone (已修复网络解析问题)
+          # 1. Git Clone (修复：使用新的、未被占用的路径)
           echo "Cleaning up directory content..."
-          rm -rf ${WORK_DIR}/*
-          git clone $GITEA_PULL_URL ${WORK_DIR}
+          # 我们先创建目录，然后 Git Clone 到这个目录
+          mkdir -p ${WORK_DIR} 
+          rm -rf ${WORK_DIR}/* # 确保清理目录下的内容
           
-          # 切换到克隆的根目录：/workspace/Jacob/lab12-gitea
+          # 使用 --work-tree 确保 Git 在新目录中操作
+          git clone $GITEA_PULL_URL ${WORK_DIR} 
+          
+          # 切换到克隆的根目录：/home/gitea/temp/Jacob/lab12-gitea
           cd ${WORK_DIR} 
           
           # 2. 安装 Java 和 Maven
@@ -34,7 +43,7 @@ jobs:
           apt-get update -y && apt-get install -y openjdk-17-jdk maven
           
           # 3. 编译 & 测试 (Test Stage)
-          # 切换到项目子目录：/workspace/Jacob/lab12-gitea/movie-api
+          # 切换到项目子目录：/home/gitea/temp/Jacob/lab12-gitea/movie-api
           cd movie-api
           
           echo "Starting Maven Build and Unit/Integration Tests..."
