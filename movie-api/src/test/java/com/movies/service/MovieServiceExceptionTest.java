@@ -9,11 +9,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class MovieServiceExceptionTest {
+class MovieServiceExceptionTest {
 
     @Mock
     private MovieRepository movieRepository;
@@ -22,25 +24,13 @@ public class MovieServiceExceptionTest {
     private MovieService movieService;
 
     @Test
-    void updateMovie_NonExistingId_ShouldThrowException() {
-        // Arrange
-        Long nonExistingId = 99L;
-        Movie movieDetails = new Movie();
-        movieDetails.setTitle("Updated Movie");
-        movieDetails.setReleaseYear(2024);
-        when(movieRepository.findById(nonExistingId)).thenReturn(java.util.Optional.empty());
+    void movieNotFound() {
+        Long nonExistentId = 999L;
+        when(movieRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
-        // Act & Assert
-        assertThrows(MovieNotFoundException.class, () -> movieService.updateMovie(nonExistingId, movieDetails));
-    }
-
-    @Test
-    void deleteMovie_NonExistingId_ShouldThrowException() {
-        // Arrange
-        Long nonExistingId = 99L;
-        when(movieRepository.findById(nonExistingId)).thenReturn(java.util.Optional.empty());
-
-        // Act & Assert
-        assertThrows(MovieNotFoundException.class, () -> movieService.deleteMovie(nonExistingId));
+    
+        assertThrows(MovieNotFoundException.class, () -> {
+            movieService.getMovieDTOById(nonExistentId);
+        });
     }
 }

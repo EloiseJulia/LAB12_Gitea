@@ -1,0 +1,30 @@
+@baseUrl = http://192.168.43.21:8080
+
+### Create movie
+POST {{baseUrl}}/api/movies
+Content-Type: application/json
+
+{
+  "title": "Inception",
+  "releaseYear": 2010
+}
+
+### Get all movies
+GET {{baseUrl}}/api/movies
+
+### Get movie by id
+GET {{baseUrl}}/api/movies/1
+
+### Add rating
+POST {{baseUrl}}/api/ratings/movie/1
+Content-Type: application/json
+
+{
+  "score": 5
+}
+
+### Get ratings by movie
+GET {{baseUrl}}/api/ratings/movie/1
+
+### Exception test - movie not found
+GET {{baseUrl}}/api/movies/999

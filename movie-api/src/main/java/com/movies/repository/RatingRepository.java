@@ -1,16 +1,11 @@
 package com.movies.repository;
 
-import com.movies.model.Movie;
 import com.movies.model.Rating;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
+
 public interface RatingRepository extends JpaRepository<Rating, Long> {
-
-    List<Rating> findByMovie(Movie movie);
-
-    @Query("SELECT AVG(r.score) FROM Rating r WHERE r.movie = :movie")
-    Double findAverageScoreByMovie(Movie movie);
+    List<Rating> findByMovieId(Long movieId);
 }

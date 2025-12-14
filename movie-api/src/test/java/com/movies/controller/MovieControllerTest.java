@@ -1,25 +1,27 @@
 package com.movies.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.movies.model.Movie;
+import com.movies.dto.MovieDTO;
 import com.movies.service.MovieService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-public class MovieControllerTest {
+
+@WebMvcTest(MovieController.class)
+class MovieControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -32,11 +34,9 @@ public class MovieControllerTest {
 
     @Test
     void getAllMovies_ShouldReturnMovieList() throws Exception {
-        // Arrange
-        Movie movie = new Movie(1L, "Test Movie", 2023, null);
-        when(movieService.getAllMovies()).thenReturn(List.of(movie));
+        MovieDTO dto = new MovieDTO(1L, "Test Movie", 2023);
+        when(movieService.getAllMovieDTOs()).thenReturn(List.of(dto));
 
-        // Act & Assert
         mockMvc.perform(get("/api/movies")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -47,17 +47,17 @@ public class MovieControllerTest {
 
     @Test
     void createMovie_ShouldReturnCreatedMovie() throws Exception {
-        // Arrange
-        Movie movie = new Movie(null, "New Movie", 2023, null);
-        Movie createdMovie = new Movie(1L, "New Movie", 2023, null);
-        when(movieService.createMovie(any(Movie.class))).thenReturn(createdMovie);
+        MovieDTO input = new MovieDTO(null, "New Movie", 2023);
+        
+        MovieDTO savedDTO = new MovieDTO(1L, "New Movie", 2023);
+        when(movieService.createMovie(any(MovieDTO.class))).thenReturn(savedDTO);
 
-        // Act & Assert
         mockMvc.perform(post("/api/movies")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(movie)))
+                        .content(objectMapper.writeValueAsString(input)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1L))
-                .andExpect(jsonPath("$.title").value("New Movie"));
+                .andExpect(jsonPath("$.title").value("New Movie"))
+                .andExpect(jsonPath("$.releaseYear").value(2023));
     }
 }

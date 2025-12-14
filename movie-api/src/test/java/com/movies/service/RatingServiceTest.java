@@ -1,6 +1,5 @@
 package com.movies.service;
 
-import com.movies.exception.MovieNotFoundException;
 import com.movies.exception.RatingNotFoundException;
 import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
@@ -15,11 +14,14 @@ class RatingServiceTest {
 
     @Test
     void ratingNotFound() {
-        RatingRepository r = Mockito.mock(RatingRepository.class);
-        MovieRepository m = Mockito.mock(MovieRepository.class);
-        Mockito.when(r.findById(1L)).thenReturn(Optional.empty());
-        RatingService service = new RatingService(r, m);
+        RatingRepository ratingRepo = Mockito.mock(RatingRepository.class);
+        MovieRepository movieRepo = Mockito.mock(MovieRepository.class);
+
+        Mockito.when(ratingRepo.findById(1L)).thenReturn(Optional.empty());
+
+        RatingService service = new RatingService(ratingRepo, movieRepo);
+
         assertThrows(RatingNotFoundException.class,
-                () -> service.getRatingById(1L));
+                () -> service.getRatingDTOById(1L));
     }
 }
