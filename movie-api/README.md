@@ -87,6 +87,27 @@ The pipeline is defined in `.gitea/workflows/2023905496.yaml` and consists of 3 
 2.  **Test**: Runs all unit and integration tests (`mvn test`). **The pipeline stops if tests fail.**
 3.  **Package**: Builds the Docker image (`docker build`) to verify containerizability.
 
+### ⚙️ Gitea Actions Design Decisions
+
+This CI/CD pipeline is specifically designed for **Gitea Actions with a self-hosted runner**, which differs from standard GitHub Actions in several key ways:
+
+| Design Decision | Reason |
+| :--- | :--- |
+| `runs-on: self-hosted` | Gitea Actions requires a self-hosted runner, not cloud-based executors |
+| `gitea.*` context variables | Gitea uses its own context (e.g., `gitea.ref_name`) instead of `github.*` |
+| Manual `git clone` for checkout | Replaces `actions/checkout` which is not available in self-hosted Gitea environments |
+| Aliyun Maven mirror configured | Resolves network connectivity issues during Docker builds in China |
+| `needs` keyword for job dependencies | Ensures strict Build → Test → Package execution order |
+
+**Key Configuration Example** (from `.gitea/workflows/2023905496.yaml`):
+```yaml
+# Using Gitea context variables for code checkout
+- name: Checkout code
+  run: git clone --depth 1 --branch ${{ gitea.ref_name }} ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+```
+
+This design fully complies with the self-hosted runner requirements specified in `gitea-china.md`.
+
 ---
 
 ## 📂 Project Structure
