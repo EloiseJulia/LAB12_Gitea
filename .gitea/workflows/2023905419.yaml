@@ -12,17 +12,13 @@ jobs:
       image: maven:3.9-eclipse-temurin-21
       options: |
         --network=lab12_-gitea_gitea-net
-        --add-host=gitea:172.20.0.3  # 可选：添加主机名解析
     timeout-minutes: 10
     steps:
       - name: Checkout code
         run: |
-          # 现在可以在同一个网络中访问 Gitea 容器
-          # 可以使用容器名（如果配置了）或 IP
+          # 直接使用已知的 IP 地址
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://gitea-app:3000/${{ gitea.repository }}.git .
-          # 或者直接使用 IP
-          # http://172.20.0.3:3000/${{ gitea.repository }}.git .
+            http://172.20.0.3:3000/${{ gitea.repository }}.git .
       
       - name: Build with Maven
         run: cd movie-api && mvn compile -DskipTests
@@ -40,7 +36,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://gitea-app:3000/${{ gitea.repository }}.git .
+            http://172.20.0.3:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
         run: cd movie-api && mvn test
@@ -58,7 +54,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://gitea-app:3000/${{ gitea.repository }}.git .
+            http://172.20.0.3:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
         run: cd movie-api && mvn package -DskipTests
