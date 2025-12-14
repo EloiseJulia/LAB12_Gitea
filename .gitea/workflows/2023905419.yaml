@@ -16,7 +16,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://gitea-app:3000/${{ gitea.repository }}.git .
+            http://172.19.0.4:3000/${{ gitea.repository }}.git .
       
       - name: Build with Maven
         run: cd movie-api && mvn compile -DskipTests
@@ -33,7 +33,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://gitea-app:3000/${{ gitea.repository }}.git .
+            http://172.19.0.4:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
         run: cd movie-api && mvn test
@@ -50,7 +50,7 @@ jobs:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://gitea-app:3000/${{ gitea.repository }}.git .
+            http://172.19.0.4:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
         run: cd movie-api && mvn package -DskipTests
