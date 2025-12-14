@@ -23,21 +23,21 @@ public class RatingService {
     }
 
     public RatingResponse addRating(AddRatingRequest request) {
-        // 1. 检查电影是否存在
+        if (request.getStars() < 1 || request.getStars() > 5) {
+            throw new RuntimeException("Stars must be between 1 and 5");
+        }
+        
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() -> new MovieNotFoundException(request.getMovieId()));
 
-        // 2. 创建 Rating 实体
         Rating rating = new Rating(
                 movie,
                 request.getUserName(),
                 request.getStars(),
                 request.getComment());
 
-        // 3. 保存
         Rating savedRating = ratingRepository.save(rating);
 
-        // 4. 转换并返回 DTO
         return convertToResponse(savedRating);
     }
 

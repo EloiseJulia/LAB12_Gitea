@@ -1,5 +1,6 @@
 # Environment Secrets (CRITICAL)
 .env
+runner-data
 
 # Persistent Data Directories (CRITICAL)
 # Prevents committing huge database files or Git repositories.

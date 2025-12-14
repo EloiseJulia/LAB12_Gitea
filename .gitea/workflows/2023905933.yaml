@@ -14,6 +14,10 @@ jobs:
     steps:
       - name: Fetch Source Code
         run: |
+          # WORKAROUND: In this specific docker environment, internal DNS resolution 
+          # is limited, so we dynamically resolve the host IP. 
+          # Ideally, we should use: ${{ gitea.server_url }}
+          
           POD_IP=$(hostname -i | awk '{print $1}')
           HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
           echo "Connecting to Host: $HOST_ADDR"
