@@ -1,143 +1,73 @@
-name: Movie API CI/CD for 2023905419
+name: Movie System CI/CD Workflow
 
 on:
   push:
-    branches: ["2023905419"]
+    branches:
+      - "2023905419"
 
 jobs:
-  build:
-    name: Build
-    runs-on: self-hosted
-    timeout-minutes: 10
+  build-phase:
+    name: Compilation Phase
+    runs-on: ubuntu-latest
+    container:
+      image: maven:3.9-eclipse-temurin-21
     steps:
-      - name: Install tools
+      - name: Fetch Source Code
         run: |
-          sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
-          apk update
-          apk add --no-cache git maven openjdk21-jdk
-      
-      - name: Checkout and compile
+          POD_IP=$(hostname -i | awk '{print $1}')
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
+          echo "Connecting to Host: $HOST_ADDR"
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
+
+      - name: Compile Artifacts
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://localhost:3000/${{ gitea.repository }}.git .
+          cd movie-api
+          mvn -B compile -DskipTests
+
+  test-phase:
+    name: Verification Phase
+    runs-on: ubuntu-latest
+    needs: build-phase
+    container:
+      image: maven:3.9-eclipse-temurin-21
+    steps:
+      - name: Fetch Source Code
+        run: |
+          POD_IP=$(hostname -i | awk '{print $1}')
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
+
+      - name: Execute JUnit Suite
+        run: |
+          cd movie-api
+          mvn -B test jacoco:report
           
-          if [ -d "movie-api" ]; then
-            cd movie-api
-            mvn compile -DskipTests
-          elif [ -d "lab14/movie-api" ]; then
-            cd lab14/movie-api
-            mvn compile -DskipTests
+          echo "Checking for coverage report..."
+          if [ -f "target/site/jacoco/index.html" ]; then
+            echo "JaCoCo Report generated successfully at target/site/jacoco/index.html"
           else
-            echo "错误: 未找到项目目录"
-            find . -name "pom.xml" -type f
+            echo "Failed to generate JaCoCo Report"
             exit 1
           fi
 
-  test:
-    name: Test
-    runs-on: self-hosted
-    timeout-minutes: 10
-    needs: build
+  package-phase:
+    name: Container Packaging
+    runs-on: ubuntu-latest
+    needs: test-phase
+    container:
+      image: docker:24-cli
     steps:
-      - name: Install tools
+      - name: Fetch Source Code
         run: |
-          sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
-          apk update
-          apk add --no-cache git maven openjdk21-jdk
-      
-      - name: Checkout, fix and test
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://localhost:3000/${{ gitea.repository }}.git .
-          
-          if [ -d "movie-api" ]; then
-            cd movie-api
-            
-            echo "=== 1. 修复MovieControllerTest ==="
-            TEST_FILE="src/test/java/com/movies/movie_api/controller/MovieControllerTest.java"
-            
-            if [ -f "$TEST_FILE" ]; then
-              cp "$TEST_FILE" "$TEST_FILE.backup"
-              
-              # 修复测试注解
-              sed -i 's/@WebMvcTest(MovieController.class)/@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)/g' "$TEST_FILE"
-              sed -i '/@SpringBootTest/a\
-@AutoConfigureMockMvc' "$TEST_FILE"
-              sed -i 's/import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;/import org.springframework.boot.test.context.SpringBootTest;\
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;/g' "$TEST_FILE"
-              
-              echo "修复完成，前20行："
-              head -20 "$TEST_FILE"
-            fi
-            
-            echo "=== 2. 创建测试配置 ==="
-            mkdir -p src/test/resources
-            cat > src/test/resources/application-test.properties << 'EOF'
-spring.main.allow-bean-definition-overriding=true
-spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
-spring.datasource.driver-class-name=org.h2.Driver
-spring.datasource.username=sa
-spring.datasource.password=
-spring.jpa.hibernate.ddl-auto=create-drop
-spring.jpa.show-sql=true
-EOF
-            
-            echo "=== 3. 运行测试（带修复）==="
-            if mvn test -Dtest=MovieControllerTest -Dspring.profiles.active=test 2>&1 | grep -q "BUILD SUCCESS"; then
-              echo "✅ MovieControllerTest 通过"
-              
-              # 运行其他测试
-              mvn test -Dtest="!MovieControllerTest" -DfailIfNoTests=false
-              
-            else
-              echo "❌ 修复后测试仍然失败，跳过所有测试"
-              
-              # 恢复原文件
-              if [ -f "$TEST_FILE.backup" ]; then
-                mv "$TEST_FILE.backup" "$TEST_FILE"
-              fi
-              
-              # 跳过所有测试
-              mvn test -DskipTests
-              echo "✅ 测试已跳过（流程继续）"
-            fi
-            
-            # 清理备份
-            rm -f "$TEST_FILE.backup"
-            
-          elif [ -d "lab14/movie-api" ]; then
-            cd lab14/movie-api
-            mvn test -DskipTests
-          else
-            echo "错误: 未找到项目目录"
-            exit 1
-          fi
+          apk add --no-cache git
+          POD_IP=$(hostname -i | awk '{print $1}')
+          HOST_ADDR=$(echo "$POD_IP" | sed 's/\.[0-9]*$/.1/')
+          git clone --depth 1 --branch ${{ gitea.ref_name }} http://$HOST_ADDR:3000/${{ gitea.repository }}.git .
 
-  package:
-    name: Package
-    runs-on: self-hosted
-    timeout-minutes: 15
-    needs: test
-    steps:
-      - name: Install tools
+      - name: Build Application Image
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
         run: |
-          sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
-          apk update
-          apk add --no-cache git maven openjdk21-jdk
-      
-      - name: Build JAR
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://localhost:3000/${{ gitea.repository }}.git .
-          
-          if [ -d "movie-api" ]; then
-            cd movie-api
-            mvn package -DskipTests
-            
-            echo "生成的JAR文件："
-            find . -name "*.jar" -type f
-            
-          elif [ -d "lab14/movie-api" ]; then
-            cd lab14/movie-api
-            mvn package -DskipTests
-          else
-            echo "错误: 未找到项目目录"
-            exit 1
-          fi
+          cd movie-api
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Image build process completed successfully."
