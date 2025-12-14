@@ -1,183 +1,182 @@
-# Gitea Docker 部署
+# Gitea Docker Deployment
 
-使用 Docker Compose 部署 Gitea（自托管 Git 服务）的完整配置，包含 PostgreSQL 数据库。
+A complete Docker Compose setup for deploying Gitea, a self-hosted Git service, with PostgreSQL database.
 
-## 功能特性
+## Features
 
-- **Gitea**: 最新版本的 Gitea Git 服务
-- **PostgreSQL**: PostgreSQL 15 Alpine 作为数据库后端
-- **Docker Compose**: 一键部署
-- **健康检查**: 自动数据库健康监控
-- **持久化存储**: 数据库和 Gitea 数据的数据卷
+- **Gitea**: Latest version of Gitea Git service
+- **PostgreSQL**: PostgreSQL 15 Alpine as the database backend
+- **Docker Compose**: Easy deployment with a single command
+- **Health Checks**: Automatic database health monitoring
+- **Persistent Storage**: Data volumes for database and Gitea data
 
-## 前置要求
+## Prerequisites
 
-- Docker Engine 20.10 或更高版本
-- Docker Compose 2.0 或更高版本
+- Docker Engine 20.10 or later
+- Docker Compose 2.0 or later
 
-## 快速开始
+## Quick Start
 
-1. **克隆或下载此仓库**
+1. **Clone or download this repository**
 
-2. **创建环境变量文件**
+2. **Create environment file**
 
-   `.env` 文件应该已经创建并包含默认值。如果没有，请创建包含以下变量的文件：
+   The `.env` file should already be created with default values. If not, create it with the following variables:
 
    ```env
-   # PostgreSQL 数据库配置
+   # PostgreSQL Database Configuration
    POSTGRES_USER=gitea
    POSTGRES_PASSWORD=gitea_db_password
    POSTGRES_DB=gitea
 
-   # Gitea 用户配置
+   # Gitea User Configuration
    USER_UID=501
    USER_GID=20
 
-   # Gitea 数据库连接配置
+   # Gitea Database Connection Configuration
    GITEA__database__DB_TYPE=postgres
    GITEA__database__HOST=db:5432
    GITEA__database__NAME=gitea
    GITEA__database__USER=gitea
    GITEA__database__PASSWD=gitea_db_password
 
-   # Gitea 服务器配置
+   # Gitea Server Configuration
    GITEA__server__ROOT_URL=http://localhost:3000
    GITEA__server__SSH_PORT=2222
    ```
 
-3. **启动服务**
+3. **Start the services**
 
    ```bash
    docker compose up -d
    ```
 
-4. **访问 Gitea**
+4. **Access Gitea**
 
-   在浏览器中打开 `http://localhost:3000`
+   Open your browser and navigate to `http://localhost:3000`
 
-   完成初始设置向导以配置您的 Gitea 实例。
+   Complete the initial setup wizard to configure your Gitea instance.
 
-## 配置说明
+## Configuration
 
-### 环境变量
+### Environment Variables
 
-编辑 `.env` 文件以自定义您的部署：
+Edit the `.env` file to customize your deployment:
 
-- **POSTGRES_USER**: PostgreSQL 数据库用户
-- **POSTGRES_PASSWORD**: PostgreSQL 数据库密码（生产环境请务必修改！）
-- **POSTGRES_DB**: PostgreSQL 数据库名称
-- **USER_UID/GID**: 文件权限的用户 ID 和组 ID
-- **GITEA__server__ROOT_URL**: Gitea 实例的公共 URL
-- **GITEA__server__SSH_PORT**: Git 操作的 SSH 端口
+- **POSTGRES_USER**: PostgreSQL database user
+- **POSTGRES_PASSWORD**: PostgreSQL database password (change this in production!)
+- **POSTGRES_DB**: PostgreSQL database name
+- **USER_UID/GID**: User ID and Group ID for file permissions
+- **GITEA__server__ROOT_URL**: Public URL of your Gitea instance
+- **GITEA__server__SSH_PORT**: SSH port for Git operations
 
-### 端口
+### Ports
 
-- **3000**: HTTP Web 界面
-- **2222**: Git 操作的 SSH 端口
+- **3000**: HTTP web interface
+- **2222**: SSH for Git operations
 
-### 数据卷
+### Volumes
 
-- `postgres_data`: PostgreSQL 数据库文件
-- `gitea_data`: Gitea 应用程序数据、仓库和配置
+- `postgres_data`: PostgreSQL database files
+- `gitea_data`: Gitea application data, repositories, and configuration
 
-## 管理命令
+## Management Commands
 
-### 启动服务
+### Start services
 ```bash
 docker compose up -d
 ```
 
-### 停止服务
+### Stop services
 ```bash
 docker compose down
 ```
 
-### 查看日志
+### View logs
 ```bash
 docker compose logs -f
 ```
 
-### 检查服务状态
+### Check service status
 ```bash
 docker compose ps
 ```
 
-### 重启服务
+### Restart services
 ```bash
 docker compose restart
 ```
 
-## 安全注意事项
+## Security Notes
 
-⚠️ **重要提示**: `.env` 文件中的默认密码仅用于开发环境。生产环境部署时请：
+⚠️ **Important**: The default password in `.env` is for development only. For production deployments:
 
-1. 将 `POSTGRES_PASSWORD` 更改为强密码
-2. 将 `GITEA__database__PASSWD` 设置为与 PostgreSQL 密码一致
-3. 通过配置反向代理（nginx、Traefik 等）使用 HTTPS
-4. 将 `GITEA__server__ROOT_URL` 更新为您的实际域名
+1. Change `POSTGRES_PASSWORD` to a strong password
+2. Change `GITEA__database__PASSWD` to match the PostgreSQL password
+3. Use HTTPS by configuring a reverse proxy (nginx, Traefik, etc.)
+4. Update `GITEA__server__ROOT_URL` to your actual domain
 
-## 故障排除
+## Troubleshooting
 
-### 数据库连接错误
+### Database connection errors
 
-如果遇到数据库连接错误：
+If you see database connection errors:
 
-1. 检查数据库容器是否健康：
+1. Check that the database container is healthy:
    ```bash
    docker compose ps
    ```
 
-2. 验证环境变量是否正确设置：
+2. Verify environment variables are set correctly:
    ```bash
    docker compose config
    ```
 
-3. 查看数据库日志：
+3. Check database logs:
    ```bash
    docker compose logs db
    ```
 
-### 端口冲突
+### Port conflicts
 
-如果端口 3000 或 2222 已被占用，请在 `docker-compose.yml` 中修改端口映射：
+If ports 3000 or 2222 are already in use, modify the port mappings in `docker-compose.yml`:
 
 ```yaml
 ports:
-  - "3001:3000"  # 将 3000 改为 3001
-  - "2223:22"    # 将 2222 改为 2223
+  - "3001:3000"  # Change 3000 to 3001
+  - "2223:22"    # Change 2222 to 2223
 ```
 
-别忘了相应地更新 `.env` 文件中的 `GITEA__server__ROOT_URL`。
+Don't forget to update `GITEA__server__ROOT_URL` in `.env` accordingly.
 
-## 备份与恢复
+## Backup and Restore
 
-### 备份
+### Backup
 
 ```bash
-# 备份 Gitea 数据
+# Backup Gitea data
 docker run --rm -v lab12_gitea_data:/data -v $(pwd):/backup alpine tar czf /backup/gitea_backup.tar.gz /data
 
-# 备份 PostgreSQL 数据
+# Backup PostgreSQL data
 docker run --rm -v lab12_postgres_data:/data -v $(pwd):/backup alpine tar czf /backup/postgres_backup.tar.gz /data
 ```
 
-### 恢复
+### Restore
 
 ```bash
-# 恢复 Gitea 数据
+# Restore Gitea data
 docker run --rm -v lab12_gitea_data:/data -v $(pwd):/backup alpine tar xzf /backup/gitea_backup.tar.gz -C /
 
-# 恢复 PostgreSQL 数据
+# Restore PostgreSQL data
 docker run --rm -v lab12_postgres_data:/data -v $(pwd):/backup alpine tar xzf /backup/postgres_backup.tar.gz -C /
 ```
 
-## 许可证
+## License
 
-此部署配置按原样提供。Gitea 本身采用 MIT 许可证。
+This deployment configuration is provided as-is. Gitea itself is licensed under the MIT License.
 
-## 支持
+## Support
 
-有关 Gitea 相关问题，请访问：
-- [Gitea 文档](https://docs.gitea.io/)
+For Gitea-specific issues, visit:
+- [Gitea Documentation](https://docs.gitea.io/)
 - [Gitea GitHub](https://github.com/go-gitea/gitea)
-
