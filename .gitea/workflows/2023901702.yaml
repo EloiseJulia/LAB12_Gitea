@@ -14,6 +14,15 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      - name: Setup Java
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openjdk-17-jdk
+
+      - name: Setup Maven
+        run: |
+          apt-get install -y -qq maven
+
       - name: Build with Maven
         working-directory: movie-api
         run: mvn compile -DskipTests
@@ -28,6 +37,15 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      - name: Setup Java
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openjdk-17-jdk
+
+      - name: Setup Maven
+        run: |
+          apt-get install -y -qq maven
+
       - name: Run tests
         working-directory: movie-api
         run: mvn test
@@ -41,6 +59,15 @@ jobs:
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: Setup Java
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openjdk-17-jdk
+
+      - name: Setup Maven
+        run: |
+          apt-get install -y -qq maven
 
       - name: Build JAR
         working-directory: movie-api
