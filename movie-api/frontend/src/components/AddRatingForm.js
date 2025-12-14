@@ -20,7 +20,7 @@ const AddRatingForm = ({ movieId, onRatingAdded }) => {
         }
 
         try {
-            const username = "user"; // Placeholder, ideally from logged-in user context
+            const username = localStorage.getItem('username') || "Anonymous";
             
             const ratingData = {
                 movieId,

@@ -12,6 +12,7 @@ const Login = ({ setToken }) => {
             const response = await login(username, password);
             const token = response.data.token;
             localStorage.setItem('token', token);
+            localStorage.setItem('username', username); // Save username for later use
             setToken(token);
         } catch (err) {
             setError('Invalid username or password');

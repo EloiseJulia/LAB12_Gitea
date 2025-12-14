@@ -12,6 +12,7 @@ const Header = ({ token, setToken }) => {
 
     const handleLogout = () => {
         localStorage.removeItem('token');
+        localStorage.removeItem('username');
         setToken(null);
         navigate('/login'); // Redirect to login after logout
     };
