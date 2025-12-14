@@ -1,5 +1,7 @@
 version: '3.8'
+
 services:
+  # --- Exam Project: Movie API ---
   app:
     build: ./movie-api
     image: movie-api
@@ -28,8 +30,27 @@ services:
     networks:
       - movie-network
 
+  # --- Lab 12: Gitea Server ---
+  gitea:
+    image: gitea/gitea:1.21.0
+    container_name: gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+    restart: always
+    networks:
+      - movie-network
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "2222:22"
+
 volumes:
   db-data:
+  gitea-data:
 
 networks:
   movie-network:
