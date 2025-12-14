@@ -42,6 +42,55 @@ mvn spring-boot:run
 curl http://localhost:8080/api/movies
 ```
 
+### Runner Setup
+
+To run the CI/CD pipeline, you need to set up a self-hosted runner with:
+
+1. Install JDK 21:
+   ```bash
+   # Ubuntu/Debian
+   sudo apt update
+   sudo apt install openjdk-21-jdk
+   
+   # Verify installation
+   java -version
+   javac -version
+   ```
+
+2. Install Maven 3.6+:
+   ```bash
+   # Ubuntu/Debian
+   sudo apt install maven
+   
+   # Verify installation
+   mvn -version
+   ```
+
+3. Install Docker Engine:
+   ```bash
+   # Ubuntu/Debian
+   sudo apt install docker.io
+   sudo systemctl start docker
+   sudo systemctl enable docker
+   
+   # Add user to docker group
+   sudo usermod -aG docker $USER
+   ```
+
+4. Register Runner with Gitea:
+   ```bash
+   # Download act_runner
+   wget https://gitea.com/gitea/act_runner/releases/download/v0.2.10/act_runner-0.2.10-linux-amd64 -O act_runner
+   chmod +x act_runner
+   sudo mv act_runner /usr/local/bin/
+   
+   # Register runner (replace with your Gitea URL and token)
+   act_runner register --instance http://your-gitea-url --token YOUR_TOKEN
+   
+   # Start runner
+   act_runner daemon
+   ```
+
 ### 3. Docker Containerized Deployment
 
 ```bash
@@ -159,6 +208,11 @@ All tests use H2 in-memory database to ensure test independence and speed.
 - Mockito (for unit tests)
 - H2 Database (test environment)
 
+### Prerequisites for Running Tests
+
+- JDK 21 or higher
+- Maven 3.6 or higher
+
 ---
 
 ## 🐳 Docker Configuration
@@ -224,12 +278,16 @@ The project uses **Gitea Actions** to implement automated CI/CD:
        ▼
 ┌─────────────┐
 │  3. Package │  Build Docker image, prepare for deployment
-└──────┬──────┘
-       ▼
-┌─────────────┐
-│  4. Deploy  │  (Optional) Integration testing, verify containerized app
 └─────────────┘
 ```
+
+### Runner Requirements
+
+The pipeline requires a self-hosted runner with the following specifications:
+- JDK 21 or higher
+- Maven 3.6 or higher
+- Docker Engine
+- Access to Gitea server
 
 ### Trigger Conditions
 
@@ -280,12 +338,16 @@ Migration from **H2** to **PostgreSQL**:
 - **Spring Web** - REST API
 - **Hibernate** - JPA implementation
 
+### Runtime Environment
+- **JDK 21** - Java Development Kit
+- **Maven 3.6+** - Build Tool
+
 ### Database
 - **H2** - Development/Testing
 - **PostgreSQL 15** - Production environment
 
 ### Build Tool
-- **Maven** - Dependency management and build
+- **Maven 3.6+** - Dependency management and build
 
 ### Containerization
 - **Docker** - Application containerization
@@ -293,6 +355,12 @@ Migration from **H2** to **PostgreSQL**:
 
 ### CI/CD
 - **Gitea Actions** - Automated pipeline
+
+### Runner Requirements
+- **Self-hosted** - Runner labeled as `self-hosted`
+- **JDK 21** - Java Development Kit
+- **Maven 3.6+** - Build Tool
+- **Docker Engine** - Containerization platform
 
 ### Testing
 - **JUnit 5** - Unit testing framework
@@ -401,10 +469,10 @@ docker compose exec db pg_isready -U movie_user
 
 ```bash
 # Clean and re-run
-./mvnw clean test
+mvn clean test
 
 # View detailed logs
-./mvnw test -X
+mvn test -X
 ```
 
 ---
@@ -497,12 +565,13 @@ Based on Subject.md requirements:
   - [x] `.gitignore` includes `.env`
 
 - [x] **Part 3: CI/CD Pipeline (30%)**
-  - [x] Workflow file: `.gitea/workflows/ci-cd-pipeline.yaml`
-  - [x] Four stages: Build → Test → Package → Summary
+  - [x] Workflow file: `.gitea/workflows/2023902788.yml`
+  - [x] Three stages: Build → Test → Package
   - [x] Automatically triggered on push
   - [x] Handles movie-api subdirectory
   - [x] Pipeline fails when tests fail
   - [x] Uses Gitea native commands instead of external actions
+  - [x] Uses self-hosted runner with proper JDK and Maven versions
 
 - [x] **Part 4: Code Quality (10%)**
   - [x] Complete README.md
