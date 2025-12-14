@@ -1,3 +1,37 @@
+# Lab 12 - Final Exam Project
+
+**Student:** Horace  
+**Student ID:** 2023903991  
+**Course:** System Administration & DevOps  
+**Date:** 2025-12-10
+
+---
+
+## 🎬 Final Exam: Movie Rating API
+
+This repository contains my final exam project - a **production-ready Movie Rating API** with complete CI/CD pipeline, Docker containerization, and Vue.js frontend.
+
+### Quick Links
+
+| Component | Description |
+|-----------|-------------|
+| [📦 Movie API Project](./movies-api/README.md) | Complete Movie Rating API with all features |
+| [🔧 Gitea Server Setup](#gitea-deployment) | Lab 12 Exercise 2 - Gitea deployment |
+
+### Project Highlights
+
+- ✅ **Spring Boot REST API** with JWT authentication
+- ✅ **JUnit 5 Tests** with JaCoCo coverage reports
+- ✅ **Docker Compose** deployment (App + PostgreSQL + Frontend)
+- ✅ **Gitea Actions CI/CD** pipeline (Build → Test → Package)
+- ✅ **Vue.js Frontend** for user interaction
+- ✅ **Swagger/OpenAPI** documentation
+- ✅ **Flyway** database migrations
+
+👉 **[View Full Movie API Documentation](./movies-api/README.md)**
+
+---
+
 # Gitea Deployment
 
 **Student:** Horace  
@@ -130,7 +164,7 @@ Both containers should show "running" status.
 
 1. **Generate SSH key** (if you don't have one):
 ```bash
-ssh-keygen -t ed25519 -C "your_email@example.com"
+ssh-keygen -t ed25519 -C "2195127014@qq.com"
 ```
 Press Enter to accept default location. Optionally set a passphrase.
 
