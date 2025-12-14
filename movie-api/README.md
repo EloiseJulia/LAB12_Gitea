@@ -19,7 +19,7 @@ This is a production-ready Movie Rating REST API built with **Spring Boot 3.x**,
 ### Local Development
 
 ```bash
-# 1. Clone the repository
+# 1. Navigate to the directory
 cd lab12_-gitea/movie-api
 
 # 2. Run tests
