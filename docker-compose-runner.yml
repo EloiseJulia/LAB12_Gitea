@@ -1,0 +1,23 @@
+# docker-compose-runner.yml
+services:
+  gitea-runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner-compose
+    restart: unless-stopped
+    # 连接到 Gitea 所在的现有网络
+    networks:
+      - lab12-work_gitea-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./runner-data:/data
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea-app:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=${RUNNER_TOKEN}
+      - GITEA_RUNNER_NAME=compose-runner
+      - GITEA_RUNNER_LABELS=self-hosted,linux,amd64
+      - GITEA_RUNNER_CONTAINER_IMAGE=maven:3.9-eclipse-temurin-21
+
+# 使用外部已存在的网络
+networks:
+  lab12-work_gitea-net:
+    external: true
