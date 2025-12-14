@@ -9,37 +9,54 @@ on:
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
+    # 使用基础镜像
     runs-on: ubuntu-latest
-    
-    # 【<<<<<<<< 核心改变：使用 actions/checkout 专用 Step >>>>>>>>】
+
     steps:
-      - name: 1. 检查代码 (Checkout)
-        # Act Runner 环境中，actions/checkout@v4 经常无法正确解析 service name (gitea)
-        # 故我们必须将整个仓库 URL 写入 repository 参数，并使用硬编码 IP
-        uses: actions/checkout@v4
-        with:
-          # 【<<<<<<<< 最终的 IP 修复！>>>>>>>>】
-          # 将完整的 URL 写入 repository，绕过 server-url 自动拼接导致的 DNS 失败
-          repository: http://10.0.2.15:3000/Jacob/lab12-gitea
-          token: ${{ github.token }} # 确保身份认证
-          
-      - name: 2. 安装 Java 和 Maven
+      - name: 1. 代码克隆 (Clone Code)
         run: |
+          # 定义工作目录和 Gitea URL
+          GITEA_HOST_IP="10.0.2.15"
+          GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
+          WORK_DIR="/workspace/lab12-gitea" # 使用一个简化的工作目录
+          
+          echo "Force-Cloning from: $GITEA_PULL_URL"
+          
+          # 清理和克隆 (使用一个全新的、简化的路径)
+          rm -rf ${WORK_DIR}
+          git clone $GITEA_PULL_URL ${WORK_DIR}
+          
+          # 切换到克隆的根目录
+          cd ${WORK_DIR}
+          
+          # 确认目录结构，以便后续步骤正确 cd
+          ls -F
+          
+      - name: 2. 安装 Java/Maven (Build Stage)
+        run: |
+          # 检查当前目录是否正确 (应该是 /workspace/lab12-gitea)
+          cd /workspace/lab12-gitea
+          
           echo "Installing Java and Maven..."
+          # 利用修复后的网络下载依赖
           apt-get update -y && apt-get install -y openjdk-17-jdk maven
-          
-      - name: 3. 编译 & 测试 (Test Stage)
+
+      - name: 3. 运行测试 (Test Stage)
         run: |
-          # 【关键路径修复：回到 /workspace 默认路径】
-          cd lab12-gitea/movie-api # 假设 Git 自动创建了 'lab12-gitea' 文件夹
-          echo "Starting Maven Build and Unit/Integration Tests..."
+          # 切换到项目子目录
+          cd /workspace/lab12-gitea/movie-api
+          
+          echo "Starting Maven Unit/Integration Tests..."
+          # 运行测试，连接 H2 内存数据库
           mvn clean verify -Dspring.profiles.active=test
 
-      - name: 4. Docker Build (Package Stage)
-        # 【<<<<<<<< 关键修复：从 /workspace 切换到项目子目录 >>>>>>>>】
+      - name: 4. 构建 Docker 镜像 (Package Stage)
         run: |
-          cd lab12-gitea/movie-api # 假设 Git 自动创建了 'lab12-gitea' 文件夹
+          # 切换到项目子目录
+          cd /workspace/lab12-gitea/movie-api
+          
           echo "Building Docker Image..."
+          # 构建应用镜像
           docker build -t movie-api:latest .
           
       - name: 5. 成功报告
