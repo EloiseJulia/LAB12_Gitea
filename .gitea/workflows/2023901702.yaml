@@ -15,29 +15,42 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Setup Java
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
-          set +e
-          apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk
-          if [ $? -ne 0 ]; then
-            echo "First attempt failed, retrying with verbose output..."
+          set -e
+          echo "Updating package list..."
+          apt-get update -qq || apt-get update
+          
+          echo "Installing Java 17..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            ca-certificates \
+            wget \
+            openjdk-17-jdk || {
+            echo "Standard installation failed, trying alternative method..."
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
-          fi
-          java -version || exit 1
+            DEBIAN_FRONTEND=noninteractive apt-get install -y \
+              ca-certificates \
+              wget \
+              openjdk-17-jdk
+          }
+          
+          echo "Verifying Java installation..."
+          java -version
+          echo "JAVA_HOME=$(readlink -f /usr/bin/java | sed 's|/bin/java||')" >> $GITHUB_ENV || true
 
       - name: Setup Maven
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
-          set +e
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven
-          if [ $? -ne 0 ]; then
+          set -e
+          echo "Installing Maven..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
             echo "Maven installation failed, retrying..."
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y maven
-          fi
-          mvn -version || exit 1
+          }
+          
+          echo "Verifying Maven installation..."
+          mvn -version
 
       - name: Build with Maven
         working-directory: movie-api
@@ -54,29 +67,42 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Setup Java
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
-          set +e
-          apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk
-          if [ $? -ne 0 ]; then
-            echo "First attempt failed, retrying with verbose output..."
+          set -e
+          echo "Updating package list..."
+          apt-get update -qq || apt-get update
+          
+          echo "Installing Java 17..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            ca-certificates \
+            wget \
+            openjdk-17-jdk || {
+            echo "Standard installation failed, trying alternative method..."
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
-          fi
-          java -version || exit 1
+            DEBIAN_FRONTEND=noninteractive apt-get install -y \
+              ca-certificates \
+              wget \
+              openjdk-17-jdk
+          }
+          
+          echo "Verifying Java installation..."
+          java -version
+          echo "JAVA_HOME=$(readlink -f /usr/bin/java | sed 's|/bin/java||')" >> $GITHUB_ENV || true
 
       - name: Setup Maven
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
-          set +e
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven
-          if [ $? -ne 0 ]; then
+          set -e
+          echo "Installing Maven..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
             echo "Maven installation failed, retrying..."
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y maven
-          fi
-          mvn -version || exit 1
+          }
+          
+          echo "Verifying Maven installation..."
+          mvn -version
 
       - name: Run tests
         working-directory: movie-api
