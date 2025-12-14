@@ -44,13 +44,13 @@
         createApp({
             setup() {
                 const username = ref('admin');
-                const password = ref('password'); // 默认填好，方便测试
+                const password = ref('password'); 
                 const token = ref(localStorage.getItem('jwt_token') || '');
                 const movies = ref([]);
                 const error = ref('');
                 const loading = ref(false);
 
-                // API 地址 (假设后端在 localhost:8080)
+                
                 const API_URL = 'http://localhost:8080/api';
 
                 const login = async () => {
@@ -65,7 +65,7 @@
                         token.value = data.token;
                         localStorage.setItem('jwt_token', data.token);
                         error.value = '';
-                        fetchMovies(); // 登录成功后直接获取电影
+                        fetchMovies(); 
                     } catch (e) {
                         error.value = 'Invalid credentials';
                     }
@@ -85,7 +85,7 @@
                             headers: { 'Authorization': `Bearer ${token.value}` }
                         });
                         if (res.status === 403) {
-                            logout(); // Token 过期
+                            logout(); 
                             return;
                         }
                         movies.value = await res.json();
@@ -96,7 +96,7 @@
                     }
                 };
 
-                // 如果有 Token，自动加载
+                
                 if (token.value) fetchMovies();
 
                 return { username, password, token, movies, error, loading, login, logout, fetchMovies };
