@@ -73,6 +73,13 @@ jobs:
         working-directory: movie-api
         run: mvn package -DskipTests
 
+      - name: Install Docker
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq docker.io
+          # 确保Docker socket可访问
+          chmod 666 /var/run/docker.sock 2>/dev/null || true
+
       - name: Build Docker image
         working-directory: movie-api
         run: |
