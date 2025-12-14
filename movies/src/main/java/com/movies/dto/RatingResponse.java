@@ -2,11 +2,22 @@ package com.movies.dto;
 
 import java.time.LocalDateTime;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class RatingResponse {
+    @Schema(example = "10")
     private Long id;
+
+    @Schema(example = "alice")
     private String userName;
+
+    @Schema(example = "5")
     private Integer stars;
+
+    @Schema(example = "Loved it, great pacing and acting.")
     private String comment;
+
+    @Schema(example = "2025-12-14T12:00:00")
     private LocalDateTime createdAt;
 
     public RatingResponse() {

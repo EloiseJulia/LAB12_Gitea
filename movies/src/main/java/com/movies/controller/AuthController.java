@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import io.swagger.v3.oas.annotations.Operation;
 
 import com.movies.dto.LoginRequest;
 import com.movies.dto.TokenResponse;
@@ -41,6 +42,7 @@ public class AuthController {
         this.jwtEncoder = jwtEncoder;
     }
 
+    @Operation(summary = "Obtain JWT token", description = "Login with built-in users: user/password or admin/admin")
     @PostMapping("/token")
     public TokenResponse token(@Valid @RequestBody LoginRequest request) {
         try {

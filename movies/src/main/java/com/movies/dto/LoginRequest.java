@@ -1,8 +1,9 @@
 package com.movies.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public record LoginRequest(
-        @NotBlank String username,
-        @NotBlank String password) {
+                @NotBlank @Schema(example = "user") String username,
+                @NotBlank @Schema(example = "password") String password) {
 }

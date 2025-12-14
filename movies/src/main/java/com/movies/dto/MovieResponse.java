@@ -1,17 +1,29 @@
 package com.movies.dto;
 
 import jakarta.persistence.Column;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class MovieResponse {
+    @Schema(example = "1")
     private Long id;
+
+    @Schema(example = "Inception")
     private String title;
+
+    @Schema(example = "Christopher Nolan")
     private String director;
+
+    @Schema(example = "2010")
     private Integer releaseYear;
+
+    @Schema(example = "Sci-Fi")
     private String genre;
 
     @Column(nullable = true)
+    @Schema(example = "4.5")
     private Double averageRating;
 
+    @Schema(example = "12")
     private Integer totalRatings;
 
     public MovieResponse() {
