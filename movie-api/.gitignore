@@ -1,32 +1,26 @@
+# Environment variables - NEVER COMMIT
+.env
+.env.local
+.env.production
+
+# Build output
 target/
 *.jar
 *.war
 *.ear
-*.zip
-*.tar.gz
-*.rar
 
-# eclipse
+# IDE
+.idea/
+*.iml
+.vscode/
 .settings/
 .classpath
 .project
-bin/
 
-# idea
-.idea/
-*.iml
-*.iws
-*.ipr
-
-# netbeans
-nbproject/
-
-# log files
+# Logs
 *.log
+logs/
 
-# temp files
-*.tmp
-*.temp
-
-# env files
-.env
+# System
+.DS_Store
+Thumbs.db
