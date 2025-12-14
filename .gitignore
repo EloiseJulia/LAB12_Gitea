@@ -21,3 +21,11 @@ logs/
 # Temporary files  
 *.tmp
 *.temp
+
+.vscode/
+.idea/
+*.swp
+*.swo
+target/
+node_modules/
+__pycache__/
