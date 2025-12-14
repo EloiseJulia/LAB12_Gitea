@@ -22,18 +22,16 @@ jobs:
 
       - name: Build and test
         run: |
-          cd movie-api
+          cd /root/workspace/professor_baptiste/lab12_-gitea/movie-api || exit 1
           chmod +x mvnw
           ./mvnw -B clean verify
 
       - name: Build Docker image
-        run: |
-          cd movie-api
-          docker build -t movie-api:latest .
+        run: docker build -t movie-api:latest /root/workspace/professor_baptiste/lab12_-gitea/movie-api
 
       - name: Integration test
         run: |
-          cd movie-api
+          cd /root/workspace/professor_baptiste/lab12_-gitea/movie-api || exit 1
           docker compose up -d
           sleep 30
           curl -f http://localhost:8080/actuator/health || exit 1
