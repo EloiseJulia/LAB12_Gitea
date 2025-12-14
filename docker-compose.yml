@@ -50,13 +50,23 @@ services:
       - "2222:22"
     networks:
       - gitea_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/api/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   runner:
-    image: vegardit/act-runner:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    image: custom-gitea-runner
     container_name: gitea_runner
     restart: unless-stopped
     depends_on:
-      - gitea
+      gitea:
+        condition: service_healthy
     environment:
       - GITEA_INSTANCE_URL=http://gitea:3000
       - GITEA_RUNNER_REGISTRATION_TOKEN=${GITEA_RUNNER_REGISTRATION_TOKEN}
