@@ -6,6 +6,10 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 # Set working directory
 WORKDIR /app
 
+# Configure Maven to use Aliyun mirror for faster downloads in China
+RUN mkdir -p /root/.m2 && \
+    echo '<settings><mirrors><mirror><id>aliyun</id><mirrorOf>central</mirrorOf><name>Aliyun Maven</name><url>https://maven.aliyun.com/repository/public</url></mirror></mirrors></settings>' > /root/.m2/settings.xml
+
 # Copy pom.xml and download dependencies (layer caching)
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
