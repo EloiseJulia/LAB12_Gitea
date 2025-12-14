@@ -1,30 +1,45 @@
 package com.movies.service;
 
+import com.movies.dto.MovieResponse;
+import com.movies.model.Movie;
+import com.movies.repository.MovieRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MovieServiceTest {
 
     @Mock
+    private MovieRepository movieRepository;
+
+    @InjectMocks
     private MovieService movieService;
 
     @Test
     void shouldReturnAllMovies() {
-        // 占位测试：跳过 DTO 类型检查，确保编译成功
-        assertTrue(true);
-    }
+        // Arrange
+        Movie m1 = new Movie();
+        m1.setTitle("Movie A");
+        // Mock 仓库返回实体
+        when(movieRepository.findAll()).thenReturn(Arrays.asList(m1));
 
-    @Test
-    void shouldSaveMovie() {
-        assertTrue(true);
-    }
+        // Act
+        // Service 返回 DTO
+        List<MovieResponse> responses = movieService.getAllMovies();
 
-    @Test
-    void shouldReturnMovieById() {
-        assertTrue(true);
+        // Assert
+        assertNotNull(responses);
+        assertEquals(1, responses.size());
+        verify(movieRepository, times(1)).findAll();
     }
 }

@@ -52,10 +52,10 @@ This is the production mode, allowing you to start all services with a single co
 
 ```
 # Build images and start services
-docker compose up -d --build
+docker-compose up -d --build
 
 # View running logs
-docker compose logs -f
+docker-compose logs -f
 ```
 
 - **API Base URL**: `http://localhost:8080`
@@ -64,7 +64,7 @@ docker compose logs -f
 ### Stopping Services
 
 ```
-docker compose down
+docker-compose down
 ```
 
 ## 🧪 3. Testing
