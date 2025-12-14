@@ -101,7 +101,7 @@ class RatingServiceTest {
 
     @Test
     void getRatingsByMovieId_shouldThrowExceptionWhenMovieNotFound() {
-        // Arrange
+        // Arrangement
         when(movieRepository.existsById(1L)).thenReturn(false);
 
         // Act & Assert
