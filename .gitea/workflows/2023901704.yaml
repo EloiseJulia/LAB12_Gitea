@@ -7,6 +7,8 @@ jobs:
   build:
     name: Build
     runs-on: self-hosted
+    container:
+      image: maven:3.9-eclipse-temurin-21
     steps:
       - name: Checkout code
         run: |
@@ -22,6 +24,8 @@ jobs:
     name: Test
     runs-on: self-hosted
     needs: build
+    container:
+      image: maven:3.9-eclipse-temurin-21
     steps:
       - name: Checkout code
         run: |
@@ -37,12 +41,20 @@ jobs:
     name: Package
     runs-on: self-hosted
     needs: test
+    container:
+      image: maven:3.9-eclipse-temurin-21
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
       
+      # Install Docker client to allow building images inside the Maven container
+      - name: Install Docker Client
+        run: |
+          apt-get update
+          apt-get install -y docker.io
+
       - name: Build JAR
         run: |
           cd movie-rating-api
