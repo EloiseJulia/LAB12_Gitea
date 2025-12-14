@@ -7,41 +7,47 @@ on:
 jobs:
   build:
     name: Build
-    runs-on: self-hosted  # 使用 runner 的实际标签
+    runs-on: self-hosted
     timeout-minutes: 10
     steps:
-      - name: Install dependencies if needed
+      # 第一步：安装工具（只运行一次）
+      - name: Install dependencies with cache
         run: |
-          # Alpine Linux 使用 apk 包管理器
-          echo "=== 更新包管理器 ==="
+          echo "=== 配置阿里云镜像加速 ==="
+          sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
+          
+          echo "=== 更新包管理器（带缓存） ==="
           apk update
           
-          echo "=== 安装 Git ==="
-          apk add git
-          
-          echo "=== 安装 Maven ==="
-          apk add maven
-          
-          echo "=== 安装 Java 21 ==="
-          apk add openjdk21-jdk
+          echo "=== 批量安装必要工具 ==="
+          apk add --no-cache git maven openjdk21-jdk
           
           echo "=== 验证安装 ==="
           git --version
           java -version
           mvn --version
       
+      # 第二步：检出代码（标准方式）
       - name: Checkout code
         run: |
-          echo "=== 克隆代码 ==="
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://localhost:3000/${{ gitea.repository }}.git .
+          echo "=== 检出代码 ==="
+          # 使用Gitea内置变量
+          REPO_URL="http://localhost:3000/${{ gitea.repository }}"
+          echo "克隆仓库: $REPO_URL"
+          git clone --depth 1 --branch ${{ gitea.ref_name }} "$REPO_URL" "${{ gitea.workspace }}"
+          cd "${{ gitea.workspace }}"
           
-          echo "=== 显示目录结构 ==="
+          echo "=== 项目结构 ==="
           ls -la
-          find . -name "pom.xml" -type f | head -5
+          echo "=== 查找pom.xml ==="
+          find . -name "pom.xml" -type f | head -10
       
+      # 第三步：构建项目
       - name: Build with Maven
         run: |
+          echo "=== 进入工作目录 ==="
+          cd "${{ gitea.workspace }}"
+          
           echo "=== 查找并构建项目 ==="
           if [ -d "movie-api" ]; then
             echo "找到 movie-api 目录"
@@ -53,8 +59,10 @@ jobs:
             mvn compile -DskipTests
           else
             echo "错误: 未找到 movie-api 目录"
-            echo "当前目录结构:"
-            find . -maxdepth 3 -type d | sort
+            echo "当前目录:"
+            pwd
+            echo "目录内容:"
+            ls -la
             exit 1
           fi
 
@@ -64,14 +72,12 @@ jobs:
     timeout-minutes: 10
     needs: build
     steps:
-      - name: Checkout code
-        run: |
-          echo "=== 克隆代码 ==="
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://localhost:3000/${{ gitea.repository }}.git .
-      
+      # 复用build job的工作区，无需再次克隆
       - name: Run JUnit tests
         run: |
+          echo "=== 进入工作目录 ==="
+          cd "${{ gitea.workspace }}"
+          
           echo "=== 运行测试 ==="
           if [ -d "movie-api" ]; then
             cd movie-api
@@ -90,14 +96,11 @@ jobs:
     timeout-minutes: 15
     needs: test
     steps:
-      - name: Checkout code
-        run: |
-          echo "=== 克隆代码 ==="
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://localhost:3000/${{ gitea.repository }}.git .
-      
       - name: Package JAR
         run: |
+          echo "=== 进入工作目录 ==="
+          cd "${{ gitea.workspace }}"
+          
           echo "=== 打包JAR文件 ==="
           if [ -d "movie-api" ]; then
             cd movie-api
