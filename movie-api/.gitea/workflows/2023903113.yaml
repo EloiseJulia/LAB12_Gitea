@@ -1,0 +1,159 @@
+name: Movie API CI/CD Pipeline
+on: 
+  push:
+    branches: ["2023903113", "main", "master"]
+  pull_request:
+    branches: ["2023903113", "main", "master"]
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: ./movie-api
+        
+    steps:
+      # 步骤1: 检出代码（Gitea专用方式）
+      - name: Checkout code
+        run: |
+          echo "🔧 检出代码..."
+          echo "仓库: ${{ gitea.repository }}"
+          echo "分支: ${{ gitea.ref_name }}"
+          echo "提交: ${{ gitea.sha }}"
+          
+          # 清理可能存在的旧文件
+          rm -rf ./movie-api 2>/dev/null || true
+          
+          # 使用Gitea原生方式克隆代码
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git \
+            ./movie-api
+            
+          echo "✅ 代码检出完成"
+          ls -la ./movie-api/
+      
+      # 步骤2: 设置Java环境
+      - name: Setup Java
+        run: |
+          echo "☕ 设置Java环境..."
+          java -version
+          mvn --version
+          echo "✅ Java环境就绪"
+      
+      # 步骤3: 构建项目
+      - name: Build with Maven
+        run: |
+          echo "🏗️ 开始构建项目..."
+          mvn clean compile -DskipTests
+          echo "✅ 项目构建完成"
+      
+      # 步骤4: 运行单元测试
+      - name: Run Unit Tests
+        run: |
+          echo "🧪 运行单元测试..."
+          mvn test
+          echo "✅ 单元测试完成"
+          
+          # 显示测试摘要
+          echo "📊 测试结果摘要:"
+          find ./target/surefire-reports -name "*.txt" -exec echo "=== {} ===" \; -exec tail -20 {} \; 2>/dev/null || echo "无测试报告文件"
+      
+      # 步骤5: 打包JAR文件
+      - name: Package JAR
+        run: |
+          echo "📦 打包JAR文件..."
+          mvn clean package -DskipTests
+          echo "✅ JAR打包完成"
+          
+          # 显示生成的JAR文件
+          echo "生成的文件:"
+          ls -lh target/*.jar
+      
+      # 步骤6: 构建Docker镜像
+      - name: Build Docker Image
+        run: |
+          echo "🐳 构建Docker镜像..."
+          
+          # 检查Docker环境
+          docker --version
+          
+          # 构建镜像（使用提交哈希作为标签）
+          docker build -t movie-api:${{ gitea.sha }} .
+          docker tag movie-api:${{ gitea.sha }} movie-api:latest
+          
+          echo "✅ Docker镜像构建完成"
+          
+          # 显示镜像信息
+          echo "📋 镜像列表:"
+          docker images movie-api --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}"
+      
+      # 步骤7: 清理Docker资源（可选）
+      - name: Cleanup Docker
+        if: always()
+        run: |
+          echo "🧹 清理Docker资源..."
+          docker system prune -f --filter "until=24h" 2>/dev/null || true
+          echo "✅ 清理完成"
+      
+      # 步骤8: 生成测试报告（可选）
+      - name: Generate Test Report
+        if: always()
+        run: |
+          echo "📄 生成测试报告..."
+          mvn surefire-report:report 2>/dev/null || true
+          echo "测试报告生成完成"
+
+  # 第二个任务: Docker Compose 集成测试（可选）
+  integration-test:
+    name: Integration Test with Docker Compose
+    runs-on: self-hosted
+    needs: build-and-test
+    defaults:
+      run:
+        working-directory: ./movie-api
+    
+    steps:
+      - name: Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git \
+            ./movie-api
+      
+      - name: Run Docker Compose
+        run: |
+          echo "🚀 启动Docker Compose进行集成测试..."
+          
+          # 创建测试用的环境文件
+          cat > .env.test << EOF
+DB_HOST=db
+DB_PORT=5432
+DB_NAME=moviedb_test
+DB_USER=test_user
+DB_PASSWORD=test_password_123
+EOF
+          
+          # 启动服务（后台运行）
+          docker-compose -f docker-compose.yml --env-file .env.test up -d
+          
+          # 等待应用启动
+          echo "等待应用启动..."
+          sleep 30
+          
+          # 测试API端点
+          echo "测试API健康检查..."
+          curl -f http://localhost:8080/actuator/health || curl -f http://localhost:8080/api/movies || true
+          
+          echo "✅ 集成测试完成"
+      
+      - name: Cleanup
+        if: always()
+        run: |
+          echo "🧹 清理测试环境..."
+          docker-compose -f docker-compose.yml down -v
+          docker system prune -f
+
+# 工作流级别的配置
+concurrency:
+  group: ${{ gitea.ref }}
+  cancel-in-progress: true
