@@ -1,0 +1,28 @@
+# 使用国内镜像源 - 使用 Python 3.11 作为基础镜像
+# 如果网络问题，可以尝试使用阿里云镜像
+FROM registry.cn-hangzhou.aliyuncs.com/acs/python:3.11-slim
+
+# 或者使用官方镜像（如果网络正常）
+# FROM python:3.11-slim
+
+# 设置工作目录
+WORKDIR /app
+
+# 配置 pip 使用国内镜像源（加速下载）
+RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+# 复制依赖文件
+COPY requirements.txt .
+
+# 安装 Python 依赖
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 复制应用代码
+COPY app.py .
+
+# 暴露端口 5000（Flask 默认端口）
+EXPOSE 5000
+
+# 设置启动命令
+CMD ["python", "app.py"]
+

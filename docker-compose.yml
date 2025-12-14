@@ -1,0 +1,45 @@
+services:
+  # PostgreSQL 数据库服务
+  db:
+    image: postgres:15
+    container_name: flask_lab_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-flaskdb}
+    volumes:
+      # 持久化数据库数据
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # 暴露数据库端口（可选，用于外部工具连接）
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Flask 应用服务
+  web:
+    build: .
+    container_name: flask_lab_web
+    command: python app.py
+    volumes:
+      # 挂载应用代码（开发时方便修改）
+      - .:/app
+    ports:
+      # 映射端口：主机5000 -> 容器5000
+      - "5000:5000"
+    environment:
+      # 数据库连接 URL
+      # 格式：postgresql://用户名:密码@数据库服务名:端口/数据库名
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-flaskdb}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+# 定义数据卷
+volumes:
+  postgres_data:
+
