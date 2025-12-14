@@ -106,7 +106,6 @@ jobs:
 
       # ----------------------------------------
       # 7. Completion successfully
-      # yeah
       # ----------------------------------------
       - name: Completion
         run: |
