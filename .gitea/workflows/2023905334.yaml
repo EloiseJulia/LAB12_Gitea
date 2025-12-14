@@ -1,0 +1,144 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    branches: ["2023905334"]
+    paths:
+      - 'movie-api/**'
+
+env:
+  REGISTRY: docker.io
+  IMAGE_NAME: movie-api
+  WORKING_DIR: movie-api
+
+jobs:
+  build:
+    name: Build Application
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          repository: ${{ github.repository }}
+
+      - name: Set up JDK 21
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          java -version
+
+      - name: Build with Maven
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          mvn clean compile -DskipTests
+          echo "✅ Build completed successfully"
+
+  test:
+    name: Run Tests
+    runs-on: self-hosted
+    needs: build
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          repository: ${{ github.repository }}
+
+      - name: Run unit tests
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          mvn test
+          echo "✅ All tests passed"
+
+      - name: Generate test report
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          mvn surefire-report:report-only
+          echo "📊 Test report generated"
+
+  package:
+    name: Package Application
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          repository: ${{ github.repository }}
+
+      - name: Build JAR package
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          mvn clean package -DskipTests
+          echo "📦 JAR package built successfully"
+
+      - name: Build Docker image
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.IMAGE_NAME }}:latest
+          echo "🐳 Docker image built successfully"
+
+      - name: List built images
+        run: |
+          docker images | grep ${{ env.IMAGE_NAME }}
+
+  validate-docker:
+    name: Validate Docker Compose
+    runs-on: self-hosted
+    needs: package
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          repository: ${{ github.repository }}
+
+      - name: Validate docker-compose.yml
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          docker-compose config
+          echo "✅ docker-compose.yml is valid"
+
+      - name: Create .env file for testing
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          cp .env.example .env.test
+          sed -i 's/your_username_here/test_user/g' .env.test
+          sed -i 's/your_password_here/test_password/g' .env.test
+          sed -i 's/moviedb/test_moviedb/g' .env.test
+
+      - name: Test Docker Compose build
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          docker-compose --env-file .env.test build
+          echo "✅ Docker Compose build successful"
+
+      - name: Cleanup
+        run: |
+          cd ${{ env.WORKING_DIR }}
+          rm -f .env.test
+          docker system prune -f
+
+  success:
+    name: Pipeline Success
+    runs-on: self-hosted
+    needs: [build, test, package, validate-docker]
+    if: always()
+    steps:
+      - name: Pipeline completed
+        run: |
+          if [[ "${{ needs.build.result }}" == "success" && \
+                "${{ needs.test.result }}" == "success" && \
+                "${{ needs.package.result }}" == "success" && \
+                "${{ needs.validate-docker.result }}" == "success" ]]; then
+            echo "🚀 All pipeline stages completed successfully!"
+            echo "📅 Timestamp: $(date)"
+            echo "📝 Commit: ${{ github.sha }}"
+            echo "🌿 Branch: ${{ github.ref_name }}"
+            exit 0
+          else
+            echo "❌ Pipeline failed. Check the logs above."
+            exit 1
+          fi
