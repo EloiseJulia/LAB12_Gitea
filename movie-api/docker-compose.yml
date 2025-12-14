@@ -1,6 +1,6 @@
 services:
   app:
-    build: .
+    build: .  
     ports:
       - "8080:8080"
     depends_on:
@@ -9,10 +9,11 @@ services:
       - .env
     environment:
       - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/${DB_NAME}
     restart: always
+    
 
   db:
-    # 使用国内镜像源的 Postgres
     image: docker.1panel.live/library/postgres:15-alpine
     restart: always
     environment:
@@ -23,6 +24,15 @@ services:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5433:5432"
+
+
+  frontend:
+   
+    build: ../frontend
+    ports:
+      - "80:80"  
+    depends_on:
+      - app
 
 volumes:
   postgres_data:

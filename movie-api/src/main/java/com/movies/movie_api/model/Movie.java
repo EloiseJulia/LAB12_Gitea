@@ -18,10 +18,8 @@ public class Movie {
     @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL)
     private List<Rating> ratings = new ArrayList<>();
 
-    // No-arg constructor required by JPA
     public Movie() {}
 
-    // Constructor with parameters
     public Movie(String title, String director, Integer releaseYear, String genre) {
         this.title = title;
         this.director = director;

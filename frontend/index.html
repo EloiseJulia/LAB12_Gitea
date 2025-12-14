@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Rating App</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .login-box { border: 1px solid #ccc; padding: 20px; max-width: 300px; margin-bottom: 20px; }
+        .movie-card { border: 1px solid #eee; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>🎬 Movie Rating App</h1>
+
+        <div v-if="!token" class="login-box">
+            <h3>Login</h3>
+            <input v-model="username" placeholder="Username (admin)" />
+            <br><br>
+            <input v-model="password" type="password" placeholder="Password (password)" />
+            <br><br>
+            <button @click="login">Login</button>
+            <p style="color:red">{{ error }}</p>
+        </div>
+
+        <div v-else>
+            <p>Welcome, <b>{{ username }}</b>! <button @click="logout">Logout</button></p>
+            <button @click="fetchMovies">Refresh Movies</button>
+            
+            <div v-if="loading">Loading...</div>
+            
+            <div v-for="movie in movies" :key="movie.id" class="movie-card">
+                <h3>{{ movie.title }} ({{ movie.releaseYear }})</h3>
+                <p>Director: {{ movie.director }}</p>
+                <p>Genre: {{ movie.genre }}</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                const username = ref('admin');
+                const password = ref('password'); // 默认填好，方便测试
+                const token = ref(localStorage.getItem('jwt_token') || '');
+                const movies = ref([]);
+                const error = ref('');
+                const loading = ref(false);
+
+                // API 地址 (假设后端在 localhost:8080)
+                const API_URL = 'http://localhost:8080/api';
+
+                const login = async () => {
+                    try {
+                        const res = await fetch(`${API_URL}/auth/login`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: username.value, password: password.value })
+                        });
+                        if (!res.ok) throw new Error('Login failed');
+                        const data = await res.json();
+                        token.value = data.token;
+                        localStorage.setItem('jwt_token', data.token);
+                        error.value = '';
+                        fetchMovies(); // 登录成功后直接获取电影
+                    } catch (e) {
+                        error.value = 'Invalid credentials';
+                    }
+                };
+
+                const logout = () => {
+                    token.value = '';
+                    localStorage.removeItem('jwt_token');
+                    movies.value = [];
+                };
+
+                const fetchMovies = async () => {
+                    if (!token.value) return;
+                    loading.value = true;
+                    try {
+                        const res = await fetch(`${API_URL}/movies`, {
+                            headers: { 'Authorization': `Bearer ${token.value}` }
+                        });
+                        if (res.status === 403) {
+                            logout(); // Token 过期
+                            return;
+                        }
+                        movies.value = await res.json();
+                    } catch (e) {
+                        console.error(e);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                // 如果有 Token，自动加载
+                if (token.value) fetchMovies();
+
+                return { username, password, token, movies, error, loading, login, logout, fetchMovies };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
