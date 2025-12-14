@@ -8,26 +8,43 @@ jobs:
   build:
     name: Build
     runs-on: self-hosted
-    container:
-      image: maven:3.9-eclipse-temurin-21
-      options: --network=container:gitea-app
     timeout-minutes: 10
     steps:
+      - name: Install dependencies if needed
+        run: |
+          # 检查并安装必要的软件
+          if ! command -v mvn &> /dev/null; then
+            echo "Maven not found, installing..."
+            apt-get update && apt-get install -y maven
+          fi
+          
+          if ! command -v java &> /dev/null; then
+            echo "Java not found, installing..."
+            apt-get update && apt-get install -y openjdk-21-jdk
+          fi
+      
       - name: Checkout code
         run: |
-          # 现在和 gitea-app 共享网络，localhost 就是 gitea-app
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Build with Maven
-        run: cd movie-api && mvn compile -DskipTests
+        run: |
+          if [ -d "movie-api" ]; then
+            cd movie-api
+            mvn compile -DskipTests
+          elif [ -d "lab14/movie-api" ]; then
+            cd lab14/movie-api
+            mvn compile -DskipTests
+          else
+            echo "Error: Could not find movie-api directory"
+            find . -name "pom.xml" -type f
+            exit 1
+          fi
 
   test:
     name: Test
     runs-on: self-hosted
-    container:
-      image: maven:3.9-eclipse-temurin-21
-      options: --network=container:gitea-app
     timeout-minutes: 10
     needs: build
     steps:
@@ -37,14 +54,21 @@ jobs:
             http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
-        run: cd movie-api && mvn test
+        run: |
+          if [ -d "movie-api" ]; then
+            cd movie-api
+            mvn test
+          elif [ -d "lab14/movie-api" ]; then
+            cd lab14/movie-api
+            mvn test
+          else
+            echo "Error: Could not find movie-api directory"
+            exit 1
+          fi
 
   package:
     name: Package and Build Docker Image
     runs-on: self-hosted
-    container:
-      image: maven:3.9-eclipse-temurin-21
-      options: --network=container:gitea-app
     timeout-minutes: 15
     needs: test
     steps:
@@ -54,4 +78,14 @@ jobs:
             http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
-        run: cd movie-api && mvn package -DskipTests
+        run: |
+          if [ -d "movie-api" ]; then
+            cd movie-api
+            mvn package -DskipTests
+          elif [ -d "lab14/movie-api" ]; then
+            cd lab14/movie-api
+            mvn package -DskipTests
+          else
+            echo "Error: Could not find movie-api directory"
+            exit 1
+          fi

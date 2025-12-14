@@ -24,28 +24,21 @@ services:
     container_name: gitea-app
     restart: always
     environment:
-      # 用户设置
       USER_UID: "1000"
       USER_GID: "1000"
-      
-      # 数据库配置
       GITEA__database__TYPE: postgres
       GITEA__database__HOST: db:5432
       GITEA__database__NAME: gitea
       GITEA__database__USER: gitea
       GITEA__database__PASSWD: gitea
-      
-      # 服务器配置（关键！）
       GITEA__server__PROTOCOL: http
       GITEA__server__DOMAIN: localhost
       GITEA__server__ROOT_URL: http://localhost:3000/
-      GITEA__server__HTTP_ADDR: 0.0.0.0  # 监听所有地址
+      GITEA__server__HTTP_ADDR: 0.0.0.0
       GITEA__server__HTTP_PORT: "3000"
       GITEA__server__SSH_DOMAIN: localhost
       GITEA__server__SSH_PORT: "2222"
-      GITEA__server__DISABLE_SSH: "false"  # 必须是字符串
-      
-      # 应用设置
+      GITEA__server__DISABLE_SSH: "false"
       GITEA__security__INSTALL_LOCK: "true"
       GITEA__service__DISABLE_REGISTRATION: "false"
     volumes:
@@ -61,9 +54,34 @@ services:
     networks:
       - gitea-net
 
+  gitea-runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    restart: always
+    environment:
+      # 关键：使用 gitea-app 的 IP 地址
+      GITEA_INSTANCE_URL: http://172.20.0.3:3000
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${GITEA_RUNNER_TOKEN}
+      GITEA_RUNNER_NAME: gitea-runner
+      GITEA_RUNNER_LABELS: self-hosted:docker
+      # 让 runner 创建的容器使用主机网络
+      GITEA_RUNNER_CONTAINER_NETWORK_MODE: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - runner-data:/data
+      - /tmp/act-toolcache:/opt/hostedtoolcache
+    # runner 本身也使用主机网络
+    network_mode: "host"
+    # 添加自定义 hosts 解析
+    extra_hosts:
+      - "gitea-app:172.20.0.3"
+    depends_on:
+      - gitea
+
 volumes:
   postgres-data:
   gitea-data:
+  runner-data:
 
 networks:
   gitea-net:
