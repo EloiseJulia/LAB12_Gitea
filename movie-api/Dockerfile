@@ -1,5 +1,6 @@
 # Multi-stage build for smaller final image
-FROM maven:3.9-eclipse-temurin-17 AS build
+# Using DaoCloud mirror for China network with JDK 21
+FROM m.daocloud.io/docker.io/library/maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
@@ -11,12 +12,12 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 RUN mvn clean package -DskipTests -B
 
-# Runtime stage - use eclipse-temurin for better compatibility
-FROM eclipse-temurin:17-jre-alpine
+# Runtime stage - using JRE 21
+FROM m.daocloud.io/docker.io/library/eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-# Install curl for health check (more reliable than wget)
+# Install curl for health check
 RUN apk add --no-cache curl
 
 # Copy JAR from build stage
@@ -25,9 +26,9 @@ COPY --from=build /app/target/*.jar app.jar
 # Expose port
 EXPOSE 8080
 
-# Health check using curl
+# Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:8080/api/movies || exit 1
 
-# Run the application with production profile
+# Run the application
 ENTRYPOINT ["java", "-Dspring.profiles.active=prod", "-jar", "app.jar"]

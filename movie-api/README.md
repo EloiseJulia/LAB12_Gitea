@@ -15,7 +15,7 @@ This project demonstrates modern software development practices including:
 | Category | Technology |
 |----------|------------|
 | Framework | Spring Boot 3.2 |
-| Language | Java 17 |
+| Language | Java 21 |
 | Database | PostgreSQL 15 (Production), H2 (Testing) |
 | Build Tool | Maven |
 | Containerization | Docker & Docker Compose |
@@ -56,8 +56,8 @@ movie-api/
 
 ### Prerequisites
 
-- Java 17 or higher
-- Maven 3.6+
+- Java 21 or higher
+- Maven 3.9+
 - Docker and Docker Compose
 
 ### Run Tests
@@ -235,7 +235,7 @@ docker stop movie-db movie-api
    mvn clean test
    ```
 
-2. Ensure Java 17 is installed:
+2. Ensure Java 21 is installed:
    ```bash
    java -version
    ```

@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:15-alpine
+    image: m.daocloud.io/docker.io/library/postgres:15-alpine
     container_name: movie-db
     environment:
       POSTGRES_DB: ${DB_NAME:-moviedb}
