@@ -64,7 +64,8 @@ cd lab12_-gitea
 
 # Switch to your branch
 git checkout 2023903114
-Step 2: Environment Configuration
+```
+### Step 2: Environment Configuration
 bash
 # Copy environment template
 cp .env.example .env
@@ -75,7 +76,8 @@ nano .env
 # Required variables to set:
 # POSTGRES_PASSWORD=your_strong_password_here
 # GITEA_RUNNER_TOKEN=your_runner_token_here
-Step 3: Start Services
+
+### Step 3: Start Services
 bash
 # Start all containers
 docker compose up -d
@@ -85,37 +87,28 @@ docker compose logs -f
 
 # Check service status
 docker compose ps
-Step 4: Initial Gitea Setup
-Open browser: http://localhost:3000
 
-Complete installation wizard:
-
+### Step 4: Initial Gitea Setup
+1. Open browser: http://localhost:3000
+2. Complete installation wizard:
 Database settings are pre-configured
-
 Verify database connection shows "Connected"
-
 Set site title and admin credentials
-
 Create admin account
 
-Step 5: Configure CI/CD Runner
-Navigate to: Settings → Actions → Runners
+### Step 5: Configure CI/CD Runner
+1. Navigate to: Settings → Actions → Runners
+2. Register new runner with provided token
+3. Verify runner shows as "Online"
 
-Register new runner with provided token
-
-Verify runner shows as "Online"
-
-Access Points
+## Access Points
 Gitea Web UI: http://localhost:3000
-
 Movie Rating API: http://localhost:8080/api/movies
-
 SSH Git Access: ssh://git@localhost:2222
-
 PostgreSQL: Internal only (via docker network)
 
-Testing & Verification
-Test Gitea Functionality
+## Testing & Verification
+### Test Gitea Functionality
 bash
 # Test web access
 curl -I http://localhost:3000
@@ -184,7 +177,7 @@ Features Demonstrated
 
 ✅ Production-ready configuration
 
-Project Structure
+### Project Structure
 text
 movie-api/
 ├── src/                 # Source code and tests
@@ -193,9 +186,10 @@ movie-api/
 ├── .env.example        # Environment template
 ├── pom.xml            # Maven configuration
 └── README.md          # Complete documentation
-Troubleshooting Guide
-Issue 1: Port Conflicts
-Symptom: "Port is already allocated" error
+
+### Troubleshooting Guide
+## Issue 1: Port Conflicts
+# Symptom: "Port is already allocated" error
 
 bash
 # Check what's using the port
@@ -204,8 +198,9 @@ sudo lsof -i :2222
 sudo lsof -i :8080
 
 # Solution: Change ports in .env or stop conflicting service
-Issue 2: Database Connection Failed
-Symptom: Gitea shows database error on setup
+
+## Issue 2: Database Connection Failed
+# Symptom: Gitea shows database error on setup
 
 bash
 # Check database logs
@@ -216,8 +211,9 @@ docker compose ps | grep db
 
 # Check environment variables
 docker compose exec gitea env | grep POSTGRES
-Issue 3: Container Restart Loop
-Symptom: Container status shows "Restarting"
+
+## Issue 3: Container Restart Loop
+# Symptom: Container status shows "Restarting"
 
 bash
 # Check application logs
@@ -227,8 +223,9 @@ docker compose logs movie-api --tail=50
 # - Missing environment variables
 # - Database not ready (add depends_on)
 # - Port conflicts
-Issue 4: Volume Permission Issues
-Symptom: "Permission denied" errors in logs
+
+## Issue 4: Volume Permission Issues
+# Symptom: "Permission denied" errors in logs
 
 bash
 # Fix volume permissions
@@ -238,63 +235,47 @@ sudo chown -R 1000:1000 act-runner-data/
 # Recreate volumes if needed
 docker compose down -v
 docker compose up -d
-Security Considerations
-Credential Management
+
+### Security Considerations
+## Credential Management
 Never commit .env file to version control
-
 Use strong passwords (generate with openssl rand -base64 32)
-
 Rotate credentials regularly in production
 
-Network Security
+## Network Security
 PostgreSQL not exposed to host network
-
 Only necessary ports exposed (3000, 2222, 8080)
-
 Services communicate via internal Docker network
 
-Container Security
+## Container Security
 Non-root user execution where possible
-
 Regular image updates for security patches
-
 Resource limits to prevent abuse
 
-What I Learned
-Technical Skills Acquired
+## What I Learned
+## Technical Skills Acquired
 Multi-container Orchestration: Coordinating Gitea, PostgreSQL, and application services
-
 Network Configuration: Understanding Docker networking and port mapping
-
 Data Persistence: Implementing Docker volumes for stateful applications
-
 CI/CD Setup: Configuring Gitea Actions for automated pipelines
-
 Production Deployment: Environment configuration and service management
 
-DevOps Practices
+## DevOps Practices
 Infrastructure as Code: Reproducible environments with Docker Compose
-
 Automated Testing: Integrating tests into deployment pipeline
-
 Monitoring and Logging: Centralized log management for troubleshooting
-
 Security Best Practices: Secure configuration and credential management
 
-Real-world Application
+## Real-world Application
 This lab provided hands-on experience with:
-
 Self-hosting production Git services
-
 Multi-service application deployment
-
 CI/CD pipeline implementation
-
 Production environment management
 
 The skills learned are directly applicable to real-world DevOps roles where containerization and automation are essential.
 
-Project Status
+### Project Status
 ✅ Lab 12: Gitea deployment completed
 
 ✅ Lab 14: Movie Rating API with CI/CD completed
@@ -303,13 +284,10 @@ Project Status
 
 ✅ Documentation complete and tested
 
-References
+### References
 Gitea Documentation
-
 Docker Compose Reference
-
 PostgreSQL Docker Image
-
 Spring Boot Documentation
 
 All requirements for Lab 12 and Lab 14 have been successfully completed and verified.
