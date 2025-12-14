@@ -30,6 +30,8 @@ services:
       TZ: ${TZ}
       GITEA__service__APP_NAME: ${GITEA_APP_NAME}
       GITEA__service__DISABLE_REGISTRATION: "false"
+      GITEA__service__ENABLE_REVERSE_PROXY_AUTHENTICATION: "false"
+      GITEA__service__ENABLE_REVERSE_PROXY_AUTO_REGISTRATION: "false"
       GITEA__database__DB_TYPE: postgres
       GITEA__database__HOST: db:5432
       GITEA__database__NAME: ${GITEA_DB_NAME}
