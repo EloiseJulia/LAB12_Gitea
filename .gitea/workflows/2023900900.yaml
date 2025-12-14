@@ -14,9 +14,49 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      - name: Check Java and Maven versions
+        run: |
+          echo "=== 环境信息检查 ==="
+          echo "Java版本:"
+          java -version
+          echo "Javac版本:"
+          javac -version 2>/dev/null || echo "javac not found"
+          echo "JAVA_HOME环境变量:"
+          echo $JAVA_HOME
+          echo "Maven版本:"
+          mvn -version
+          echo "当前目录:"
+          pwd
+          ls -la
+
+      - name: Set up Java 21
+        run: |
+          # 查找Java 21的安装路径
+          JAVA_21_PATH=$(find /usr/lib/jvm -name "*21*" -type d | head -1)
+          if [ -z "$JAVA_21_PATH" ]; then
+            JAVA_21_PATH=$(find /opt -name "*jdk*21*" -type d | head -1)
+          fi
+          if [ -n "$JAVA_21_PATH" ]; then
+            echo "找到Java 21安装路径: $JAVA_21_PATH"
+            export JAVA_HOME=$JAVA_21_PATH
+            export PATH=$JAVA_HOME/bin:$PATH
+            echo "JAVA_HOME设置为: $JAVA_HOME"
+          else
+            echo "警告: 未找到Java 21,尝试安装..."
+            # 根据系统类型安装Java 21
+            if [ -f /etc/debian_version ]; then
+              sudo apt-get update
+              sudo apt-get install -y openjdk-21-jdk
+            elif [ -f /etc/redhat-release ]; then
+              sudo yum install -y java-21-openjdk-devel
+            fi
+          fi
+
+
       - name: Build with Maven
         run: |
           cd movie-api
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
           mvn compile -DskipTests
 
   test:
@@ -29,9 +69,47 @@ jobs:
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
+      - name: Check Java and Maven versions
+        run: |
+          echo "=== 环境信息检查 ==="
+          echo "Java版本:"
+          java -version
+          echo "Javac版本:"
+          javac -version 2>/dev/null || echo "javac not found"
+          echo "JAVA_HOME环境变量:"
+          echo $JAVA_HOME
+          echo "Maven版本:"
+          mvn -version
+          echo "当前目录:"
+          pwd
+          ls -la
+
+      - name: Set up Java 21
+        run: |
+          # 查找Java 21的安装路径
+          JAVA_21_PATH=$(find /usr/lib/jvm -name "*21*" -type d | head -1)
+          if [ -z "$JAVA_21_PATH" ]; then
+            JAVA_21_PATH=$(find /opt -name "*jdk*21*" -type d | head -1)
+          fi
+          if [ -n "$JAVA_21_PATH" ]; then
+            echo "找到Java 21安装路径: $JAVA_21_PATH"
+            export JAVA_HOME=$JAVA_21_PATH
+            export PATH=$JAVA_HOME/bin:$PATH
+            echo "JAVA_HOME设置为: $JAVA_HOME"
+          else
+            echo "警告: 未找到Java 21,尝试安装..."
+            # 根据系统类型安装Java 21
+            if [ -f /etc/debian_version ]; then
+              sudo apt-get update
+              sudo apt-get install -y openjdk-21-jdk
+            elif [ -f /etc/redhat-release ]; then
+              sudo yum install -y java-21-openjdk-devel
+            fi
+          fi
       - name: Run tests
         run: |
           cd movie-api
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
           mvn test
 
   package:
@@ -43,15 +121,128 @@ jobs:
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Check Java and Maven versions
+        run: |
+          echo "=== 环境信息检查 ==="
+          echo "Java版本:"
+          java -version
+          echo "Javac版本:"
+          javac -version 2>/dev/null || echo "javac not found"
+          echo "JAVA_HOME环境变量:"
+          echo $JAVA_HOME
+          echo "Maven版本:"
+          mvn -version
+          echo "当前目录:"
+          pwd
+          ls -la
+
+      - name: Set up Java 21
+        run: |
+          # 查找Java 21的安装路径
+          JAVA_21_PATH=$(find /usr/lib/jvm -name "*21*" -type d | head -1)
+          if [ -z "$JAVA_21_PATH" ]; then
+            JAVA_21_PATH=$(find /opt -name "*jdk*21*" -type d | head -1)
+          fi
+          if [ -n "$JAVA_21_PATH" ]; then
+            echo "找到Java 21安装路径: $JAVA_21_PATH"
+            export JAVA_HOME=$JAVA_21_PATH
+            export PATH=$JAVA_HOME/bin:$PATH
+            echo "JAVA_HOME设置为: $JAVA_HOME"
+          else
+            echo "警告: 未找到Java 21,尝试安装..."
+            # 根据系统类型安装Java 21
+            if [ -f /etc/debian_version ]; then
+              sudo apt-get update
+              sudo apt-get install -y openjdk-21-jdk
+            elif [ -f /etc/redhat-release ]; then
+              sudo yum install -y java-21-openjdk-devel
+            fi
+          fi
 
       - name: Build JAR
         run: |
           cd movie-api
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
           mvn package -DskipTests
 
+      - name: 诊断Java环境
+        run: |
+          echo "=== Java环境诊断 ==="
+          
+          # 检查所有Java安装
+          echo "系统中所有Java安装:"
+          find /usr/lib/jvm -name "java" -type f 2>/dev/null | while read java_path; do
+            echo "路径: $java_path"
+            "$java_path" -version 2>&1 | head -1
+          done
+          
+          # 检查符号链接状态
+          echo "现有符号链接状态:"
+          for cmd in java javac; do
+            if [ -L "/usr/bin/$cmd" ]; then
+              echo "/usr/bin/$cmd -> $(readlink -f /usr/bin/$cmd)"
+            elif [ -f "/usr/bin/$cmd" ]; then
+              echo "/usr/bin/$cmd 是普通文件"
+            else
+              echo "/usr/bin/$cmd 不存在"
+            fi
+          done
+          
+      - name: 配置Java环境(不使用符号链接）
+        run: |
+          echo "=== 配置Java环境 ==="
+          
+          # 查找Java 21
+          JAVA_21_PATHS=(
+            "/usr/lib/jvm/java-21-openjdk-amd64"
+            "/usr/lib/jvm/java-21-openjdk"
+            "/usr/local/java/jdk-21"
+            "/opt/jdk-21"
+            "/usr/java/jdk-21"
+          )
+          
+          JAVA_HOME=""
+          for path in "${JAVA_21_PATHS[@]}"; do
+            if [ -d "$path" ] && [ -f "$path/bin/java" ]; then
+              JAVA_HOME="$path"
+              echo "找到Java 21: $JAVA_HOME"
+              break
+            fi
+          done
+          
+          if [ -z "$JAVA_HOME" ]; then
+            echo "警告: 未找到Java 21,尝试查找其他Java版本"
+            JAVA_PATH=$(find /usr/lib/jvm -name "java" -type f 2>/dev/null | head -1)
+            if [ -n "$JAVA_PATH" ]; then
+              JAVA_HOME=$(dirname $(dirname "$JAVA_PATH"))
+              echo "使用找到的Java: $JAVA_HOME"
+            else
+              echo "错误: 未找到任何Java安装"
+              exit 1
+            fi
+          fi
+          
+          # 设置环境变量
+          export JAVA_HOME
+          export PATH="$JAVA_HOME/bin:$PATH"
+          
+          # 验证环境
+          echo "Java版本:"
+          "$JAVA_HOME/bin/java" -version 2>&1 | head -3
+          echo "Javac版本:"
+          "$JAVA_HOME/bin/javac" -version 2>&1 || echo "javac不可用"
+          
+          # 保存环境变量供后续步骤使用
+          echo "JAVA_HOME=$JAVA_HOME" >> $GITHUB_ENV
+          echo "PATH=$JAVA_HOME/bin:$PATH" >> $GITHUB_ENV
       - name: Build Docker image
         run: |
           cd movie-api
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
           docker build -t movie-api:latest .
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
           docker build -t movie-api:${{ gitea.sha }} .
+          JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 
+
           echo "Docker image built successfully"
+
