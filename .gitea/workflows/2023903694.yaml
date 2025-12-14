@@ -105,7 +105,7 @@ jobs:
           fi
 
       # ----------------------------------------
-      # 7. Completion successfully
+      # 7. Completion
       # ----------------------------------------
       - name: Completion
         run: |
