@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # 1. Application Database Service
+  app-db:
+    image: postgres:15-alpine
+    container_name: movie-db
+    environment:
+      # Map DB_* variables from .env to the POSTGRES_* variables required by the Postgres image
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      # Ensure data persistence
+      - db-data:/var/lib/postgresql/data
+    restart: always
+
+  # 2. Movie API Service
+  movie-api:
+    build:
+      context: . # Use the current directory's context and Dockerfile
+      dockerfile: Dockerfile
+    container_name: movie-api-app
+    ports:
+      # 【关键修改】硬编码端口映射，确保宿主机可通过 8080 访问容器 8080
+      - "8080:8080"
+    environment:
+      # Pass all DB_* environment variables required by application-prod.properties
+      DB_HOST: app-db # 修正为服务名称，确保 Docker 内部网络解析正确
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # Ensure Spring Boot uses the production profile
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      - app-db # Ensure the database starts first
+    restart: always
+
+volumes:
+  db-data:

@@ -1,0 +1,59 @@
+services:
+  # Gitea Database (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: gitea-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - gitea-network
+    restart: always
+    healthcheck:
+      # 检查数据库连接和状态
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Gitea Git Server Application
+  gitea:
+    image: gitea/gitea:1.21-rootless
+    container_name: gitea-server
+    environment:
+      # Database connection settings
+      DB_TYPE: postgres
+      DB_HOST: db:5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWD: ${POSTGRES_PASSWORD}
+      # Gitea application settings
+      SSH_DOMAIN: localhost
+      SSH_PORT: ${GITEA_SSH_PORT}
+      ROOT_URL: ${GITEA_ROOT_URL}
+      # Timezone to match host system
+      TZ: Asia/Shanghai
+    volumes:
+      - gitea-data:/data
+    ports:
+      # HTTP/Web Interface
+      - "3000:3000"
+      # SSH Interface (Host port 222 maps to container port 22)
+      - "${GITEA_SSH_PORT}:22"
+    networks:
+      - gitea-network
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
+networks:
+  gitea-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  gitea-data:

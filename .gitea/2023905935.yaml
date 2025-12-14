@@ -1,0 +1,65 @@
+name: Movie API CI/CD Pipeline
+
+on:
+  push:
+    # 严格匹配您的学生 ID 分支
+    branches: "2023905935"
+
+jobs:
+  # ====================== 1. BUILD STAGE ======================
+  build:
+    name: Build (Compile)
+    runs-on: self-hosted # 运行在您的自托管 Runner 上
+    steps:
+      - name: ⬇️ Checkout code
+        # 手动克隆，适用于 self-hosted runner
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: 🔨 Build with Maven (Compile)
+        run: |
+          cd movie-api
+          # 仅编译和下载依赖，跳过测试
+          mvn compile -DskipTests
+
+  # ====================== 2. TEST STAGE =======================
+  test:
+    name: Test (Unit & Integration)
+    runs-on: self-hosted
+    needs: build # 必须等待 Build 阶段成功
+    steps:
+      - name: ⬇️ Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: 🧪 Run tests
+        run:  |
+          cd movie-api
+          # 执行所有 JUnit 测试，测试失败将导致此任务失败
+          mvn test
+
+  # ====================== 3. PACKAGE STAGE ====================
+  package:
+    name: Package (Docker Image)
+    runs-on: self-hosted
+    needs: test # 必须等待 Test 阶段成功
+    steps:
+      - name: ⬇️ Checkout code
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+
+      - name: 📦 Build JAR
+        run:  |
+          cd movie-api
+          # 打包 JAR，跳过测试
+          mvn package -DskipTests
+
+      - name: 🐳 Build Docker image
+        run: |
+          cd movie-api
+          # 构建 Docker 镜像并使用 SHA 作为标签，符合生产实践
+          docker build -t movie-api:${{ gitea.sha }} .
+          echo "Docker image built successfully with tag movie-api:${{ gitea.sha }}"
