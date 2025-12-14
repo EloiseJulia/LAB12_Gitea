@@ -3,68 +3,56 @@ name: Movie API CI Pipeline
 on:
   push:
     branches:
-      # 确保只在你的学号分支和 main 分支触发
       - main
       - 2023905317
 
 jobs:
   build_and_test:
     name: CI Pipeline (Build, Test, Package)
-    # 使用基础镜像，以便手动安装工具
     runs-on: ubuntu-latest
 
     steps:
       - name: 1. 代码克隆 (Clone Code)
-        # 负责拉取代码，并解决 Gitea DNS 解析问题
         run: |
-          # 定义 Gitea IP 和 URL (硬编码 IP 修复)
           GITEA_HOST_IP="10.0.2.15"
           GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
           WORK_DIR="/workspace/lab12-gitea"
+          TARGET_BRANCH="2023905317" # 强制克隆您的工作分支
           
-          echo "Force-Cloning from: $GITEA_PULL_URL to ${WORK_DIR}"
+          echo "Force-Cloning branch ${TARGET_BRANCH} from: $GITEA_PULL_URL to ${WORK_DIR}"
           
-          # 清理、创建目录并进入
           rm -rf ${WORK_DIR}
           mkdir -p ${WORK_DIR} 
           cd ${WORK_DIR}
           
-          # 克隆到当前目录 (使用点 '.' 避免多创建子目录)
-          git clone $GITEA_PULL_URL . 
+          # 强制克隆目标分支
+          git clone -b ${TARGET_BRANCH} $GITEA_PULL_URL . 
           
           echo "Cloning completed. Current directory structure:"
-          ls -F
+          ls -R
           
       - name: 2. 安装 Java/Maven (Build Stage)
-        # 负责安装依赖，并作为 CI/CD 的 Build Stage
         run: |
-          # 确保在仓库根目录下执行
           cd /workspace/lab12-gitea
           
           echo "Installing Java and Maven..."
-          # 利用修复后的网络下载依赖
           apt-get update -y && apt-get install -y openjdk-17-jdk maven
 
       - name: 3. 运行测试 (Test Stage)
-        # 负责运行单元测试和集成测试
         run: |
-          # 切换到项目子目录
-          cd /workspace/lab12-gitea/movie-api
+          # 路径修正为最简洁的 /movie-api
+          cd /workspace/lab12-gitea/movie-api 
           
           echo "Starting Maven Unit/Integration Tests..."
-          # 使用 test profile 运行测试，连接 H2 内存数据库
           mvn clean verify -Dspring.profiles.active=test
 
       - name: 4. 构建 Docker 镜像 (Package Stage)
-        # 负责构建最终的应用容器镜像
         run: |
-          # 切换到项目子目录
+          # 路径修正为最简洁的 /movie-api
           cd /workspace/lab12-gitea/movie-api
           
           echo "Building Docker Image..."
-          # 构建应用镜像 (注意：这里需要 Act Runner 环境有 Docker Daemon 访问权限)
           docker build -t movie-api:latest .
           
       - name: 5. 成功报告
-        # 流水线成功完成，满足“Clean stage separation”的最后一个 Step
         run: echo "Pipeline Completed Successfully! All CI stages passed."
