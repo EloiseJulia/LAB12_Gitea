@@ -1,3 +1,13 @@
+version: "3.8"
+
+networks:
+  gitea-network:
+    name: lab12-gitea-net
+
+volumes:
+  postgres_data:
+  gitea_data:
+
 services:
   db:
     image: postgres:15-alpine
@@ -9,9 +19,11 @@ services:
       POSTGRES_DB: ${GITEA_DB_NAME}
       TZ: ${TZ}
     volumes:
-      - ./docker/postgres:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gitea-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -U ${GITEA_DB_USER} -d ${GITEA_DB_NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -30,8 +42,6 @@ services:
       TZ: ${TZ}
       GITEA__service__APP_NAME: ${GITEA_APP_NAME}
       GITEA__service__DISABLE_REGISTRATION: "false"
-      GITEA__service__ENABLE_REVERSE_PROXY_AUTHENTICATION: "false"
-      GITEA__service__ENABLE_REVERSE_PROXY_AUTO_REGISTRATION: "false"
       GITEA__database__DB_TYPE: postgres
       GITEA__database__HOST: db:5432
       GITEA__database__NAME: ${GITEA_DB_NAME}
@@ -41,17 +51,16 @@ services:
       GITEA__server__HTTP_PORT: "3000"
       GITEA__server__PROTOCOL: "http"
       GITEA__server__DOMAIN: "localhost"
+      GITEA__server__SSH_PORT: "22"
       GITEA__server__CONFIG_PATH: /data/gitea/conf/app.ini
       GITEA__security__INSTALL_LOCK: "false"
-      GITEA__security__SECRET_KEY: ""
-      GITEA__security__INTERNAL_TOKEN: ""
       GITEA__log__MODE: console
     volumes:
-      - ./docker/gitea:/data
+      - gitea_data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
     ports:
-      - "${GITEA_HTTP_PORT}:3000"
-      - "${GITEA_SSH_PORT}:22"
-
-networks:
-  default:
-    name: lab12-gitea-net
+      - "${GITEA_HTTP_PORT:-3000}:3000"
+      - "${GITEA_SSH_PORT:-2222}:22"
+    networks:
+      - gitea-network

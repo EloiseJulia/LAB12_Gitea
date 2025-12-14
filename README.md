@@ -6,9 +6,9 @@
 
 | 组件 | 镜像 | 作用 |
 | --- | --- | --- |
-| `lab12-gitea` | `gitea/gitea:1.21.11-rootless` | 提供 Web/SSH Git 服务，持久化数据挂载到 `docker/gitea` |
-| `lab12-gitea-db` | `postgres:15-alpine` | 保存 Gitea 元数据，数据卷为 `docker/postgres` |
-| `lab12-gitea-net` | Compose 默认网络 | 让两个容器在隔离网络中通信 |
+| `lab12-gitea` | `gitea/gitea:1.21.11-rootless` | 提供 Web/SSH Git 服务，数据持久化到命名卷 `gitea_data` |
+| `lab12-gitea-db` | `postgres:15-alpine` | 保存 Gitea 元数据，数据持久化到命名卷 `postgres_data` |
+| `lab12-gitea-net` | 自定义桥接网络 | 让两个容器在隔离网络中通过服务名通信 |
 
 所有可调参数集中在 `.env` 中，通过环境变量注入到容器，支持按需调整端口、Root URL、是否允许注册等行为。
 
@@ -51,11 +51,11 @@
 .
 ├── docker-compose.yml    # 定义 Gitea + PostgreSQL
 ├── .env.example          # 复制为 .env 以覆盖默认参数
-├── docker/
-│   ├── gitea/.gitkeep    # Gitea 数据卷
-│   └── postgres/.gitkeep # 数据库数据卷
+├── .gitignore           # Git 忽略文件（包含 .env）
 └── Makefile              # 常用管理命令
 ```
+
+**注意**: 数据持久化使用 Docker 命名卷（`postgres_data` 和 `gitea_data`），而不是本地目录挂载。
 
 - **常见排障**
   - `make status` 中端口未开放：确认本机是否占用 `3000/3022`，必要时修改 `.env` 并 `make restart`。

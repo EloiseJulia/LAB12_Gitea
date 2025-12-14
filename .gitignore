@@ -1,18 +1,16 @@
-# Local overrides
+# Security: Never commit secrets!
 .env
 .env.local
 
-# Container state
-Dockerfile.local
+# System files
+.DS_Store
+Thumbs.db
 
-# Persistent volumes populated by containers
-
+# Docker volumes (if mounted locally)
+postgres-data/
+gitea-data/
 docker/gitea/*
-!docker/gitea/.gitkeep
-
 docker/postgres/*
-!docker/postgres/.gitkeep
 
 # Misc
-.DS_Store
 *.log
