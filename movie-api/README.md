@@ -43,10 +43,22 @@ docker compose exec app sh -lc 'nc -zv db 5432 || (echo "DB not reachable" && ex
 ## CI/CD pipeline stages
 
 - Branch trigger: only `2023900905` branch.
-- Build: runs `mvn compile` in `movie-api` directory.
-- Test: runs `mvn test` and fails pipeline on test failures.
+- Runner: uses `ubuntu-latest` label (requires Gitea Act Runner).
+- Build: installs JDK 21 & Maven, runs `mvn compile` in `movie-api` directory.
+- Test: runs `mvn test` with JaCoCo coverage collection, fails pipeline on test failures.
 - Package: builds Docker image `movie-api:latest` and `movie-api:${{ gitea.sha }}`.
 - Checkout uses Gitea-native `git clone` (no GitHub actions).
+
+**Act Runner Setup (for grading):**
+```bash
+# Start Act Runner with Docker (requires Gitea registration token)
+docker run -d --name gitea-runner --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e GITEA_INSTANCE_URL=http://host.docker.internal:3000 \
+  -e GITEA_RUNNER_REGISTRATION_TOKEN=<token-from-gitea> \
+  -e GITEA_RUNNER_NAME=local-runner \
+  gitea/act_runner:latest
+```
 
 ## Assumptions & decisions
 
