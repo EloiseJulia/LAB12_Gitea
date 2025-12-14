@@ -11,12 +11,36 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        uses: actions/checkout@v3
 
-      - name: Build with Maven
-        run: mvn compile -DskipTests
+      - name: Debug directory structure
+        run: |
+          echo "Current directory: $(pwd)"
+          echo "Directory contents:"
+          ls -la
+          echo "Movie-api directory contents:"
+          ls -la movie-api || echo "movie-api directory not found"
+
+      - name: Set up JDK
+        run: |
+          # 更新包管理器
+          sudo apt update
+          
+          # 安装 OpenJDK 21（如果尚未安装）
+          sudo apt install -y openjdk-21-jdk
+          
+          # 验证安装
+          java -version
+
+      - name: Build with Maven Wrapper
+        run: |
+          echo "Current directory before cd: $(pwd)"
+          cd movie-api
+          echo "Current directory after cd: $(pwd)"
+          echo "Directory contents after cd:"
+          ls -la
+          chmod +x mvnw
+          ./mvnw compile -DskipTests
 
   test:
     name: Test
@@ -24,12 +48,36 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Debug directory structure
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "Current directory: $(pwd)"
+          echo "Directory contents:"
+          ls -la
+          echo "Movie-api directory contents:"
+          ls -la movie-api || echo "movie-api directory not found"
+
+      - name: Set up JDK
+        run: |
+          # 更新包管理器
+          sudo apt update
+          
+          # 安装 OpenJDK 21（如果尚未安装）
+          sudo apt install -y openjdk-21-jdk
+          
+          # 验证安装
+          java -version
 
       - name: Run tests
-        run: mvn test
+        run: |
+          echo "Current directory before cd: $(pwd)"
+          cd movie-api
+          echo "Current directory after cd: $(pwd)"
+          echo "Directory contents after cd:"
+          ls -la
+          chmod +x mvnw
+          ./mvnw test
 
   package:
     name: Package
@@ -37,15 +85,40 @@ jobs:
     needs: test
     steps:
       - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Debug directory structure
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          echo "Current directory: $(pwd)"
+          echo "Directory contents:"
+          ls -la
+          echo "Movie-api directory contents:"
+          ls -la movie-api || echo "movie-api directory not found"
+
+      - name: Set up JDK
+        run: |
+          # 更新包管理器
+          sudo apt update
+          
+          # 安装 OpenJDK 21（如果尚未安装）
+          sudo apt install -y openjdk-21-jdk
+          
+          # 验证安装
+          java -version
 
       - name: Build JAR
-        run: mvn package -DskipTests
+        run: |
+          echo "Current directory before cd: $(pwd)"
+          cd movie-api
+          echo "Current directory after cd: $(pwd)"
+          echo "Directory contents after cd:"
+          ls -la
+          chmod +x mvnw
+          ./mvnw package -DskipTests
 
       - name: Build Docker image
         run: |
+          cd movie-api
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
