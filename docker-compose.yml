@@ -43,7 +43,7 @@ services:
     container_name: gitea-runner
     environment:
       GITEA_INSTANCE_URL: http://gitea-app:3000/
-      GITEA_RUNNER_REGISTRATION_TOKEN: "Lt5AzpkTIayKuNcTlp5fmKFtOqZvyf5McI55YVYw"
+      GITEA_RUNNER_REGISTRATION_TOKEN: "0o5Uv4LxSDDLw5iprJRPO3nrl1DVnvER4IboMZmN"
       GITEA_RUNNER_NAME: my-runner
     depends_on:
       - gitea
