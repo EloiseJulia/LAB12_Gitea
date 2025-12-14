@@ -9,7 +9,6 @@ public class RatingResponse {
     private String comment;
     private LocalDateTime createdAt;
     
-    // Constructors
     public RatingResponse() {}
     
     public RatingResponse(Long id, String userName, Integer stars, String comment, LocalDateTime createdAt) {
@@ -20,7 +19,6 @@ public class RatingResponse {
         this.createdAt = createdAt;
     }
     
-    // Getters and Setters
     public Long getId() {
         return id;
     }

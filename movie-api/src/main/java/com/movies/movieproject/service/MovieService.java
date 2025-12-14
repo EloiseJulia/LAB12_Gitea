@@ -38,19 +38,16 @@ public class MovieService {
     }
     
     public Double getAverageRating(Long movieId) {
-        // Check if movie exists
         if (!movieRepository.existsById(movieId)) {
             throw new MovieNotFoundException(movieId);
         }
         
         List<Rating> ratings = ratingRepository.findByMovieId(movieId);
         
-        // Return null if no ratings yet
         if (ratings.isEmpty()) {
             return null;
         }
         
-        // Calculate average of stars
         double sum = ratings.stream()
                 .mapToDouble(Rating::getStars)
                 .sum();

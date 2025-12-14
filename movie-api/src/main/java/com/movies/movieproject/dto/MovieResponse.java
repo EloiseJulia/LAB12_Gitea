@@ -13,7 +13,6 @@ public class MovieResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     
-    // Constructors
     public MovieResponse() {}
     
     public MovieResponse(Long id, String title, String director, Integer releaseYear, 
@@ -30,7 +29,6 @@ public class MovieResponse {
         this.updatedAt = updatedAt;
     }
     
-    // Getters and Setters
     public Long getId() {
         return id;
     }

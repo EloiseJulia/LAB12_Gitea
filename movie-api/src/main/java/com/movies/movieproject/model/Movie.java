@@ -44,9 +44,7 @@ public class Movie {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // 构造方法
     public Movie() {
-        // 时间交给 @PrePersist 处理
     }
 
     public Movie(String title, String director, Integer releaseYear, String genre) {
@@ -71,7 +69,6 @@ public class Movie {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // 计算平均评分
     public Double getAverageRating() {
         if (ratings == null || ratings.isEmpty()) {
             return 0.0;
@@ -82,7 +79,6 @@ public class Movie {
                 .orElse(0.0);
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
