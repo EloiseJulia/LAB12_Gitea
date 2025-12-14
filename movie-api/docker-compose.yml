@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: movie-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moviedb}         
+      POSTGRES_USER: ${POSTGRES_USER:-movie_user}  
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secure_password_123}  
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - movie-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-movie_user} -d ${POSTGRES_DB:-moviedb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    container_name: movie-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: ${DB_HOST:-db}                     
+      DB_PORT: ${DB_PORT:-5432}                 
+      DB_NAME: ${DB_NAME:-moviedb}                
+      DB_USER: ${DB_USER:-movie_user}              
+      DB_PASSWORD: ${DB_PASSWORD:-secure_password_123}  
+    ports:
+      - "8080:8080"
+    dns:
+      - 114.114.114.114
+      - 8.8.8.8
+    networks:
+      - movie-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  movie-network:
+    driver: bridge
