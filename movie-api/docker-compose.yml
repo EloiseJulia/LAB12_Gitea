@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mysqldb:
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/mysql:8.0
+    container_name: movie-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: moviedb
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - movie-network
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  movie-app:
+    build: .
+    container_name: movie-api
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+    environment:
+      - JAVA_TOOL_OPTIONS=-Dspring.datasource.url=jdbc:mysql://mysqldb:3306/moviedb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC -Dspring.datasource.username=root -Dspring.datasource.password=password -Dspring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+    networks:
+      - movie-network
+
+volumes:
+  mysql-data:
+
+networks:
+  movie-network:
