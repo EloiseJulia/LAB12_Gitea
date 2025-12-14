@@ -14,11 +14,14 @@ jobs:
     # 【<<<<<<<< 核心改变：使用 actions/checkout 专用 Step >>>>>>>>】
     steps:
       - name: 1. 检查代码 (Checkout)
+        # Act Runner 环境中，actions/checkout@v4 经常无法正确解析 service name (gitea)
+        # 故我们必须将整个仓库 URL 写入 repository 参数，并使用硬编码 IP
         uses: actions/checkout@v4
         with:
-          # 使用硬编码 IP 绕过 Gitea 网络解析问题
-          repository: Jacob/lab12-gitea
-          server-url: http://10.0.2.15:3000
+          # 【<<<<<<<< 最终的 IP 修复！>>>>>>>>】
+          # 将完整的 URL 写入 repository，绕过 server-url 自动拼接导致的 DNS 失败
+          repository: http://10.0.2.15:3000/Jacob/lab12-gitea
+          token: ${{ github.token }} # 确保身份认证
           
       - name: 2. 安装 Java 和 Maven
         run: |
@@ -26,8 +29,8 @@ jobs:
           apt-get update -y && apt-get install -y openjdk-17-jdk maven
           
       - name: 3. 编译 & 测试 (Test Stage)
-        # 【<<<<<<<< 关键修复：从 /workspace 切换到项目子目录 >>>>>>>>】
         run: |
+          # 【关键路径修复：回到 /workspace 默认路径】
           cd lab12-gitea/movie-api # 假设 Git 自动创建了 'lab12-gitea' 文件夹
           echo "Starting Maven Build and Unit/Integration Tests..."
           mvn clean verify -Dspring.profiles.active=test
