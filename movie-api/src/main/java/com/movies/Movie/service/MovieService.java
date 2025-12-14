@@ -1,76 +1,89 @@
 package com.movies.Movie.service;
 
 import com.movies.Movie.dto.MovieResponse;
+import com.movies.Movie.dto.RatingResponse;
 import com.movies.Movie.exception.MovieNotFoundException;
 import com.movies.Movie.model.Movie;
 import com.movies.Movie.model.Rating;
 import com.movies.Movie.repository.MovieRepository;
-import com.movies.Movie.repository.RatingRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.OptionalDouble;
 
 @Service
+@RequiredArgsConstructor
 public class MovieService {
 
-    private MovieRepository movieRepository;
-    private RatingRepository ratingRepository;
+    private final MovieRepository movieRepository;
 
-    public MovieService(MovieRepository movieRepository, RatingRepository ratingRepository) {
-        this.movieRepository = movieRepository;
-        this.ratingRepository = ratingRepository;
+    @Transactional
+    public MovieResponse createMovie(Movie movie) {
+        Movie savedMovie = movieRepository.save(movie);
+        return mapToMovieResponse(savedMovie);
     }
 
+    @Transactional(readOnly = true)
     public List<MovieResponse> getAllMovies() {
         return movieRepository.findAll().stream()
-                .map(this::convertToResponse)
+                .map(this::mapToMovieResponse)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public MovieResponse getMovieById(Long id) {
-        Movie movie = findMovieByIdOrThrow(id);
-        return convertToResponse(movie);
-    }
-
-    public Double getAverageRating(Long movieId) {
-
-        List<Rating> ratings = ratingRepository.findByMovieId(movieId);
-
-        if (ratings.isEmpty()) {
-            return null;
-        }
-
-        OptionalDouble average = ratings.stream()
-                .mapToDouble(Rating::getStars)
-                .average();
-
-        return average.isPresent() ? average.getAsDouble() : null;
-    }
-
-    private Movie findMovieByIdOrThrow(Long id) {
-        return movieRepository.findById(id)
+        Movie movie = movieRepository.findById(id)
                 .orElseThrow(() -> new MovieNotFoundException(id));
+        return mapToMovieResponse(movie);
     }
 
-    public MovieResponse convertToResponse(Movie movie) {
-        List<Rating> ratings = movie.getRatings() != null ? movie.getRatings() : List.of();
-        Double averageRating = null;
+    @Transactional(readOnly = true)
+    public List<MovieResponse> getMoviesByGenre(String genre) {
+        return movieRepository.findByGenre(genre).stream()
+                .map(this::mapToMovieResponse)
+                .collect(Collectors.toList());
+    }
 
-        if (!ratings.isEmpty()) {
-            OptionalDouble average = ratings.stream()
-                    .mapToDouble(Rating::getStars)
-                    .average();
-            averageRating = average.isPresent() ? average.getAsDouble() : null;
+    @Transactional
+    public MovieResponse updateMovie(Long id, Movie updatedMovie) {
+        Movie existingMovie = movieRepository.findById(id)
+                .orElseThrow(() -> new MovieNotFoundException(id));
+        
+        existingMovie.setTitle(updatedMovie.getTitle());
+        existingMovie.setGenre(updatedMovie.getGenre());
+        existingMovie.setReleaseYear(updatedMovie.getReleaseYear());
+        
+        Movie savedMovie = movieRepository.save(existingMovie);
+        return mapToMovieResponse(savedMovie);
+    }
+
+    @Transactional
+    public void deleteMovie(Long id) {
+        if (!movieRepository.existsById(id)) {
+            throw new MovieNotFoundException(id);
         }
+        movieRepository.deleteById(id);
+    }
+
+    private MovieResponse mapToMovieResponse(Movie movie) {
+        List<RatingResponse> ratingResponses = movie.getRatings().stream()
+                .map(rating -> new RatingResponse(
+                        rating.getId(),
+                        rating.getUsername(),
+                        rating.getScore(),
+                        rating.getComment()
+                ))
+                .collect(Collectors.toList());
 
         return new MovieResponse(
                 movie.getId(),
                 movie.getTitle(),
-                movie.getDirector(),
-                movie.getReleaseYear(),
                 movie.getGenre(),
-                averageRating,
-                ratings.size());
+                movie.getReleaseYear(),
+                movie.getAverageRating(),
+                ratingResponses
+        );
     }
 }

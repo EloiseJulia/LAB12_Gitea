@@ -3,29 +3,36 @@ package com.movies.Movie.controller;
 import com.movies.Movie.dto.AddRatingRequest;
 import com.movies.Movie.dto.RatingResponse;
 import com.movies.Movie.service.RatingService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import jakarta.validation.Valid;
+
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/ratings")
+@RequestMapping("/api/movies/{movieId}/ratings")
+@RequiredArgsConstructor
 public class RatingController {
-    private RatingService ratingService;
 
-    public RatingController(RatingService ratingService) {
-        this.ratingService = ratingService;
-    }
+    private final RatingService ratingService;
 
     @PostMapping
-    public ResponseEntity<RatingResponse> addRating(@Valid @RequestBody AddRatingRequest request) {
-        RatingResponse response = ratingService.addRating(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<RatingResponse> addRating(
+            @PathVariable Long movieId,
+            @Valid @RequestBody AddRatingRequest request) {
+        return new ResponseEntity<>(ratingService.addRating(movieId, request), HttpStatus.CREATED);
     }
 
-    @GetMapping("/movie/{movieId}")
-    public ResponseEntity<List<RatingResponse>> getRatingsByMovie(@PathVariable Long movieId) {
+    @GetMapping
+    public ResponseEntity<List<RatingResponse>> getRatingsByMovieId(@PathVariable Long movieId) {
         return ResponseEntity.ok(ratingService.getRatingsByMovieId(movieId));
+    }
+
+    @DeleteMapping("/{ratingId}")
+    public ResponseEntity<Void> deleteRating(@PathVariable Long ratingId) {
+        ratingService.deleteRating(ratingId);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,14 +1,21 @@
 package com.movies.Movie.service;
 
+import com.movies.Movie.dto.AddRatingRequest;
+import com.movies.Movie.dto.RatingResponse;
+import com.movies.Movie.exception.InvalidRatingException;
+import com.movies.Movie.exception.MovieNotFoundException;
 import com.movies.Movie.model.Movie;
+import com.movies.Movie.model.Rating;
 import com.movies.Movie.repository.MovieRepository;
-import org.junit.jupiter.api.DisplayName;
+import com.movies.Movie.repository.RatingRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,73 +23,116 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class RatingServiceTest {
+public class RatingServiceTest {
 
     @Mock
-    private MovieRepository repository;
+    private RatingRepository ratingRepository;
+
+    @Mock
+    private MovieRepository movieRepository;
 
     @InjectMocks
     private RatingService ratingService;
 
-    // 测试 1: 正常更新评分 (Happy Path)
-    @Test
-    @DisplayName("Should update rating successfully when input is valid")
-    void updateRating_Success() {
-        // Arrange (准备数据)
-        Long movieId = 1L;
-        double newRating = 8.5;
-        Movie existingMovie = new Movie(movieId, "Inception", "Nolan", 2010, 5.0);
-        
-        // 当查询ID为1时，返回这部电影
-        when(repository.findById(movieId)).thenReturn(Optional.of(existingMovie));
-        // 当保存时，返回保存的对象
-        when(repository.save(any(Movie.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    private Movie movie;
+    private AddRatingRequest validRequest;
+    private AddRatingRequest duplicateRequest;
+    private AddRatingRequest invalidScoreRequest;
+    private Rating rating;
 
-        // Act (执行动作)
-        Movie result = ratingService.updateRating(movieId, newRating);
+    @BeforeEach
+    void setUp() {
+        movie = new Movie(1L, "Inception", "Sci-Fi", 2010, List.of());
+        validRequest = new AddRatingRequest();
+        validRequest.setUsername("alice");
+        validRequest.setScore(4.5);
+        validRequest.setComment("Great movie!");
 
-        // Assert (断言验证)
-        assertEquals(newRating, result.getRating());
-        verify(repository).save(existingMovie); // 验证 save 方法被调用了一次
+        duplicateRequest = new AddRatingRequest();
+        duplicateRequest.setUsername("alice");
+        duplicateRequest.setScore(5.0);
+
+        invalidScoreRequest = new AddRatingRequest();
+        invalidScoreRequest.setUsername("bob");
+        invalidScoreRequest.setScore(6.0);
+
+        rating = new Rating(1L, "alice", 4.5, "Great movie!", movie);
     }
 
-    // 测试 2: 评分过低 (Edge Case / Exception)
     @Test
-    @DisplayName("Should throw exception when rating is negative")
-    void updateRating_ThrowsWhenNegative() {
-        // Act & Assert
-        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
-            ratingService.updateRating(1L, -1.0);
-        });
-
-        assertEquals("Rating must be between 0 and 10", exception.getMessage());
-        // 验证没有调用数据库查询或保存
-        verifyNoInteractions(repository);
-    }
-
-    // 测试 3: 评分过高 (Edge Case / Exception)
-    @Test
-    @DisplayName("Should throw exception when rating is greater than 10")
-    void updateRating_ThrowsWhenTooHigh() {
-        // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> {
-            ratingService.updateRating(1L, 10.1);
-        });
-    }
-
-    // 测试 4: 电影不存在 (Edge Case)
-    @Test
-    @DisplayName("Should throw exception when movie ID does not exist")
-    void updateRating_ThrowsWhenMovieNotFound() {
+    void addRating_WithValidRequest_ShouldReturnRatingResponse() {
         // Arrange
-        Long nonExistentId = 99L;
-        when(repository.findById(nonExistentId)).thenReturn(Optional.empty());
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.existsByMovieIdAndUsername(1L, "alice")).thenReturn(false);
+        when(ratingRepository.save(any(Rating.class))).thenReturn(rating);
+        when(movieRepository.save(any(Movie.class))).thenReturn(movie);
+
+        // Act
+        RatingResponse result = ratingService.addRating(1L, validRequest);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("alice", result.getUsername());
+        assertEquals(4.5, result.getScore());
+        verify(movieRepository, times(1)).findById(1L);
+        verify(ratingRepository, times(1)).save(any(Rating.class));
+    }
+
+    @Test
+    void addRating_WithDuplicateUser_ShouldThrowInvalidRatingException() {
+        // Arrange
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.existsByMovieIdAndUsername(1L, "alice")).thenReturn(true);
 
         // Act & Assert
-        Exception exception = assertThrows(RuntimeException.class, () -> {
-            ratingService.updateRating(nonExistentId, 5.0);
-        });
+        InvalidRatingException exception = assertThrows(
+                InvalidRatingException.class,
+                () -> ratingService.addRating(1L, duplicateRequest)
+        );
+        assertEquals("User alice has already rated this movie", exception.getMessage());
+        verify(ratingRepository, never()).save(any(Rating.class));
+    }
 
-        assertTrue(exception.getMessage().contains("Movie not found"));
+    @Test
+    void addRating_WithInvalidScore_ShouldThrowInvalidRatingException() {
+        // Arrange
+        when(movieRepository.findById(1L)).thenReturn(Optional.of(movie));
+        when(ratingRepository.existsByMovieIdAndUsername(1L, "bob")).thenReturn(false);
+
+        // Act & Assert
+        InvalidRatingException exception = assertThrows(
+                InvalidRatingException.class,
+                () -> ratingService.addRating(1L, invalidScoreRequest)
+        );
+        assertEquals("Score must be between 1.0 and 5.0", exception.getMessage());
+        verify(ratingRepository, never()).save(any(Rating.class));
+    }
+
+    @Test
+    void getRatingsByMovieId_WhenMovieExists_ShouldReturnRatingResponses() {
+        // Arrange
+        when(movieRepository.existsById(1L)).thenReturn(true);
+        when(ratingRepository.findByMovieId(1L)).thenReturn(List.of(rating));
+
+        // Act
+        List<RatingResponse> results = ratingService.getRatingsByMovieId(1L);
+
+        // Assert
+        assertEquals(1, results.size());
+        assertEquals(4.5, results.get(0).getScore());
+        verify(ratingRepository, times(1)).findByMovieId(1L);
+    }
+
+    @Test
+    void getRatingsByMovieId_WhenMovieDoesNotExist_ShouldThrowMovieNotFoundException() {
+        // Arrange
+        when(movieRepository.existsById(99L)).thenReturn(false);
+
+        // Act & Assert
+        MovieNotFoundException exception = assertThrows(
+                MovieNotFoundException.class,
+                () -> ratingService.getRatingsByMovieId(99L)
+        );
+        assertEquals("Movie with ID 99 not found", exception.getMessage());
     }
 }
