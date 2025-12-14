@@ -3,17 +3,16 @@ package com.movies.controller;
 import com.movies.dto.AddRatingRequest;
 import com.movies.dto.RatingResponse;
 import com.movies.service.RatingService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
-import java.util.List;
 
 @RestController
-@RequestMapping("/api/ratings")
-// Enables validation on request bodies using @Valid
 @Validated
 public class RatingController {
 
@@ -23,15 +22,13 @@ public class RatingController {
         this.ratingService = ratingService;
     }
 
-    @PostMapping
-    public ResponseEntity<RatingResponse> addRating(@Valid @RequestBody AddRatingRequest request) {
-        RatingResponse savedRating = ratingService.addRating(request);
-        // Return 201 Created status
-        return new ResponseEntity<>(savedRating, HttpStatus.CREATED);
-    }
+    @PostMapping("/api/movies/{movieId}/ratings")
+    public ResponseEntity<RatingResponse> addRating(
+            @PathVariable Long movieId,
+            @Valid @RequestBody AddRatingRequest request) {
 
-    @GetMapping("/movie/{movieId}")
-    public ResponseEntity<List<RatingResponse>> getRatingsByMovie(@PathVariable Long movieId) {
-        return ResponseEntity.ok(ratingService.getRatingsByMovieId(movieId));
+        request.setMovieId(movieId);
+        RatingResponse response = ratingService.addRating(request);
+        return ResponseEntity.ok(response);
     }
 }
