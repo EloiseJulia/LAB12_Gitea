@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+.env
+target/
+.idea/
+*.iml
+.dockerignore
+*.log
+*.mv.db
+*.trace.db
