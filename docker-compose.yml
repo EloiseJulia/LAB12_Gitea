@@ -38,8 +38,9 @@ services:
       # Server section
       - GITEA__server__ROOT_URL=${GITEA_ROOT_URL}
       - GITEA__server__SSH_PORT=${GITEA_SSH_PORT}
-      # Optional: expose START_SSH_SERVER explicitly (defaults true in official image)
-      - GITEA__server__START_SSH_SERVER=true
+      # Disable built-in SSH server to avoid port conflict
+      - GITEA__server__START_SSH_SERVER=false
+      - GITEA__server__DISABLE_SSH=false
       # Timezone
       - TZ=${TZ}
     volumes:
