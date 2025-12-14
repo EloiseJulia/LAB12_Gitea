@@ -1,23 +1,6 @@
 version: '3.8'
 
 services:
-  mysqldb:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/mysql:8.0
-    container_name: movie-mysql
-    ports:
-      - "3307:3306"
-    environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: moviedb
-    volumes:
-      - mysql-data:/var/lib/mysql
-    networks:
-      - movie-network
-    healthcheck:
-      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
-      timeout: 20s
-      retries: 10
-
   movie-app:
     build: .
     container_name: movie-api
@@ -26,13 +9,39 @@ services:
     depends_on:
       mysqldb:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
-      - JAVA_TOOL_OPTIONS=-Dspring.datasource.url=jdbc:mysql://mysqldb:3306/moviedb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC -Dspring.datasource.username=root -Dspring.datasource.password=password -Dspring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+      # 使用环境变量映射 Spring Boot 配置
+      - SPRING_DATASOURCE_URL=jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
     networks:
       - movie-network
 
-volumes:
-  mysql-data:
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb
+    ports:
+      - "3306:3306"
+    environment:
+      # MySQL 容器使用相同的环境变量
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - movie-network
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
 
 networks:
   movie-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
