@@ -1,4 +1,8 @@
-package com.movies;
+package com.movies.controller;
+
+import com.movies.Movie;
+import com.movies.MovieService;
+import com.movies.MovieController;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,10 +31,8 @@ public class MovieControllerTest {
 
     @Test
     public void testGetMovies() throws Exception {
-        // 模拟 Service 返回一个空列表
         when(movieService.getAllMovies()).thenReturn(List.of());
 
-        // 模拟发送 GET 请求，预期返回 200 OK 且结果是数组
         mockMvc.perform(get("/movies"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
@@ -42,10 +44,8 @@ public class MovieControllerTest {
         movie.setTitle("Inception");
         movie.setDirector("Nolan");
 
-        // 模拟 Service 保存成功
         when(movieService.addMovie(any(Movie.class))).thenReturn(movie);
 
-        // 模拟发送 POST 请求，JSON 数据作为 Body
         mockMvc.perform(post("/movies")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"title\":\"Inception\", \"director\":\"Nolan\"}"))

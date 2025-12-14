@@ -1,4 +1,8 @@
-package com.movies;
+package com.movies.service;
+
+import com.movies.Movie;
+import com.movies.MovieRepository;
+import com.movies.MovieService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
