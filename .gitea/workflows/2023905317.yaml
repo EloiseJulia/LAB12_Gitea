@@ -11,38 +11,41 @@ jobs:
     name: CI Pipeline (Build, Test, Package)
     runs-on: ubuntu-latest
     
+    # 💡 关键修正：使用预装 Java 17 和 Maven 的 Docker 容器。
+    # 这将完全跳过下载 199MB 工具包的步骤！
+    container: maven:3.9.5-openjdk-17-slim 
+    
     steps:
-      # 1. 🌟 关键修正：将所有操作合并到一个 run 块中，并手动使用 IP 地址进行克隆
       - name: 🚀 Complete CI/CD Pipeline
         run: |
-          # 1. 配置 Git：使用宿主机的 NAT IP (10.0.2.15) 访问 Gitea
+          # 1. 快速安装必要的 Git 工具 (只有几兆，比 Java 包小得多)
+          # Maven 容器可能没有 git 命令
+          apt-get update -y && apt-get install -y git
+          
+          # 2. Git Clone - 网络解析已修复，继续使用 IP
           GITEA_HOST_IP="10.0.2.15"
           GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
           WORK_DIR="/workspace/Jacob/lab12-gitea"
           
           echo "Force-Cloning from: $GITEA_PULL_URL"
           
-          # 2. 关键修正：清理工作目录内容，而不是删除目录本身
+          # 关键修正：清理工作目录内容
           echo "Cleaning up directory content..."
-          # 删除目录下所有文件和子目录 (但不删除目录本身)
-          rm -rf ${WORK_DIR}/* # 3. 手动 Git Clone
-          # 将仓库内容克隆到 /workspace/Jacob/lab12-gitea 目录
-          git clone $GITEA_PULL_URL ${WORK_DIR}
+          rm -rf ${WORK_DIR}/* git clone $GITEA_PULL_URL ${WORK_DIR}
           
-          # 4. 安装 Java 和 Maven
-          echo "Installing Java and Maven..."
-          apt-get update -y 
-          apt-get install -y openjdk-17-jdk maven
+          # 3. ⚡️ 移除安装步骤 ⚡️：Java 和 Maven 已经在容器中，直接跳到编译和测试。
 
-          # 5. 编译 & 测试 (Test Stage)
+          # 4. 编译 & 测试 (Test Stage)
           # 切换到项目子目录
           cd ${WORK_DIR}/movie-api
           
           echo "Starting Maven Build and Unit Tests..."
+          # 依赖下载仍然可能慢，但比安装工具快得多
           mvn clean verify -Dspring.profiles.active=test
 
-          # 6. Docker Build (Package Stage)
+          # 5. Docker Build (Package Stage)
           echo "Building Docker Image..."
+          # 注意：此处的 'docker' 命令需要 Act Runner 正确配置 /var/run/docker.sock
           docker build -t movie-api:latest .
           
           echo "Pipeline Completed Successfully!"
