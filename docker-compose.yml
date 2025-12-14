@@ -75,8 +75,8 @@ services:
       - gitea
     environment:
       GITEA_INSTANCE_URL: "http://gitea:3000"
-      # 下面这一行填入了你刚才给的 Token
-      GITEA_RUNNER_REGISTRATION_TOKEN: "0i8JyrBCGTOkS5VhHao9JAeG4awd9xFIbRMEIq4c"
+      # Token(might change)
+      GITEA_RUNNER_REGISTRATION_TOKEN: "c34J48r5Igx5rgp7MzP1ps0yKSH7K9mQizxAfiQt"
       GITEA_RUNNER_NAME: "internal-runner"
       # 设置 Runner 的标签，让它能接 ubuntu-latest 的任务
       GITEA_RUNNER_LABELS: "ubuntu-latest:docker://node:16-bullseye,ubuntu-22.04:docker://node:16-bullseye"
