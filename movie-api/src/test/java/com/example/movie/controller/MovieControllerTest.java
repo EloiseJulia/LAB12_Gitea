@@ -43,7 +43,7 @@ class MovieControllerTest {
 
     @Test
     void getAllMovies_shouldReturnMovies() throws Exception {
-        // Arrange
+        // Arrangement
         List<MovieResponse> movies = Arrays.asList(
             new MovieResponse(1L, "Amelie", "Jean-Pierre Jeunet", 2001, "Romance", 4.5, 10),
             new MovieResponse(2L, "Inception", "Christopher Nolan", 2010, "Sci-Fi", 4.8, 15)
