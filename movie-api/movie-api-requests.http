@@ -31,7 +31,7 @@ Content-Type: application/json
 }
 
 ### Save Token to Variable
-@token = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0dXNlciIsImlhdCI6MTc2NTM4NTEyMiwiZXhwIjoxNzY1NDcxNTIyfQ.PNkKGZe8_i4ACaAB0ko8m6WXncL7K6on_fslNpGpbOY
+@token = <paste token here>
 
 ### 3 Movie Operations (Authentication Required)
 ### 3.1 Get All Movies

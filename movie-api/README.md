@@ -115,7 +115,7 @@
 
 - Run on windows, you should:
 - 1. cd you folder which have act_runner.exe <example: cd C:\act_runner>
-- 2. register your runner: .\act_runner.exe register --no-interactive --instance http://localhost:3000 --token $env:GITEA_RUNNER_TOKEN --labels self-hosted
+- 2. register your runner: .\act_runner.exe register --no-interactive --instance http://localhost:3000 --token <paste GITEA_RUNNER_TOKEN here> --labels self-hosted
 - 3. .\act_runner.exe daemon
 - than your runner work on gitea well, you can push files to test
 
@@ -148,14 +148,14 @@
 
 ## 🏁 Final Checklist
 
-Task	                    Status
-Unit & Integration Tests	✅
-Docker Compose	            ✅
-CI/CD Pipeline	            ✅
-JWT Authentication	        ✅
-Vue Frontend (Bonus)	    ✅
-Swagger Docs	            ✅
-Flyway Migration	        ✅
-JaCoCo Coverage	            ✅
-.env + .gitignore	        ✅
-README	                    ✅
+- Task	                    Status
+- Unit & Integration Tests	✅
+- Docker Compose	            ✅
+- CI/CD Pipeline	            ✅
+- JWT Authentication	        ✅
+- Vue Frontend (Bonus)	    ✅
+- Swagger Docs	            ✅
+- Flyway Migration	        ✅
+- JaCoCo Coverage	            ✅
+- .env + .gitignore	        ✅
+- README	                    ✅
