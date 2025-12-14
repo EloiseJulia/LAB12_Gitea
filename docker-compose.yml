@@ -30,7 +30,7 @@ services:
 
   gitea:
     image: gitea/gitea:latest
-    container_name: gitea_app
+    container_name: gitea
     # restart: always
     environment:
       - USER_UID=${USER_UID}
