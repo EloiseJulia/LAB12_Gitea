@@ -9,6 +9,13 @@ postgres-data/
 gitea-data/
 data/
 
+# Node.js dependencies
+node_modules/
+
+# Build outputs
+dist/
+target/
+
 # Logs and system files
 *.log
 .DS_Store
