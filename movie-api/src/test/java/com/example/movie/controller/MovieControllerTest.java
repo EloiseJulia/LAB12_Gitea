@@ -48,7 +48,7 @@ class MovieControllerTest {
 
     @Test
     void getMovieById_shouldReturnMovie() throws Exception {
-        // Arrange
+        // Arrangement
         MovieResponse movie = new MovieResponse(1L, "Amelie", "Jean-Pierre Jeunet", 2001, "Romance", 4.5, 10);
         when(movieService.getMovieById(1L)).thenReturn(movie);
 
