@@ -33,5 +33,4 @@ build/
 .vscode/
 .env
 
-# 临时文件
 *.log
