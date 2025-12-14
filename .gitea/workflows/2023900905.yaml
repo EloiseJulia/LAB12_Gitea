@@ -13,6 +13,10 @@ jobs:
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Set up JDK 21
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openjdk-21-jdk maven
       - name: Tooling check
         run: |
           which mvn || echo "maven not found"
@@ -30,6 +34,10 @@ jobs:
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Set up JDK 21
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openjdk-21-jdk maven
       - name: Run tests
         working-directory: movie-api
         run: mvn -q test
@@ -43,6 +51,10 @@ jobs:
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      - name: Set up JDK 21
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openjdk-21-jdk maven
       - name: Build JAR (skip tests)
         working-directory: movie-api
         run: mvn -q -DskipTests package
