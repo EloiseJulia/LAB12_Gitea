@@ -7,16 +7,17 @@ import com.movies.model.Rating;
 import com.movies.repository.MovieRepository;
 import com.movies.repository.RatingRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
-
 public class RatingService {
+
     private final RatingRepository ratingRepository;
     private final MovieRepository movieRepository;
 
- 
-    public RatingService(RatingRepository ratingRepository, MovieRepository movieRepository) {
+    public RatingService(RatingRepository ratingRepository,
+                         MovieRepository movieRepository) {
         this.ratingRepository = ratingRepository;
         this.movieRepository = movieRepository;
     }
@@ -31,15 +32,15 @@ public class RatingService {
     }
 
     public List<Rating> getRatingsByMovieId(Long movieId) {
-        if (!movieRepository.existsById(movieId)) {
-            throw new MovieNotFoundException(movieId);
-        }
-        return ratingRepository.findByMovieId(movieId);
+        Movie movie = movieRepository.findById(movieId)
+                .orElseThrow(() -> new MovieNotFoundException(movieId));
+        return ratingRepository.findByMovie(movie);
     }
 
     public Rating createRating(Long movieId, Rating rating) {
         Movie movie = movieRepository.findById(movieId)
                 .orElseThrow(() -> new MovieNotFoundException(movieId));
+
         rating.setMovie(movie);
         return ratingRepository.save(rating);
     }
@@ -57,9 +58,8 @@ public class RatingService {
     }
 
     public Double getAverageRatingByMovieId(Long movieId) {
-        if (!movieRepository.existsById(movieId)) {
-            throw new MovieNotFoundException(movieId);
-        }
-        return ratingRepository.averageScoreByMovieId(movieId);
+        Movie movie = movieRepository.findById(movieId)
+                .orElseThrow(() -> new MovieNotFoundException(movieId));
+        return ratingRepository.findAverageScoreByMovie(movie);
     }
 }

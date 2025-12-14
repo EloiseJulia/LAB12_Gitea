@@ -4,14 +4,13 @@ import com.movies.exception.MovieNotFoundException;
 import com.movies.model.Movie;
 import com.movies.repository.MovieRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
-
 public class MovieService {
-  
-    private final MovieRepository movieRepository;
 
+    private final MovieRepository movieRepository;
 
     public MovieService(MovieRepository movieRepository) {
         this.movieRepository = movieRepository;
@@ -32,7 +31,7 @@ public class MovieService {
 
     public Movie updateMovie(Long id, Movie movieDetails) {
         Movie movie = getMovieById(id);
-        movie.setTitle(movieDetails.getTitle()); 
+        movie.setTitle(movieDetails.getTitle());
         movie.setReleaseYear(movieDetails.getReleaseYear());
         return movieRepository.save(movie);
     }
@@ -46,3 +45,20 @@ public class MovieService {
         return movieRepository.findByTitleContainingIgnoreCase(title);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

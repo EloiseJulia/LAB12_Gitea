@@ -1,0 +1,24 @@
+# Maven
+target/
+*.log
+*.jar
+*.war
+
+# Docker
+.env
+docker-compose.override.yml
+*.dockerignore
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Spring Boot
+application-dev.properties
+application-test.properties
