@@ -19,8 +19,13 @@ jobs:
         run: |
           set -e
           echo "Configuring APT mirror to Aliyun..."
-          sed -i 's|http://archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
-          sed -i 's|http://security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          # Backup original sources.list
+          cp /etc/apt/sources.list /etc/apt/sources.list.bak || true
+          # Replace with Aliyun mirror
+          sed -i 's|http://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|http://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|https://.*archive.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
+          sed -i 's|https://.*security.ubuntu.com|https://mirrors.aliyun.com|g' /etc/apt/sources.list || true
           
           echo "Installing prerequisites..."
           apt-get update -qq
@@ -30,15 +35,20 @@ jobs:
             gnupg \
             software-properties-common || true
           
-          echo "Adding Adoptium repository for Java 21 installation (using mirror)..."
+          echo "Adding Adoptium repository for Java 21 installation..."
           mkdir -p /etc/apt/keyrings
+          # Download GPG key
           wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | \
             gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg || \
             wget -O /etc/apt/keyrings/adoptium.asc https://packages.adoptium.net/artifactory/api/gpg/key/public
           
-          echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://mirrors.tuna.tsinghua.edu.cn/adoptium/apt $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
+          # Get Ubuntu codename
+          CODENAME=$(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release || echo "jammy")
+          
+          # Add repository using official Adoptium source
+          echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb ${CODENAME} main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null || \
-          echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://mirrors.tuna.tsinghua.edu.cn/adoptium/apt $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | \
+          echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb ${CODENAME} main" | \
             tee /etc/apt/sources.list.d/adoptium.list > /dev/null
           
           echo "Installing Java 21..."
