@@ -47,7 +47,7 @@ public class MovieServiceTest {
         MovieResponse response = movieService.getMovieById(1L);
 
         assertNotNull(response);
-        assertEquals("Inception", response.getTitle()); // 假设 Response 里的字段叫 title
+        assertEquals("Inception", response.getTitle());
         verify(movieRepository, times(1)).findById(1L);
     }
 
