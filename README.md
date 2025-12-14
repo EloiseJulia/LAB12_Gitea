@@ -16,6 +16,7 @@ This project sets up a self-hosted Git server using Gitea with PostgreSQL databa
 - ✅ Movie Rating API project with CI/CD pipeline
 
 ## Architecture Overview
+```text
 ┌─────────────────────────────────────────────┐
 │ Virtual Machine Host │
 │ │
@@ -34,6 +35,7 @@ This project sets up a self-hosted Git server using Gitea with PostgreSQL databa
 ▼ ▼
 gitea-data postgres-data
 (volumes)
+```
 
 ## Services Configuration
 ### Gitea Service
@@ -182,6 +184,7 @@ The movie-api/ directory contains the complete Lab 14 final project:
 ✅ Production-ready configuration
 
 ### Project Structure
+```text
 movie-api/
 ├── src/                 # Source code and tests
 ├── Dockerfile          # Multi-stage build
@@ -189,6 +192,7 @@ movie-api/
 ├── .env.example        # Environment template
 ├── pom.xml            # Maven configuration
 └── README.md          # Complete documentation
+```
 
 ## Troubleshooting Guide
 ### Issue 1: Port Conflicts
@@ -204,7 +208,7 @@ sudo lsof -i :8080
 ```
 
 ## Issue 2: Database Connection Failed
-# Symptom: Gitea shows database error on setup
+### Symptom: Gitea shows database error on setup
 
 ```bash
 # Check database logs
