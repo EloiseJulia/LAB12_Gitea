@@ -42,12 +42,59 @@ docker compose exec app sh -lc 'nc -zv db 5432 || (echo "DB not reachable" && ex
 
 ## CI/CD pipeline stages
 
-- Build: `mvn compile` in movie-api
-- Test: `mvn test`
-- Package: `docker build` image tag `movie-api:latest` and `movie-api:${{ gitea.sha }}`
+- Branch trigger: only `2023900905` branch.
+- Build: runs `mvn compile` in `movie-api` directory.
+- Test: runs `mvn test` and fails pipeline on test failures.
+- Package: builds Docker image `movie-api:latest` and `movie-api:${{ gitea.sha }}`.
+- Checkout uses Gitea-native `git clone` (no GitHub actions).
 
 ## Assumptions & decisions
 
 - H2 for tests; PostgreSQL for production.
 - Environment variables drive DB connection; no hardcoded secrets.
 - Multi-stage Dockerfile to reduce image size.
+ - DB port is not exposed to host; app connects via Compose network.
+ - `.env` is not committed; `.env.example` provided.
+
+---
+
+## 🎁 Bonus Features Implemented
+
+### Swagger/OpenAPI Documentation
+
+Interactive API documentation with Swagger UI.
+
+**Access:**
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+
+**Features:**
+- Complete API endpoint documentation
+- Try-it-out functionality to test endpoints directly
+- Request/response schemas with examples
+- Configured in `src/main/java/com/movies/config/OpenApiConfig.java`
+
+### JaCoCo Test Coverage Report
+
+Automated test coverage analysis generated during `mvn test`.
+
+**Generate report:**
+```bash
+cd movie-api
+mvn clean test
+# Report generated at: target/site/jacoco/index.html
+```
+
+**View report:**
+```bash
+# Open in browser (Windows)
+start target/site/jacoco/index.html
+
+# Or navigate to: movie-api/target/site/jacoco/index.html
+```
+
+**Coverage metrics:**
+- Line coverage
+- Branch coverage
+- Complexity analysis
+- Minimum 50% line coverage enforced in build

@@ -11,4 +11,4 @@ WORKDIR /app
 ENV SPRING_PROFILES_ACTIVE=prod
 COPY --from=build /app/target/movie-api-*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java","-jar","/app/app.jar"]
+ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-jar","/app/app.jar"]

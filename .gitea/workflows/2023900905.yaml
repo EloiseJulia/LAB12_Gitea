@@ -2,7 +2,7 @@ name: Movie API CI/CD
 
 on:
   push:
-    branches: ["*"]
+    branches: ["2023900905"]
 
 jobs:
   build:
