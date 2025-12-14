@@ -79,7 +79,7 @@ jobs:
           mvn test  
 
       # ----------------------------------------
-      # 6. Package stage - build the Docker image
+      # 6. Package stage - build Docker image
       # ----------------------------------------
       - name: Package and build Docker image
         run: |
