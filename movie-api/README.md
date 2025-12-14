@@ -123,3 +123,4 @@ Interactive API documentation is available when the application is running:
 - **Atomic Commits**: Followed a strict TDD cycle with atomic Git commits for every feature and test.
 - **Security**: Database credentials are injected via environment variables (`.env`), ensuring no secrets are hardcoded in the codebase.
 
+
