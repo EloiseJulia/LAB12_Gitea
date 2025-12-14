@@ -3,6 +3,8 @@ name: Movie API CI/CD
 on:
   push:
     branches: ["*"]
+    paths:
+      - 'movie-api/**'
 
 jobs:
   build:
@@ -10,12 +12,17 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        uses: https://gitea.com/actions/checkout@main
+
+      - name: Set up JDK 17
+        uses: https://gitea.com/actions/setup-java@main
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
       - name: Build with Maven
-        run: mvn compile -DskipTests
+        working-directory: movie-api
+        run: ./mvnw compile -DskipTests
 
   test:
     name: Test
@@ -23,12 +30,17 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        uses: https://gitea.com/actions/checkout@main
+
+      - name: Set up JDK 17
+        uses: https://gitea.com/actions/setup-java@main
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
       - name: Run tests
-        run: mvn test
+        working-directory: movie-api
+        run: ./mvnw test
 
   package:
     name: Package
@@ -36,14 +48,20 @@ jobs:
     needs: test
     steps:
       - name: Checkout code
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        uses: https://gitea.com/actions/checkout@main
+
+      - name: Set up JDK 17
+        uses: https://gitea.com/actions/setup-java@main
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
       - name: Build JAR
-        run: mvn package -DskipTests
+        working-directory: movie-api
+        run: ./mvnw package -DskipTests
 
       - name: Build Docker image
+        working-directory: movie-api
         run: |
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
