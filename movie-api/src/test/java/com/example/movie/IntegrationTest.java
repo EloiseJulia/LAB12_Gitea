@@ -38,7 +38,7 @@ public class IntegrationTest {
         List<MovieResponse> movies = movieService.getAllMovies();
         assertEquals(3, movies.size());
         
-        // Test getMovieById
+        // Test getMovieById 1
         MovieResponse movie = movieService.getMovieById(1L);
         assertNotNull(movie);
         assertEquals("Amelie", movie.getTitle());
