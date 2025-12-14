@@ -1,28 +1,28 @@
-# 使用官方Maven镜像作为构建阶段
+# Use official Maven image as build stage
 # FROM maven:3.8.4-openjdk-21 AS builder
 FROM maven:3.8.4 AS builder
-# 设置工作目录
+# Set working directory
 WORKDIR /app
 
-# 复制pom.xml和源代码
+# Copy pom.xml and source code
 COPY pom.xml .
 COPY src ./src
 
-# 构建应用
+# Build application
 RUN mvn clean package -DskipTests
 
-# 使用OpenJDK运行时镜像
+# Use OpenJDK runtime image
 # FROM openjdk:21-jdk-slim
 FROM openjdk:25-ea-21-jdk-slim
 
-# 设置工作目录
+# Set working directory
 WORKDIR /app
 
-# 从构建阶段复制jar文件
+# Copy jar file from build stage
 COPY --from=builder /app/target/*.jar app.jar
 
-# 暴露端口
+# Expose port
 EXPOSE 8080
 
-# 运行应用d
+# Run application
 ENTRYPOINT ["java", "-jar", "app.jar"]
