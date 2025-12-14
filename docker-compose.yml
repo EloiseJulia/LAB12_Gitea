@@ -29,7 +29,7 @@ services:
       USER_GID: 1000
       TZ: ${TZ}
       GITEA__service__APP_NAME: ${GITEA_APP_NAME}
-      GITEA__service__DISABLE_REGISTRATION: ${GITEA_DISABLE_REGISTRATION}
+      GITEA__service__DISABLE_REGISTRATION: "false"
       GITEA__database__DB_TYPE: postgres
       GITEA__database__HOST: db:5432
       GITEA__database__NAME: ${GITEA_DB_NAME}
