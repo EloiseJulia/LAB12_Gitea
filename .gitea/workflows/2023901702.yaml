@@ -15,15 +15,29 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Setup Java
+        timeout-minutes: 5
         run: |
+          set +e
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk
-          java -version
+          if [ $? -ne 0 ]; then
+            echo "First attempt failed, retrying with verbose output..."
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
+          fi
+          java -version || exit 1
 
       - name: Setup Maven
+        timeout-minutes: 3
         run: |
+          set +e
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven
-          mvn -version
+          if [ $? -ne 0 ]; then
+            echo "Maven installation failed, retrying..."
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+          fi
+          mvn -version || exit 1
 
       - name: Build with Maven
         working-directory: movie-api
@@ -40,15 +54,29 @@ jobs:
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
 
       - name: Setup Java
+        timeout-minutes: 5
         run: |
+          set +e
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk
-          java -version
+          if [ $? -ne 0 ]; then
+            echo "First attempt failed, retrying with verbose output..."
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
+          fi
+          java -version || exit 1
 
       - name: Setup Maven
+        timeout-minutes: 3
         run: |
+          set +e
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven
-          mvn -version
+          if [ $? -ne 0 ]; then
+            echo "Maven installation failed, retrying..."
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+          fi
+          mvn -version || exit 1
 
       - name: Run tests
         working-directory: movie-api
