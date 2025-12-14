@@ -12,49 +12,67 @@ jobs:
     steps:
       - name: Install dependencies if needed
         run: |
-          # 检查并安装必要的软件
-          if ! command -v mvn &> /dev/null; then
-            echo "Maven not found, installing..."
-            apt-get update && apt-get install -y maven
-          fi
+          # Alpine Linux 使用 apk 包管理器
+          echo "=== 更新包管理器 ==="
+          apk update
           
-          if ! command -v java &> /dev/null; then
-            echo "Java not found, installing..."
-            apt-get update && apt-get install -y openjdk-21-jdk
-          fi
+          echo "=== 安装 Git ==="
+          apk add git
+          
+          echo "=== 安装 Maven ==="
+          apk add maven
+          
+          echo "=== 安装 Java 21 ==="
+          apk add openjdk21-jdk
+          
+          echo "=== 验证安装 ==="
+          git --version
+          java -version
+          mvn --version
       
       - name: Checkout code
         run: |
+          echo "=== 克隆代码 ==="
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             http://localhost:3000/${{ gitea.repository }}.git .
+          
+          echo "=== 显示目录结构 ==="
+          ls -la
+          find . -name "pom.xml" -type f | head -5
       
       - name: Build with Maven
         run: |
+          echo "=== 查找并构建项目 ==="
           if [ -d "movie-api" ]; then
+            echo "找到 movie-api 目录"
             cd movie-api
             mvn compile -DskipTests
           elif [ -d "lab14/movie-api" ]; then
+            echo "找到 lab14/movie-api 目录"
             cd lab14/movie-api
             mvn compile -DskipTests
           else
-            echo "Error: Could not find movie-api directory"
-            find . -name "pom.xml" -type f
+            echo "错误: 未找到 movie-api 目录"
+            echo "当前目录结构:"
+            find . -maxdepth 3 -type d | sort
             exit 1
           fi
 
   test:
     name: Test
-    runs-on: self-hosted  # 使用 runner 的实际标签
+    runs-on: self-hosted
     timeout-minutes: 10
     needs: build
     steps:
       - name: Checkout code
         run: |
+          echo "=== 克隆代码 ==="
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
         run: |
+          echo "=== 运行测试 ==="
           if [ -d "movie-api" ]; then
             cd movie-api
             mvn test
@@ -62,23 +80,25 @@ jobs:
             cd lab14/movie-api
             mvn test
           else
-            echo "Error: Could not find movie-api directory"
+            echo "错误: 未找到 movie-api 目录"
             exit 1
           fi
 
   package:
     name: Package and Build Docker Image
-    runs-on: self-hosted  # 使用 runner 的实际标签
+    runs-on: self-hosted
     timeout-minutes: 15
     needs: test
     steps:
       - name: Checkout code
         run: |
+          echo "=== 克隆代码 ==="
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
         run: |
+          echo "=== 打包JAR文件 ==="
           if [ -d "movie-api" ]; then
             cd movie-api
             mvn package -DskipTests
@@ -86,6 +106,9 @@ jobs:
             cd lab14/movie-api
             mvn package -DskipTests
           else
-            echo "Error: Could not find movie-api directory"
+            echo "错误: 未找到 movie-api 目录"
             exit 1
           fi
+          
+          echo "=== 查看生成的JAR文件 ==="
+          find . -name "*.jar" -type f
