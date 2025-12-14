@@ -11,12 +11,24 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+        uses: actions/checkout@v3
 
-      - name: Build with Maven
-        run: mvn compile -DskipTests
+      - name: Set up JDK
+        run: |
+          # 更新包管理器
+          sudo apt update
+          
+          # 安装 OpenJDK 21（如果尚未安装）
+          sudo apt install -y openjdk-21-jdk
+          
+          # 验证安装
+          java -version
+
+      - name: Build with Maven Wrapper
+        run: |
+          cd movie-api
+          chmod +x mvnw
+          ./mvnw compile -DskipTests
 
   test:
     name: Test
@@ -24,12 +36,24 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          # 更新包管理器
+          sudo apt update
+          
+          # 安装 OpenJDK 21（如果尚未安装）
+          sudo apt install -y openjdk-21-jdk
+          
+          # 验证安装
+          java -version
 
       - name: Run tests
-        run: mvn test
+        run: |
+          cd movie-api
+          chmod +x mvnw
+          ./mvnw test
 
   package:
     name: Package
@@ -37,15 +61,28 @@ jobs:
     needs: test
     steps:
       - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          # 更新包管理器
+          sudo apt update
+          
+          # 安装 OpenJDK 21（如果尚未安装）
+          sudo apt install -y openjdk-21-jdk
+          
+          # 验证安装
+          java -version
 
       - name: Build JAR
-        run: mvn package -DskipTests
+        run: |
+          cd movie-api
+          chmod +x mvnw
+          ./mvnw package -DskipTests
 
       - name: Build Docker image
         run: |
+          cd movie-api
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
