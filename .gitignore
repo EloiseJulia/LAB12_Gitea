@@ -8,3 +8,6 @@ Thumbs.db
 # Docker volumes (if mounted locally)
 postgres-data/
 gitea-data/
+
+# Act Runner data (contains sensitive tokens, regenerated per environment)
+act-runner-data/
