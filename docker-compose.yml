@@ -6,7 +6,7 @@ networks:
 
 services:
   server:
-    image: registry.cn-hangzhou.aliyuncs.com/giteaofficial/gitea:latest
+    image: ccr.ccs.tencentyun.com/gitea/gitea:latest
     container_name: gitea
     environment:
       - USER_UID=1000
@@ -24,7 +24,7 @@ services:
       - "2222:22"
 
   runner:
-    image: registry.cn-hangzhou.aliyuncs.com/giteaofficial/act_runner:latest
+    image: ccr.ccs.tencentyun.com/gitea/act_runner:latest
     container_name: gitea-runner
     restart: always
     depends_on:
