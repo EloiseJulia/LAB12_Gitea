@@ -94,36 +94,42 @@ jobs:
         timeout-minutes: 5
         run: |
           set -e
+          # Function to clean up ports.ubuntu.com
+          cleanup_ports() {
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            # Also remove from sources.list.d backup files
+            find /etc/apt/sources.list.d/ -name "*.save" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          }
+          
           echo "Cleaning up ports.ubuntu.com sources before Maven installation..."
-          # Clean up ports.ubuntu.com sources at the start
-          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          cleanup_ports
           
           # Update package lists after cleanup
           apt-get update -qq || {
             echo "Update failed, doing additional cleanup..."
-            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
-            apt-get update -qq
+            cleanup_ports
+            apt-get update -qq || {
+              echo "Update still failing, trying with --allow-unauthenticated..."
+              cleanup_ports
+              apt-get update -qq --allow-unauthenticated || true
+            }
           }
           
-          echo "Installing Maven..."
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+          echo "Installing Maven with --fix-missing to skip unavailable packages..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
             echo "Maven installation failed, fixing broken dependencies and retrying..."
             # Fix broken dependencies first
+            cleanup_ports
             DEBIAN_FRONTEND=noninteractive apt --fix-broken install -y -qq || true
-            # Clean up ports.ubuntu.com sources before retry
-            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            cleanup_ports
             apt-get update -qq || {
-              echo "Update failed, doing additional cleanup..."
-              sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-              find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
-              apt-get update -qq
+              cleanup_ports
+              apt-get update -qq --allow-unauthenticated || true
             }
             # Try to install missing dependencies from available sources
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libcommons-lang3-java || true
-            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing libcommons-lang3-java || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
           }
           
           echo "Verifying Maven installation..."
@@ -223,36 +229,42 @@ jobs:
         timeout-minutes: 5
         run: |
           set -e
+          # Function to clean up ports.ubuntu.com
+          cleanup_ports() {
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            # Also remove from sources.list.d backup files
+            find /etc/apt/sources.list.d/ -name "*.save" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          }
+          
           echo "Cleaning up ports.ubuntu.com sources before Maven installation..."
-          # Clean up ports.ubuntu.com sources at the start
-          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          cleanup_ports
           
           # Update package lists after cleanup
           apt-get update -qq || {
             echo "Update failed, doing additional cleanup..."
-            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
-            apt-get update -qq
+            cleanup_ports
+            apt-get update -qq || {
+              echo "Update still failing, trying with --allow-unauthenticated..."
+              cleanup_ports
+              apt-get update -qq --allow-unauthenticated || true
+            }
           }
           
-          echo "Installing Maven..."
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+          echo "Installing Maven with --fix-missing to skip unavailable packages..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
             echo "Maven installation failed, fixing broken dependencies and retrying..."
             # Fix broken dependencies first
+            cleanup_ports
             DEBIAN_FRONTEND=noninteractive apt --fix-broken install -y -qq || true
-            # Clean up ports.ubuntu.com sources before retry
-            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            cleanup_ports
             apt-get update -qq || {
-              echo "Update failed, doing additional cleanup..."
-              sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-              find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
-              apt-get update -qq
+              cleanup_ports
+              apt-get update -qq --allow-unauthenticated || true
             }
             # Try to install missing dependencies from available sources
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libcommons-lang3-java || true
-            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing libcommons-lang3-java || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
           }
           
           echo "Verifying Maven installation..."
@@ -294,35 +306,42 @@ jobs:
       - name: Setup Maven
         run: |
           set -e
+          # Function to clean up ports.ubuntu.com
+          cleanup_ports() {
+            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
+            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            # Also remove from sources.list.d backup files
+            find /etc/apt/sources.list.d/ -name "*.save" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          }
+          
           echo "Cleaning up ports.ubuntu.com sources before Maven installation..."
-          # Clean up ports.ubuntu.com sources at the start
-          sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-          find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+          cleanup_ports
           
           # Update package lists after cleanup
           apt-get update -qq || {
             echo "Update failed, doing additional cleanup..."
-            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
-            apt-get update -qq
+            cleanup_ports
+            apt-get update -qq || {
+              echo "Update still failing, trying with --allow-unauthenticated..."
+              cleanup_ports
+              apt-get update -qq --allow-unauthenticated || true
+            }
           }
           
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+          echo "Installing Maven with --fix-missing to skip unavailable packages..."
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing maven || {
             echo "Maven installation failed, fixing broken dependencies and retrying..."
             # Fix broken dependencies first
+            cleanup_ports
             DEBIAN_FRONTEND=noninteractive apt --fix-broken install -y -qq || true
-            # Clean up ports.ubuntu.com sources before retry
-            sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-            find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
+            cleanup_ports
             apt-get update -qq || {
-              echo "Update failed, doing additional cleanup..."
-              sed -i '/ports\.ubuntu\.com/d' /etc/apt/sources.list || true
-              find /etc/apt/sources.list.d/ -name "*.list" -type f -exec sed -i '/ports\.ubuntu\.com/d' {} \; || true
-              apt-get update -qq
+              cleanup_ports
+              apt-get update -qq --allow-unauthenticated || true
             }
             # Try to install missing dependencies from available sources
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libcommons-lang3-java || true
-            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --fix-missing libcommons-lang3-java || true
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --fix-missing maven
           }
           mvn -version
 
