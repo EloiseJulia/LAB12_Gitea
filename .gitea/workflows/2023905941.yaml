@@ -1,46 +1,31 @@
-name: Movie API CI/CD
+name: Movie API CI/CD Pipeline
+# Updated workflow file
 
 on:
   push:
-    branches: ["*"]
-  paths:
-    - 'movie-api/**'
+    branches:
+      - 2023905941
+    paths:
+      - 'movie-api/**'
+
 jobs:
   build:
     name: Build
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Debug directory structure
         run: |
-          echo "Current directory: $(pwd)"
-          echo "Directory contents:"
-          ls -la
-          echo "Movie-api directory contents:"
-          ls -la movie-api || echo "movie-api directory not found"
-
-      - name: Set up JDK
-        run: |
-          # 更新包管理器
-          sudo apt update
-          
-          # 安装 OpenJDK 21（如果尚未安装）
-          sudo apt install -y openjdk-21-jdk
-          
-          # 验证安装
-          java -version
-
-      - name: Build with Maven Wrapper
-        run: |
-          echo "Current directory before cd: $(pwd)"
-          cd movie-api
-          echo "Current directory after cd: $(pwd)"
-          echo "Directory contents after cd:"
-          ls -la
-          chmod +x mvnw
-          ./mvnw compile -DskipTests
+          if [ ! -d ".git" ]; then
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          else
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
+            git checkout ${{ gitea.ref_name }}
+          fi
+      
+      - name: Build with Maven
+        working-directory: movie-api
+        run: mvn clean compile -DskipTests
 
   test:
     name: Test
@@ -48,36 +33,22 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Debug directory structure
         run: |
-          echo "Current directory: $(pwd)"
-          echo "Directory contents:"
-          ls -la
-          echo "Movie-api directory contents:"
-          ls -la movie-api || echo "movie-api directory not found"
-
-      - name: Set up JDK
-        run: |
-          # 更新包管理器
-          sudo apt update
-          
-          # 安装 OpenJDK 21（如果尚未安装）
-          sudo apt install -y openjdk-21-jdk
-          
-          # 验证安装
-          java -version
-
+          if [ ! -d ".git" ]; then
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          else
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
+            git checkout ${{ gitea.ref_name }}
+          fi
+      
       - name: Run tests
-        run: |
-          echo "Current directory before cd: $(pwd)"
-          cd movie-api
-          echo "Current directory after cd: $(pwd)"
-          echo "Directory contents after cd:"
-          ls -la
-          chmod +x mvnw
-          ./mvnw test
+        working-directory: movie-api
+        run: mvn test
+      
+      - name: Generate JaCoCo report
+        working-directory: movie-api
+        run: mvn jacoco:report || echo "JaCoCo report generation skipped"
 
   package:
     name: Package
@@ -85,40 +56,37 @@ jobs:
     needs: test
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Debug directory structure
         run: |
-          echo "Current directory: $(pwd)"
-          echo "Directory contents:"
-          ls -la
-          echo "Movie-api directory contents:"
-          ls -la movie-api || echo "movie-api directory not found"
-
-      - name: Set up JDK
+          if [ ! -d ".git" ]; then
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+          else
+            git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
+            git checkout ${{ gitea.ref_name }}
+          fi
+      
+      - name: Check Docker
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
         run: |
-          # 更新包管理器
-          sudo apt update
-          
-          # 安装 OpenJDK 21（如果尚未安装）
-          sudo apt install -y openjdk-21-jdk
-          
-          # 验证安装
-          java -version
-
-      - name: Build JAR
-        run: |
-          echo "Current directory before cd: $(pwd)"
-          cd movie-api
-          echo "Current directory after cd: $(pwd)"
-          echo "Directory contents after cd:"
-          ls -la
-          chmod +x mvnw
-          ./mvnw package -DskipTests
-
+          # 等待 Docker 可用
+          for i in {1..30}; do
+            if docker ps > /dev/null 2>&1; then
+              echo "Docker is ready"
+              break
+            fi
+            echo "Waiting for Docker... ($i/30)"
+            sleep 1
+          done
+          docker --version
+          docker ps
+      
       - name: Build Docker image
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
+        working-directory: movie-api
         run: |
-          cd movie-api
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
-          echo "Docker image built successfully"
+          echo "Docker image built successfully: movie-api:latest and movie-api:${{ gitea.sha }}"
+
