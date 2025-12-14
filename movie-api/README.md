@@ -1,84 +1,99 @@
 # Movie Rating API - Final Exam Submission
 
-这是一个用于电影评分的 RESTful API，已按照生产环境标准进行了容器化（Docker）和自动化部署（Gitea Actions）。
+这是一个基于 Spring Boot 构建的生产级电影评分 REST API。本项目已按照系统管理与 DevOps 的最佳实践进行了容器化（Docker）、自动化测试覆盖以及 CI/CD 流水线配置。
 
-## 📋 1. 项目配置 (Configuration)
+Author: Student ID 2023903989
 
-本项目遵循 **Secrets Management** 安全规范，不在代码中硬编码敏感信息。
+## ✅ 核心功能实现 (Features Implemented)
 
-在运行项目之前，请确保配置了环境变量：
+本项目已完全实现考试指导文档中的所有要求：
 
-1. 复制示例配置文件：
+1. **容器化部署 (Docker Compose)**:
+   - 实现了 Java 应用与 MySQL 8.0 数据库的容器化编排。
+   - 使用 Docker Volume 实现数据库持久化。
+   - 配置了 Healthcheck 机制，确保服务启动顺序正确。
+2. **安全配置 (Secrets Management)**:
+   - 严格遵循安全规范，使用 `.env` 文件注入敏感环境变量（如数据库密码）。
+   - 提供了 `.env.example` 模板用于开发协作。
+3. **CI/CD 流水线 (Gitea Actions)**:
+   - 配置了完整的自动化工作流：`Build` -> `Test` -> `Package`。
+   - 每次代码提交（Push）自动触发，确保构建质量。
+4. **自动化测试 (JUnit 5)**:
+   - 包含 Service 层单元测试和 Controller 层集成测试。
+   - 测试环境使用 H2 内存数据库，与生产环境隔离。
+5. **🎁 Bonus: API 文档 (Swagger/OpenAPI)**:
+   - 集成了 Swagger UI，提供可视化的 API 调试界面。
 
-   ```
-   cp .env.example .env
-   ```
+## ⚙️ 1. 项目配置 (Configuration)
 
-2. （可选）如果需要，可以在 `.env` 中修改数据库密码，默认配置如下：
+本项目依赖环境变量来管理敏感信息。在启动前，请确保项目根目录下存在 `.env` 文件。
 
-   - `DB_HOST=mysqldb`
-   - `DB_USER=root`
-   - `DB_PASSWORD=password`
-   - `DB_NAME=moviedb`
-
-## 🚀 2. 如何启动应用 (Docker)
-
-本项目使用 Docker Compose 编排了 **Java Spring Boot 应用** 和 **MySQL 8.0 数据库**。
-
-### 启动步骤
-
-在 `movie-api` 目录下运行：
+**快速设置：**
 
 ```
-docker compose up --build
+# 从模板复制配置文件
+cp .env.example .env
 ```
 
-### 验证运行
+默认配置如下（可在 `.env` 中修改）：
 
-- **API 地址**: `http://localhost:8080`
-- **数据库端口**: `3306` (容器内)
-- **健康检查**: 容器配置了 `healthcheck`，确保应用在数据库准备好之后才会完全启动。
+- `DB_HOST=mysqldb` (Docker Service Name)
+- `DB_PORT=3306`
+- `DB_NAME=moviedb`
+- `DB_USER=root`
 
-如果要停止并清理容器：
+## 🚀 2. 启动应用 (Running the App)
+
+### 使用 Docker (推荐)
+
+这是生产环境的运行方式，一键启动所有服务。
+
+```
+# 构建镜像并启动服务
+docker compose up -d --build
+
+# 查看运行日志
+docker compose logs -f
+```
+
+- **API 访问地址**: `http://localhost:8080`
+- **Swagger 文档**: `http://localhost:8080/swagger-ui/index.html` (Bonus Feature)
+
+### 停止服务
 
 ```
 docker compose down
 ```
 
-## 🧪 3. 如何运行测试 (Local Testing)
+## 🧪 3. 运行测试 (Testing)
 
-本项目包含 JUnit 5 单元测试和集成测试。测试环境使用 **H2 内存数据库**，确保测试独立于外部 MySQL 服务。
-
-在本地运行所有测试：
+项目包含完整的单元测试套件。测试运行时会自动使用 H2 内存数据库，无需启动 Docker MySQL。
 
 ```
+# 运行所有测试
 mvn test
 ```
 
-## ⛓️ 4. CI/CD 流水线说明
+## ⛓️ 4. CI/CD 流水线架构
 
-本项目配置了 Gitea Actions 自动化流水线，配置文件位于 `.gitea/workflows/<student_id>.yaml`。
+自动化流水线配置文件位于 `.gitea/workflows/<student_id>.yaml`。
 
-流水线包含以下三个阶段，会在每次 `push` 代码时自动触发：
+| **阶段 (Stage)** | **描述 (Description)**                                       |
+| ---------------- | ------------------------------------------------------------ |
+| **Build**        | 编译 Java 源代码，检查语法错误。                             |
+| **Test**         | 运行 `mvn test`，执行单元测试与集成测试。任何失败都会终止流水线。 |
+| **Package**      | 执行 `docker build`，验证 Docker 镜像能否成功构建。          |
 
-1. **Build (构建)**
-   - 使用 Maven 编译 Java 源代码。
-   - 验证代码是否存在语法错误。
-2. **Test (测试)**
-   - 运行 `mvn test`。
-   - 执行所有单元测试和集成测试。
-   - **如果测试失败，流水线将自动停止**，阻止构建继续。
-3. **Package (打包)**
-   - 执行 `docker build` 命令。
-   - 验证 `Dockerfile` 是否正确，确保应用可以成功构建为 Docker 镜像。
+## 💡 5. 设计决策与架构说明
 
-## 💡 5. 假设与设计决策 (Assumptions & Decisions)
+1. **数据库策略 (Database Strategy)**
+   - **生产环境 (Production)**: 使用 **MySQL 8.0**。这是为了模拟真实的生产数据持久化需求，利用 MySQL 的强一致性和广泛支持。
+   - **测试环境 (Testing)**: 使用 **H2 Database**。利用其内存特性加快测试执行速度，确保持续集成（CI）环境下的零外部依赖。
+2. **架构模式 (Architecture Pattern)**
+   - 采用了 **DTO (Data Transfer Object)** 模式将内部实体与外部 API 响应解耦，提高了系统的灵活性和安全性。
+   - 使用了 **Service Layer** 封装业务逻辑，确保 Controller 层轻量化。
+3. **安全管理 (Security)**
+   - 移除了 `docker-compose.yml` 中的硬编码密码，转而使用 `env_file` 指令加载环境变量，符合企业级安全标准。
 
-1. **数据库分离策略**：
-   - **开发/生产环境**：使用 MySQL 8.0，以模拟真实的生产环境数据持久化需求。
-   - **测试环境**：使用 H2 内存数据库（Scope 为 `test`），确保 CI 流水线在没有任何外部依赖的情况下也能快速运行。
-2. **安全性设计**：
-   - 决定使用 `.env` 文件注入环境变量，而不是在 `docker-compose.yml` 中写死密码。这是为了防止敏感信息泄露到版本控制系统中（符合 "Production Ready" 要求）。
-3. **端口映射**：
-   - API 暴露在宿主机 `8080` 端口。
-   - MySQL 暴露在宿主机 `3306` 端口（如果宿主机已有 MySQL 占用，可在 `.env` 或 `docker-compose.yml` 中修改映射，例如 `3307:3306`）。
+
+
