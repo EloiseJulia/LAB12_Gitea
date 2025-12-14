@@ -17,10 +17,7 @@ jobs:
       # ... (保持开头不变)
       - name: 🚀 Complete CI/CD Pipeline
         run: |
-          # 定义工作目录和 Gitea URL
-          GITEA_HOST_IP="10.0.2.15"
-          GITEA_PULL_URL="http://${GITEA_HOST_IP}:3000/Jacob/lab12-gitea.git"
-          WORK_DIR="/workspace/Jacob/lab12-gitea"
+          # ... (GITEA_HOST_IP, GITEA_PULL_URL, WORK_DIR 定义不变)
           
           echo "Force-Cloning from: $GITEA_PULL_URL"
           
@@ -29,24 +26,22 @@ jobs:
           rm -rf ${WORK_DIR}/*
           git clone $GITEA_PULL_URL ${WORK_DIR}
           
-          # 修复 cd 路径问题：先进入克隆的目标目录
-          cd ${WORK_DIR}
+          # 切换到克隆的根目录：/workspace/Jacob/lab12-gitea
+          cd ${WORK_DIR} 
           
-          # 2. 安装 Java 和 Maven (依赖 VM DNS 修复后的下载速度)
+          # 2. 安装 Java 和 Maven
           echo "Installing Java and Maven..."
           apt-get update -y && apt-get install -y openjdk-17-jdk maven
           
           # 3. 编译 & 测试 (Test Stage)
-          # 切换到项目子目录
+          # 切换到项目子目录：/workspace/Jacob/lab12-gitea/movie-api
           cd movie-api
           
           echo "Starting Maven Build and Unit/Integration Tests..."
-          # 使用 test profile 运行测试，连接 H2 内存数据库
           mvn clean verify -Dspring.profiles.active=test
 
           # 4. Docker Build (Package Stage)
           echo "Building Docker Image..."
-          # 构建应用镜像
           docker build -t movie-api:latest .
           
           echo "Pipeline Completed Successfully!"
