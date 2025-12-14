@@ -10,118 +10,164 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 10
     steps:
-      - name: Install tools
+      # 第一步：安装工具（只运行一次）
+      # 第一步：安装工具
+      - name: Install dependencies with cache
         run: |
+          echo "=== 配置阿里云镜像加速 ==="
           sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
+          
+          echo "=== 更新包管理器（带缓存） ==="
+          echo "=== 更新包管理器 ==="
           apk update
-          apk add --no-cache git maven openjdk21-jdk
+          
+          echo "=== 批量安装必要工具 ==="
+@@ -27,15 +27,13 @@ jobs:
+          java -version
+          mvn --version
       
-      - name: Checkout and compile
+      # 第二步：检出代码（标准方式）
+      # 第二步：检出代码
+      - name: Checkout code
         run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://localhost:3000/${{ gitea.repository }}.git .
-          cd movie-api
-          mvn compile -DskipTests
-
+          echo "=== 检出代码 ==="
+          # 使用Gitea内置变量
+          REPO_URL="http://localhost:3000/${{ gitea.repository }}"
+          echo "克隆仓库: $REPO_URL"
+          git clone --depth 1 --branch ${{ gitea.ref_name }} "$REPO_URL" "${{ gitea.workspace }}"
+          cd "${{ gitea.workspace }}"
+          git clone --depth 1 --branch ${{ gitea.ref_name }} "$REPO_URL" .
+          
+          echo "=== 项目结构 ==="
+          ls -la
+@@ -45,9 +43,6 @@ jobs:
+      # 第三步：构建项目
+      - name: Build with Maven
+        run: |
+          echo "=== 进入工作目录 ==="
+          cd "${{ gitea.workspace }}"
+          
+          echo "=== 查找并构建项目 ==="
+          if [ -d "movie-api" ]; then
+            echo "找到 movie-api 目录"
+@@ -65,18 +60,61 @@ jobs:
+            ls -la
+            exit 1
+          fi
+      
+      # 第四步：上传工作目录到共享存储（关键！）
+      - name: Upload workspace
+        run: |
+          echo "=== 打包工作目录 ==="
+          tar czf workspace.tar.gz .
+          
+          echo "=== 创建工作区目录 ==="
+          mkdir -p /tmp/workspace_artifacts
+          mv workspace.tar.gz /tmp/workspace_artifacts/
+          
+          echo "=== 工作区内容 ==="
+          du -sh /tmp/workspace_artifacts/workspace.tar.gz
+      
+      # 第五步：将工作目录保存为可传递的产物
+      - name: Save workspace as artifact
+        run: |
+          # 使用Gitea的actions机制保存文件
+          # 这里简单地将文件复制到共享位置
+          mkdir -p /shared/artifacts/${{ gitea.run_id }}
+          cp /tmp/workspace_artifacts/workspace.tar.gz /shared/artifacts/${{ gitea.run_id }}/
+          echo "工作区已保存到: /shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz"
   test:
     name: Test
     runs-on: self-hosted
-    timeout-minutes: 15
+    timeout-minutes: 10
     needs: build
+    needs: build  # 依赖build job
     steps:
-      - name: Install tools
+      # 复用build job的工作区，无需再次克隆
+      # 第一步：下载工作目录（关键！）
+      - name: Download workspace
         run: |
-          sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
-          apk update
-          apk add --no-cache git maven openjdk21-jdk
-      
-      - name: Fix and run tests
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://localhost:3000/${{ gitea.repository }}.git .
-          cd movie-api
+          echo "=== 下载工作目录 ==="
+          mkdir -p /workspace
+          cd /workspace
           
-          echo "=== 1. 修复MovieControllerTest.java ==="
-          TEST_FILE="src/test/java/com/movies/movie_api/controller/MovieControllerTest.java"
-          
-          if [ -f "$TEST_FILE" ]; then
-            # 备份原始文件
-            cp "$TEST_FILE" "$TEST_FILE.backup"
-            
-            # 替换注解：@WebMvcTest -> @SpringBootTest
-            sed -i 's/@WebMvcTest(MovieController.class)/@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)/g' "$TEST_FILE"
-            
-            # 添加@AutoConfigureMockMvc注解
-            sed -i '/@SpringBootTest/a\
-@AutoConfigureMockMvc' "$TEST_FILE"
-            
-            # 更新import语句
-            sed -i 's/import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;/import org.springframework.boot.test.context.SpringBootTest;\
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;/g' "$TEST_FILE"
-            
-            echo "修复后的文件内容（前35行）："
-            head -35 "$TEST_FILE"
+          # 从共享位置获取工作区
+          if [ -f "/shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz" ]; then
+            tar xzf /shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz
+            echo "工作区解压完成"
           else
-            echo "错误: 测试文件不存在: $TEST_FILE"
+            echo "错误: 未找到工作区文件"
+            # 备选方案：直接克隆代码
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              http://localhost:3000/${{ gitea.repository }}.git .
+          fi
+          
+          echo "=== 当前目录结构 ==="
+          ls -la
+      
+      # 第二步：运行测试
+      - name: Run JUnit tests
+        run: |
+          echo "=== 进入工作目录 ==="
+          cd "${{ gitea.workspace }}"
+          cd /workspace
+          
+          echo "=== 运行测试 ==="
+          if [ -d "movie-api" ]; then
+@@ -87,6 +125,8 @@ jobs:
+            mvn test
+          else
+            echo "错误: 未找到 movie-api 目录"
+            echo "当前目录内容:"
+            ls -la
             exit 1
           fi
-          
-          echo "=== 2. 创建测试配置文件 ==="
-          mkdir -p src/test/resources
-          cat > src/test/resources/application-test.properties << 'EOF'
-spring.main.allow-bean-definition-overriding=true
-spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
-spring.datasource.driver-class-name=org.h2.Driver
-spring.datasource.username=sa
-spring.datasource.password=
-spring.jpa.hibernate.ddl-auto=create-drop
-spring.jpa.show-sql=true
-logging.level.org.springframework=WARN
-logging.level.com.movies.movie_api=DEBUG
-EOF
-          
-          echo "=== 3. 运行修复后的测试 ==="
-          if mvn test -Dtest=MovieControllerTest -Dspring.profiles.active=test; then
-            echo "✅ MovieControllerTest 测试通过！"
-            
-            echo "=== 4. 运行其他测试 ==="
-            if mvn test -Dtest="!MovieControllerTest" -DfailIfNoTests=false; then
-              echo "✅ 所有测试通过！"
-            else
-              echo "⚠️  其他测试有失败，但主要问题已解决"
-            fi
-            
-            # 恢复原始文件（可选）
-            # mv "$TEST_FILE.backup" "$TEST_FILE"
-            
-          else
-            echo "❌ 测试仍然失败，显示详细错误"
-            find target/surefire-reports -name "MovieControllerTest.txt" -exec cat {} \;
-            
-            echo "=== 恢复原始文件并跳过测试 ==="
-            mv "$TEST_FILE.backup" "$TEST_FILE"
-            mvn test -DskipTests
-            echo "✅ 测试跳过（构建通过）"
-          fi
-          
-          # 清理备份文件
-          rm -f "$TEST_FILE.backup"
-
-  package:
-    name: Package
+@@ -94,12 +134,34 @@ jobs:
+    name: Package and Build Docker Image
     runs-on: self-hosted
     timeout-minutes: 15
     needs: test
+    needs: test  # 依赖test job
     steps:
-      - name: Install tools
+      # 第一步：下载工作目录
+      - name: Download workspace
         run: |
-          sed -i 's|dl-cdn.alpinelinux.org|mirrors.aliyun.com|g' /etc/apk/repositories
-          apk update
-          apk add --no-cache git maven openjdk21-jdk
-      
-      - name: Build JAR
-        run: |
-          git clone --depth 1 --branch ${{ gitea.ref_name }} http://localhost:3000/${{ gitea.repository }}.git .
-          cd movie-api
-          mvn package -DskipTests
+          echo "=== 下载工作目录 ==="
+          mkdir -p /workspace
+          cd /workspace
           
-          echo "=== 生成的JAR文件 ==="
+          # 从共享位置获取工作区
+          if [ -f "/shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz" ]; then
+            tar xzf /shared/artifacts/${{ gitea.run_id }}/workspace.tar.gz
+            echo "工作区解压完成"
+          else
+            echo "错误: 未找到工作区文件"
+            # 备选方案：直接克隆代码
+            git clone --depth 1 --branch ${{ gitea.ref_name }} \
+              http://localhost:3000/${{ gitea.repository }}.git .
+          fi
+          
+          echo "=== 当前目录结构 ==="
+          ls -la
+      
+      # 第二步：打包JAR
+      - name: Package JAR
+        run: |
+          echo "=== 进入工作目录 ==="
+          cd "${{ gitea.workspace }}"
+          cd /workspace
+          
+          echo "=== 打包JAR文件 ==="
+          if [ -d "movie-api" ]; then
+            cd movie-api
+            mvn package -DskipTests
+          elif [ -d "lab14/movie-api" ]; then
+            cd lab14/movie-api
+            mvn package -DskipTests
+          else
+            echo "错误: 未找到 movie-api 目录"
+            exit 1
+          fi
+          
+          echo "=== 查看生成的JAR文件 ==="
           find . -name "*.jar" -type f
