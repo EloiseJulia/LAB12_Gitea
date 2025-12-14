@@ -149,13 +149,13 @@
 ## 🏁 Final Checklist
 
 - Task	                    Status
-- Unit & Integration Tests	✅
-- Docker Compose	            ✅
-- CI/CD Pipeline	            ✅
-- JWT Authentication	        ✅
-- Vue Frontend (Bonus)	    ✅
-- Swagger Docs	            ✅
-- Flyway Migration	        ✅
-- JaCoCo Coverage	            ✅
-- .env + .gitignore	        ✅
-- README	                    ✅
+- Unit & Integration Tests    ✅
+- Docker Compose	          ✅
+- CI/CD Pipeline	          ✅
+- JWT Authentication	      ✅
+- Vue Frontend (Bonus)   	  ✅
+- Swagger Docs	              ✅
+- Flyway Migration	          ✅
+- JaCoCo Coverage	          ✅
+- .env + .gitignore	          ✅
+- README	                  ✅
