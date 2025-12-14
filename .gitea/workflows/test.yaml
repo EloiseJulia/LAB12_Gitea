@@ -1,0 +1,23 @@
+name: Test CI
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        run: |
+          git clone --depth 1 --branch ${{ gitea.ref_name }} \
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+      
+      - name: Print Info
+        run: |
+          echo "Hello, Gitea Actions!"
+          echo "Repository: ${{ gitea.repository }}"
+          echo "Branch: ${{ gitea.ref_name }}"
+      
+      - name: System Info
+        run: |
+          uname -a
+          df -h
