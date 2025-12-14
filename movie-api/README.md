@@ -1,43 +1,84 @@
-# J09_1 - 虚拟机部署版本
+# Movie Rating API - Final Exam Submission
 
-## 📋 说明
+这是一个用于电影评分的 RESTful API，已按照生产环境标准进行了容器化（Docker）和自动化部署（Gitea Actions）。
 
-此文件夹包含可以直接复制到虚拟机的项目文件。
+## 📋 1. 项目配置 (Configuration)
 
-## ✅ 已包含的文件
+本项目遵循 **Secrets Management** 安全规范，不在代码中硬编码敏感信息。
 
-- `pom.xml` - Maven 项目配置文件
-- `src/` - 完整的源代码文件夹
-  - `src/main/java/` - Java 源代码
-  - `src/main/resources/` - 配置文件（application.properties）
-  - `src/test/java/` - 测试代码目录（空）
+在运行项目之前，请确保配置了环境变量：
 
-## ❌ 已排除的文件/文件夹
+1. 复制示例配置文件：
 
-以下文件夹已被排除，不会复制到虚拟机：
+   ```
+   cp .env.example .env
+   ```
 
-- `target/` - Maven 编译输出（会在 Linux 上重新编译）
-- `.idea/` - IntelliJ IDEA 配置
-- `.vscode/` - VS Code 配置
-- `.git/` - Git 仓库（避免嵌套仓库问题）
+2. （可选）如果需要，可以在 `.env` 中修改数据库密码，默认配置如下：
 
-## 🚀 使用方法
+   - `DB_HOST=mysqldb`
+   - `DB_USER=root`
+   - `DB_PASSWORD=password`
+   - `DB_NAME=moviedb`
 
-1. 将此文件夹（J09_1）复制到虚拟机
-2. 在虚拟机中进入项目目录
-3. 运行 `mvn clean install` 编译项目
-4. 运行 `mvn spring-boot:run` 启动应用
+## 🚀 2. 如何启动应用 (Docker)
 
-## ✅ 代码检查
+本项目使用 Docker Compose 编排了 **Java Spring Boot 应用** 和 **MySQL 8.0 数据库**。
 
-- ✅ 无硬编码 Windows 路径
-- ✅ 所有代码使用相对路径或跨平台 API
-- ✅ 所有依赖已在 pom.xml 中定义
+### 启动步骤
 
-## 📝 项目信息
+在 `movie-api` 目录下运行：
 
-- **项目名称**: Movie Rating API
-- **Spring Boot 版本**: 3.2.0
-- **Java 版本**: 17
-- **数据库**: H2 (内存数据库)
+```
+docker compose up --build
+```
 
+### 验证运行
+
+- **API 地址**: `http://localhost:8080`
+- **数据库端口**: `3306` (容器内)
+- **健康检查**: 容器配置了 `healthcheck`，确保应用在数据库准备好之后才会完全启动。
+
+如果要停止并清理容器：
+
+```
+docker compose down
+```
+
+## 🧪 3. 如何运行测试 (Local Testing)
+
+本项目包含 JUnit 5 单元测试和集成测试。测试环境使用 **H2 内存数据库**，确保测试独立于外部 MySQL 服务。
+
+在本地运行所有测试：
+
+```
+mvn test
+```
+
+## ⛓️ 4. CI/CD 流水线说明
+
+本项目配置了 Gitea Actions 自动化流水线，配置文件位于 `.gitea/workflows/<student_id>.yaml`。
+
+流水线包含以下三个阶段，会在每次 `push` 代码时自动触发：
+
+1. **Build (构建)**
+   - 使用 Maven 编译 Java 源代码。
+   - 验证代码是否存在语法错误。
+2. **Test (测试)**
+   - 运行 `mvn test`。
+   - 执行所有单元测试和集成测试。
+   - **如果测试失败，流水线将自动停止**，阻止构建继续。
+3. **Package (打包)**
+   - 执行 `docker build` 命令。
+   - 验证 `Dockerfile` 是否正确，确保应用可以成功构建为 Docker 镜像。
+
+## 💡 5. 假设与设计决策 (Assumptions & Decisions)
+
+1. **数据库分离策略**：
+   - **开发/生产环境**：使用 MySQL 8.0，以模拟真实的生产环境数据持久化需求。
+   - **测试环境**：使用 H2 内存数据库（Scope 为 `test`），确保 CI 流水线在没有任何外部依赖的情况下也能快速运行。
+2. **安全性设计**：
+   - 决定使用 `.env` 文件注入环境变量，而不是在 `docker-compose.yml` 中写死密码。这是为了防止敏感信息泄露到版本控制系统中（符合 "Production Ready" 要求）。
+3. **端口映射**：
+   - API 暴露在宿主机 `8080` 端口。
+   - MySQL 暴露在宿主机 `3306` 端口（如果宿主机已有 MySQL 占用，可在 `.env` 或 `docker-compose.yml` 中修改映射，例如 `3307:3306`）。
