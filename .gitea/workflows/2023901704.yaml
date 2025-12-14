@@ -9,6 +9,8 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
+      # Attach to the exam-network to access the Gitea instance
+      options: --network exam-network
     steps:
       - name: Checkout code
         run: |
@@ -26,6 +28,8 @@ jobs:
     needs: build
     container:
       image: maven:3.9-eclipse-temurin-21
+      # Attach to the exam-network
+      options: --network exam-network
     steps:
       - name: Checkout code
         run: |
@@ -43,13 +47,15 @@ jobs:
     needs: test
     container:
       image: maven:3.9-eclipse-temurin-21
+      # Attach to the exam-network
+      options: --network exam-network
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
             ${{ gitea.server_url }}/${{ gitea.repository }}.git .
       
-      # Install Docker client to allow building images inside the Maven container
+      # Install Docker client for image building
       - name: Install Docker Client
         run: |
           apt-get update
