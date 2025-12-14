@@ -10,16 +10,13 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
+      options: --network=host  # 使用主机网络
     timeout-minutes: 10
     steps:
       - name: Checkout code
         run: |
-          # 尝试使用 Gitea 的内部网络地址
-          # 如果 Gitea 和 Runner 在同一个 Docker 网络中，使用容器名
-          # 如果不在同一个网络，使用主机 IP
-          GITEA_URL="http://${GITEA_HOST:-gitea}:${GITEA_PORT:-3000}"
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            $GITEA_URL/${{ gitea.repository }}.git .
+            http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Build with Maven
         run: cd movie-api && mvn compile -DskipTests
@@ -29,14 +26,14 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
+      options: --network=host  # 使用主机网络
     timeout-minutes: 10
     needs: build
     steps:
       - name: Checkout code
         run: |
-          GITEA_URL="http://${GITEA_HOST:-gitea}:${GITEA_PORT:-3000}"
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            $GITEA_URL/${{ gitea.repository }}.git .
+            http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
         run: cd movie-api && mvn test
@@ -46,14 +43,14 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
+      options: --network=host  # 使用主机网络
     timeout-minutes: 15
     needs: test
     steps:
       - name: Checkout code
         run: |
-          GITEA_URL="http://${GITEA_HOST:-gitea}:${GITEA_PORT:-3000}"
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            $GITEA_URL/${{ gitea.repository }}.git .
+            http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
         run: cd movie-api && mvn package -DskipTests
