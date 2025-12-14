@@ -62,12 +62,24 @@ jobs:
 
       - name: Setup Java
         run: |
-          apt-get update -qq
-          apt-get install -y -qq openjdk-17-jdk
+          set -e
+          apt-get update -qq || apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-17-jdk || {
+            echo "First attempt failed, retrying..."
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jdk
+          }
+          java -version
 
       - name: Setup Maven
         run: |
-          apt-get install -y -qq maven
+          set -e
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq maven || {
+            echo "Maven installation failed, retrying..."
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y maven
+          }
+          mvn -version
 
       - name: Build JAR
         working-directory: movie-api
