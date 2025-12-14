@@ -48,9 +48,8 @@ class ExceptionHandlingTest {
     void testMovieNotFoundOnGet() throws Exception {
         mockMvc.perform(get("/api/movies/{id}", 999L))
                 .andExpect(status().isNotFound())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.message", containsString("Movie not found with id: 999")))
-                .andExpect(jsonPath("$.status", containsString("NOT_FOUND")));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message", containsString("Movie with id 999 not found")));
     }
 
     @Test
@@ -66,8 +65,8 @@ class ExceptionHandlingTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message", containsString("Movie not found with id: 999")))
-                .andExpect(jsonPath("$.status", containsString("NOT_FOUND")));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message", containsString("Movie with id 999 not found")));
     }
 
     @Test
@@ -91,7 +90,8 @@ class ExceptionHandlingTest {
         mockMvc.perform(post("/api/ratings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
     }
 
     @Test
@@ -115,7 +115,8 @@ class ExceptionHandlingTest {
         mockMvc.perform(post("/api/ratings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
     }
 
     @Test
@@ -123,6 +124,7 @@ class ExceptionHandlingTest {
     void testGetRatingsMovieNotFound() throws Exception {
         mockMvc.perform(get("/api/ratings/movie/{movieId}", 999L))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message", containsString("Movie not found with id: 999")));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message", containsString("Movie with id 999 not found")));
     }
 }

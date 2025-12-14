@@ -59,7 +59,7 @@ class MovieControllerTest {
     void testGetAllMovies() throws Exception {
         mockMvc.perform(get("/api/movies"))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].title", is("Interstellar")))
                 .andExpect(jsonPath("$[0].director", is("Christopher Nolan")))
@@ -72,7 +72,7 @@ class MovieControllerTest {
     void testGetMovieById() throws Exception {
         mockMvc.perform(get("/api/movies/{id}", testMovie.getId()))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id", is(testMovie.getId().intValue())))
                 .andExpect(jsonPath("$.title", is("Interstellar")))
                 .andExpect(jsonPath("$.director", is("Christopher Nolan")))
@@ -84,7 +84,8 @@ class MovieControllerTest {
     void testGetMovieByIdNotFound() throws Exception {
         mockMvc.perform(get("/api/movies/{id}", 999L))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message", containsString("Movie not found")));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message", containsString("Movie with id 999 not found")));
     }
 
     @Test
@@ -99,7 +100,8 @@ class MovieControllerTest {
         mockMvc.perform(post("/api/ratings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.userName", is("TestUser")))
                 .andExpect(jsonPath("$.stars", is(5)))
                 .andExpect(jsonPath("$.comment", is("Excellent movie!")));
@@ -117,10 +119,11 @@ class MovieControllerTest {
         mockMvc.perform(post("/api/ratings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/ratings/movie/{movieId}", testMovie.getId()))
                 .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].userName", is("TestUser")))
                 .andExpect(jsonPath("$[0].stars", is(4)));
