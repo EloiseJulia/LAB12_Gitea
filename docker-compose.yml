@@ -1,20 +1,21 @@
 version: '3.8'
 
 services:
-  # --- Exam Project: Movie API ---
   app:
     build: ./movie-api
     image: movie-api
     ports:
       - "8080:8080"
     environment:
+      - SPRING_PROFILES_ACTIVE=prod
       - DB_HOST=db
       - DB_PORT=5432
       - DB_NAME=moviedb
       - DB_USER=postgres
-      - DB_PASSWORD=mysecretpassword
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - movie-network
 
@@ -24,13 +25,18 @@ services:
     environment:
       - POSTGRES_DB=moviedb
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=mysecretpassword
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - movie-network
 
-  # --- Lab 12: Gitea Server ---
+  # Lab 12 Gitea
   gitea:
     image: gitea/gitea:1.21.0
     container_name: gitea
