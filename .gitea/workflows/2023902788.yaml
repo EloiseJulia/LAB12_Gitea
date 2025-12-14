@@ -11,79 +11,151 @@ jobs:
     name: Build Stage
     runs-on: self-hosted
     
+    container:
+      image: maven:3.9-eclipse-temurin-21-alpine
+    
     steps:
+      - name: Clean workspace
+        run: |
+          rm -rf movie-api-*
+          rm -rf movie_api
+      
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git movie-api-repo
       
-      - name: Navigate to project directory
-        run: cd movie-api
+      - name: Show Java version
+        run: |
+          echo "Java version:"
+          java -version
+          echo "Maven version:"
+          mvn --version
       
       - name: Compile project with Maven
         run: |
-          cd movie-api
+          if [ -d "movie-api-repo/movie-api" ]; then
+            cd movie-api-repo/movie-api
+          else
+            cd movie-api-repo
+          fi
+          echo "Current directory: $(pwd)"
+          ls -la
           mvn clean compile -B
       
       - name: Verify compilation
         run: |
-          cd movie-api
-          echo "Build stage completed successfully"
+          if [ -d "movie-api-repo/movie-api" ]; then
+            cd movie-api-repo/movie-api
+          else
+            cd movie-api-repo
+          fi
+          echo "Build stage completed successfully at $(date)"
+          find target -name "*.class" | head -5 || echo "No class files found"
 
   test:
     name: Test Stage
-    runs-on: Avril
+    runs-on: self-hosted
     needs: build
     
+    container:
+      image: maven:3.9-eclipse-temurin-21-alpine
+    
     steps:
+      - name: Clean workspace
+        run: rm -rf movie-api-repo || true
+      
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git movie-api-repo
       
       - name: Run JUnit tests
         run: |
-          cd movie-api
+          if [ -d "movie-api-repo/movie-api" ]; then
+            cd movie-api-repo/movie-api
+          else
+            cd movie-api-repo
+          fi
           mvn test -B
       
       - name: Display test results
         run: |
-          cd movie-api
-          echo "All tests passed successfully"
+          if [ -d "movie-api-repo/movie-api" ]; then
+            cd movie-api-repo/movie-api
+          else
+            cd movie-api-repo
+          fi
+          echo "Test stage completed at $(date)"
+
+          if [ -d "target/surefire-reports" ]; then
+            echo "Test reports:"
+            ls -la target/surefire-reports/*.xml 2>/dev/null | head -5 || true
+          fi
 
   package:
     name: Package Stage (Docker Build)
-    runs-on: Avril
+    runs-on: self-hosted
     needs: test
     
     steps:
+      - name: Clean workspace
+        run: rm -rf movie-api-repo || true
+      
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            ${{ gitea.server_url }}/${{ gitea.repository }}.git .
+            ${{ gitea.server_url }}/${{ gitea.repository }}.git movie-api-repo
       
-      - name: Build JAR file
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build JAR file with Maven
+        container:
+          image: maven:3.9-eclipse-temurin-21-alpine
         run: |
-          cd movie-api
+          if [ -d "movie-api-repo/movie-api" ]; then
+            cd movie-api-repo/movie-api
+          else
+            cd movie-api-repo
+          fi
           mvn package -DskipTests -B
+          echo "JAR file created:"
+          find target -name "*.jar" 2>/dev/null | xargs ls -lh || echo "No JAR files found"
       
       - name: Build Docker image
         run: |
-          cd movie-api
+          if [ -d "movie-api-repo/movie-api" ]; then
+            cd movie-api-repo/movie-api
+          else
+            cd movie-api-repo
+          fi
+
+          if [ ! -f "Dockerfile" ]; then
+            echo "❌ Error: Dockerfile not found in $(pwd)"
+            ls -la
+            exit 1
+          fi
+          
+          echo "Building Docker image..."
           docker build -t movie-api:latest .
-          docker build -t movie-api:${{ gitea.sha }} .
+          docker tag movie-api:latest movie-api:${{ gitea.sha }}
       
       - name: Verify Docker image
         run: |
-          docker images | grep movie-api
-          echo "Docker image built successfully"
+          echo "Checking Docker images..."
+          docker images | grep movie-api || echo "No movie-api images found"
+          echo "Docker image built successfully at $(date)"
           echo "Image tags: latest, ${{ gitea.sha }}"
 
   summary:
     name: Pipeline Summary
-    runs-on: Avril
+    runs-on: self-hosted
     needs: [build, test, package]
     if: always()
+    
+    container:
+      image: alpine:latest
     
     steps:
       - name: Display pipeline results
@@ -94,6 +166,17 @@ jobs:
           echo "Repository: ${{ gitea.repository }}"
           echo "Branch: ${{ gitea.ref_name }}"
           echo "Commit: ${{ gitea.sha }}"
+          echo "Triggered by: ${{ gitea.actor }}"
+          echo "Triggered at: $(date)"
           echo "==================================="
-          echo "All stages completed successfully!"
+          
+          echo "Build job status: ${{ needs.build.result }}"
+          echo "Test job status: ${{ needs.test.result }}"
+          echo "Package job status: ${{ needs.package.result }}"
+          
+          if [ "${{ needs.build.result }}" = "success" ] && [ "${{ needs.test.result }}" = "success" ] && [ "${{ needs.package.result }}" = "success" ]; then
+            echo "✅ All stages completed successfully!"
+          else
+            echo "❌ Some stages failed. Check logs for details."
+          fi
           echo "==================================="
