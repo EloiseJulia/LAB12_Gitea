@@ -389,21 +389,7 @@ Migration from **H2** to **PostgreSQL**:
 - Database manages IDs automatically, avoiding conflicts
 - Good performance
 
-### 3. Character Encoding
-
-**Decision:** Force UTF-8
-
-**Config:**
-```properties
-server.servlet.encoding.charset=UTF-8
-server.servlet.encoding.force=true
-```
-
-**Reason:**
-- Supports Chinese comments and usernames
-- Avoids garbled characters
-
-### 4. Docker Multi-stage Build
+### 3. Docker Multi-stage Build
 
 **Decision:** Use multi-stage Dockerfile
 
@@ -539,47 +525,6 @@ This project is for educational purposes only.
 **Student ID:** 2023902788  
 **Course:** System Administration & DevOps  
 **Semester:** 2024-2025
-
----
-
-## ✅ Exam Requirements Checklist
-
-Based on Subject.md requirements:
-
-- [x] **Part 1: Unit & Integration Tests (25%)**
-  - [x] MovieService unit tests (3)
-  - [x] RatingService unit tests (3)
-  - [x] MovieController integration tests (2)
-  - [x] Exception scenario tests (2)
-  - [x] Use H2 in-memory database
-  - [x] All tests pass with `mvn test`
-
-- [x] **Part 2: Docker Compose (35%)**
-  - [x] Dockerfile (multi-stage build)
-  - [x] docker-compose.yml (app + db)
-  - [x] PostgreSQL database
-  - [x] Data persistence (Docker volume)
-  - [x] Health checks
-  - [x] Environment variable configuration
-  - [x] `.env.example` file
-  - [x] `.gitignore` includes `.env`
-
-- [x] **Part 3: CI/CD Pipeline (30%)**
-  - [x] Workflow file: `.gitea/workflows/2023902788.yml`
-  - [x] Three stages: Build → Test → Package
-  - [x] Automatically triggered on push
-  - [x] Handles movie-api subdirectory
-  - [x] Pipeline fails when tests fail
-  - [x] Uses Gitea native commands instead of external actions
-  - [x] Uses self-hosted runner with proper JDK and Maven versions
-
-- [x] **Part 4: Code Quality (10%)**
-  - [x] Complete README.md
-  - [x] Clean code structure
-  - [x] Meaningful naming
-  - [x] Consistent formatting
-
----
 
 **Good Luck! 🍿**
 
