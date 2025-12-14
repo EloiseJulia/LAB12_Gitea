@@ -15,7 +15,7 @@ jobs:
       
       - name: Build with Maven
         run: |
-          cd movie-api
+          cd movie-rating-api
           mvn compile -DskipTests
 
   test:
@@ -30,7 +30,7 @@ jobs:
       
       - name: Run tests
         run: |
-          cd movie-api
+          cd movie-rating-api
           mvn test
 
   package:
@@ -45,12 +45,12 @@ jobs:
       
       - name: Build JAR
         run: |
-          cd movie-api
+          cd movie-rating-api
           mvn package -DskipTests
 
       - name: Build Docker image
         run: |
-          cd movie-api
+          cd movie-rating-api
           docker build -t movie-api:latest .
           docker build -t movie-api:${{ gitea.sha }} .
           echo "Docker image built successfully"
