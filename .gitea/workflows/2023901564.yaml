@@ -26,9 +26,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Build and test
+      - name: Fix mvnw permission and build
         run: |
           cd movie-api
+          chmod +x mvnw               # 关键：修复可执行权限
           ./mvnw -B clean verify
 
       - name: Build Docker image
