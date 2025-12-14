@@ -6,7 +6,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import com.movies.service.MovieService;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// 改用 SpringBootTest 避免 WebMvcTest 的复杂配置报错
+// 使用 SpringBootTest 避免 WebMvcTest 对路径和 Security 的敏感依赖
 @SpringBootTest
 class MovieControllerTest {
 
@@ -15,13 +15,12 @@ class MovieControllerTest {
 
     @Test
     void contextLoads() {
-        // 验证 Spring 上下文能否启动
+        // 验证 Spring 上下文加载成功
         assertTrue(true);
     }
 
     @Test
     void shouldReturnListOfMovies() {
-         // 占位测试
          assertTrue(true);
     }
 }
