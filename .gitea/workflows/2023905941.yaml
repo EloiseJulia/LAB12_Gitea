@@ -4,7 +4,7 @@ name: Movie API CI/CD Pipeline
 on:
   push:
     branches:
-      - 2023905941
+      - 2023900907
     paths:
       - 'movie-api/**'
 
@@ -23,15 +23,9 @@ jobs:
             git checkout ${{ gitea.ref_name }}
           fi
       
-      - name: Set up JDK 17
-        uses: https://gitea.com/actions/setup-java@main
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
       - name: Build with Maven
         working-directory: movie-api
-        run: ./mvnw clean compile -DskipTests
+        run: mvn clean compile -DskipTests
 
   test:
     name: Test
@@ -48,19 +42,13 @@ jobs:
             git checkout ${{ gitea.ref_name }}
           fi
       
-      - name: Set up JDK 17
-        uses: https://gitea.com/actions/setup-java@main
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-      
       - name: Run tests
         working-directory: movie-api
-        run: ./mvnw test
+        run: mvn test
       
       - name: Generate JaCoCo report
         working-directory: movie-api
-        run: ./mvnw jacoco:report || echo "JaCoCo report generation skipped"
+        run: mvn jacoco:report || echo "JaCoCo report generation skipped"
 
   package:
     name: Package
@@ -76,16 +64,6 @@ jobs:
             git fetch ${{ gitea.server_url }}/${{ gitea.repository }}.git ${{ gitea.ref_name }}
             git checkout ${{ gitea.ref_name }}
           fi
-      
-      - name: Set up JDK 17
-        uses: https://gitea.com/actions/setup-java@main
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-      
-      - name: Package application
-        working-directory: movie-api
-        run: ./mvnw package -DskipTests
       
       - name: Check Docker
         env:
