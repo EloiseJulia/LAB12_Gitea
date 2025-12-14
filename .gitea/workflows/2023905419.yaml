@@ -10,13 +10,13 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
-      network: lab12-work_gitea-net
+      network: host
     timeout-minutes: 10
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://172.19.0.4:3000/${{ gitea.repository }}.git .
+            http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Build with Maven
         run: cd movie-api && mvn compile -DskipTests
@@ -26,14 +26,14 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
-      network: lab12-work_gitea-net
+      network: host
     timeout-minutes: 10
     needs: build
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://172.19.0.4:3000/${{ gitea.repository }}.git .
+            http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Run JUnit tests
         run: cd movie-api && mvn test
@@ -43,14 +43,14 @@ jobs:
     runs-on: self-hosted
     container:
       image: maven:3.9-eclipse-temurin-21
-      network: lab12-work_gitea-net
+      network: host
     timeout-minutes: 15
     needs: test
     steps:
       - name: Checkout code
         run: |
           git clone --depth 1 --branch ${{ gitea.ref_name }} \
-            http://172.19.0.4:3000/${{ gitea.repository }}.git .
+            http://localhost:3000/${{ gitea.repository }}.git .
       
       - name: Package JAR
         run: cd movie-api && mvn package -DskipTests
