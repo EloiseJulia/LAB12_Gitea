@@ -1,6 +1,6 @@
-package com.movies.movie_api.controller; 
+package com.movies.movie_api.controller;
 
-import com.movies.movie_api.model.Movie; 
+import com.movies.movie_api.model.Movie;
 import com.movies.movie_api.repository.MovieRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser; 
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.datasource.username=sa",
     "spring.datasource.password=",
     "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
-    "spring.jpa.hibernate.ddl-auto=create-drop" 
+    "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 class MovieControllerIntegrationTest {
 
@@ -50,8 +50,32 @@ class MovieControllerIntegrationTest {
     void shouldReturnAllMovies() throws Exception {
         mockMvc.perform(get("/api/movies")
                 .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk()) 
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].title", is("The Shawshank Redemption")));
+    }
+
+    @Test
+    @DisplayName("Integration: Should return movie by ID")
+    @WithMockUser(username = "admin")
+    void shouldReturnMovieById() throws Exception {
+        Movie savedMovie = movieRepository.findAll().get(0);
+
+        mockMvc.perform(get("/api/movies/" + savedMovie.getId())
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title", is("The Shawshank Redemption")))
+                .andExpect(jsonPath("$.director", is("Frank Darabont")))
+                .andExpect(jsonPath("$.releaseYear", is(1994)));
+    }
+
+
+    @Test
+    @DisplayName("Integration: Should return 404 when movie not found")
+    @WithMockUser(username = "admin")
+    void shouldReturn404WhenMovieNotFound() throws Exception {
+        mockMvc.perform(get("/api/movies/99999")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound()); 
     }
 }
