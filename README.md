@@ -322,8 +322,5 @@ This project is for educational purposes only.
 - Teaching assistants for technical support
 
 ---
-
-**Last Updated**: January 2024  
 **Status**: ✅ Production Ready  
 **Test Coverage**: >85%  
-**Build Status**: ![Gitea Actions](https://your-gitea-server/api/badges/student/movie-api/status.svg)
