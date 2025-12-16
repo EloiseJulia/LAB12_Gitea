@@ -1,0 +1,39 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [ "2023902042" ]   
+    branches: [ "2023902042" ]
+
+jobs:
+  build-test-package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: movie-api  
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build
+        run: mvn clean compile
+
+      - name: Test
+        run: mvn test
+
+      - name: Build Docker image
+        run: docker build -t movie-api:latest .
+
+      # - name: Upload test report
+      #   uses: actions/upload-artifact@v4
+      #   if: always()
+      #   with:
+      #     name: surefire-report
+      #     path: movie-api/target/surefire-reports/
